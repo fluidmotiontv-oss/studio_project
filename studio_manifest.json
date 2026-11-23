@@ -1,0 +1,43 @@
+{
+  "project": "Dragon 9 Cyber Studio",
+  "ecosystem": "Super Puff Cyber Dragon Uncensored V2",
+  "harmonic_base_hz": 432,
+  "temporal_framework": "54-minute hours",
+  "compiled_at": "2026-11-23T19:55:26.856494+00:00",
+  "git": {
+    "commit": "a0867cb",
+    "branch": "main"
+  },
+  "preflight": {
+    "python": "3.13.5",
+    "node": "v24.18.0",
+    "npm": "11.16.0",
+    "ssl_ready": true
+  },
+  "shaders": {
+    "hologram.vert": {
+      "size_bytes": 385,
+      "hash": "1e879dddf0",
+      "lines": 2
+    },
+    "hologram.frag": {
+      "size_bytes": 512,
+      "hash": "af57663109",
+      "lines": 2
+    }
+  },
+  "pwas": {
+    "status": "success",
+    "built_count": 37,
+    "catalog_path": "pwas/catalog.json"
+  },
+  "media_audit": {
+    "total_files": null,
+    "verified_files": null,
+    "storage_used": null
+  },
+  "vite_frontend": {
+    "status": "skipped"
+  },
+  "status": "ALL_SYSTEMS_NOMINAL"
+}

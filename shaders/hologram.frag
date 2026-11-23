@@ -1,0 +1,2 @@
+uniform float uTime;uniform float uRevenuePulse;uniform vec3 uBaseColor;uniform vec3 uSpikeColor;varying vec3 vNormal;varying vec3 vViewPosition;varying vec2 vUv;
+void main(){vec3 n=normalize(vNormal);vec3 v=normalize(vViewPosition);float f=pow(1.0-abs(dot(n,v)),2.5);float s=smoothstep(0.2,0.8,sin(vUv.y*120.0-uTime*8.0)*0.5+0.5);vec3 c=mix(uBaseColor,uSpikeColor,clamp(uRevenuePulse,0.0,1.0));float a=(f*0.85+0.15)*(0.7+0.3*s)+uRevenuePulse*0.25;gl_FragColor=vec4(c*(1.0+uRevenuePulse*0.8),clamp(a,0.0,1.0));}

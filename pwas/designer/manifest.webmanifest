@@ -1,0 +1,12 @@
+{
+  "name": "designer",
+  "short_name": "designer",
+  "description": "designer — Dragon Nine",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0b14",
+  "theme_color": "#0b0b14",
+  "icons": []
+}

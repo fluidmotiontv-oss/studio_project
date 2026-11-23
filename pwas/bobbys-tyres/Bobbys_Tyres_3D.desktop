@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Bobby's Tyres 3D Showroom
+Comment=Tyremax NZ 3D WebGL Wheel Configurator & Holiday Card
+Exec=xdg-open Bobbys_Tyres_3D_Showroom.html
+Icon=bobbys_tyres_icon.svg
+Terminal=false
+Categories=Graphics;3DGraphics;

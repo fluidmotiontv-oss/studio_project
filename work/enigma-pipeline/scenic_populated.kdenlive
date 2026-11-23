@@ -1,0 +1,368 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mlt LC_NUMERIC="C" producer="main_bin" root="/home/tim/work/enigma-pipeline" version="7.30.0">
+ <profile colorspace="709" description="HD 1080p 25 fps" display_aspect_den="9" display_aspect_num="16" frame_rate_den="1" frame_rate_num="25" height="1080" progressive="1" sample_aspect_den="1" sample_aspect_num="1" width="1920" />
+ <producer id="producer0" in="00:00:00.000" out="00:10:00.640">
+  <property name="length">2147483647</property>
+  <property name="eof">continue</property>
+  <property name="resource">black</property>
+  <property name="aspect_ratio">1</property>
+  <property name="mlt_service">color</property>
+  <property name="kdenlive:playlistid">black_track</property>
+  <property name="mlt_image_format">rgba</property>
+  <property name="set.test_audio">0</property>
+ </producer>
+ <playlist id="playlist0">
+  <property name="kdenlive:audio_track">1</property>
+ <entry producer="producer_scenic_0" in_="0" out="99" /><entry producer="producer_scenic_1" in_="0" out="99" /><entry producer="producer_scenic_2" in_="0" out="99" /><entry producer="producer_scenic_3" in_="0" out="99" /><entry producer="producer_scenic_4" in_="0" out="99" /><entry producer="producer_scenic_5" in_="0" out="99" /><entry producer="producer_scenic_6" in_="0" out="99" /><entry producer="producer_scenic_7" in_="0" out="99" /><entry producer="producer_scenic_8" in_="0" out="99" /><entry producer="producer_scenic_9" in_="0" out="99" /><entry producer="producer_scenic_10" in_="0" out="99" /><entry producer="producer_scenic_11" in_="0" out="99" /><entry producer="producer_scenic_12" in_="0" out="99" /><entry producer="producer_scenic_13" in_="0" out="99" /><entry producer="producer_scenic_14" in_="0" out="99" /><entry producer="producer_scenic_15" in_="0" out="99" /><entry producer="producer_scenic_16" in_="0" out="99" /><entry producer="producer_scenic_17" in_="0" out="99" /><entry producer="producer_scenic_18" in_="0" out="99" /><entry producer="producer_scenic_19" in_="0" out="99" /></playlist>
+ <playlist id="playlist1">
+  <property name="kdenlive:audio_track">1</property>
+ </playlist>
+ <tractor id="tractor0" in="00:00:00.000">
+  <property name="kdenlive:audio_track">1</property>
+  <property name="kdenlive:trackheight">64</property>
+  <property name="kdenlive:timeline_active">1</property>
+  <property name="kdenlive:collapsed">0</property>
+  <property name="kdenlive:thumbs_format" />
+  <property name="kdenlive:audio_rec" />
+  <track hide="video" producer="playlist0" />
+  <track hide="video" producer="playlist1" />
+  <filter id="filter0">
+   <property name="window">75</property>
+   <property name="max_gain">20dB</property>
+   <property name="mlt_service">volume</property>
+   <property name="internal_added">237</property>
+   <property name="disable">1</property>
+  </filter>
+  <filter id="filter1">
+   <property name="channel">-1</property>
+   <property name="mlt_service">panner</property>
+   <property name="internal_added">237</property>
+   <property name="start">0.5</property>
+   <property name="disable">1</property>
+  </filter>
+  <filter id="filter2">
+   <property name="iec_scale">0</property>
+   <property name="mlt_service">audiolevel</property>
+   <property name="dbpeak">1</property>
+   <property name="disable">1</property>
+  </filter>
+ </tractor>
+ <producer id="producer1" in="00:00:00.000" out="00:05:00.600">
+  <property name="length">7516</property>
+  <property name="eof">pause</property>
+  <property name="resource">/home/tim/Videos/nu.kdenlive</property>
+  <property name="mlt_service">xml</property>
+  <property name="kdenlive:projectTractor">1</property>
+  <property name="xml">was here</property>
+  <property name="seekable">1</property>
+  <property name="kdenlive:folderid">-1</property>
+  <property name="kdenlive:id">4</property>
+  <property name="kdenlive:control_uuid">{b06c6d4c-f77d-4b78-830d-8ce46e315d6b}</property>
+  <property name="kdenlive:clip_type">0</property>
+  <property name="kdenlive:file_size">81928</property>
+  <property name="kdenlive:file_hash">a48d62819d4fbbdd81bf7af7fc016e45</property>
+  <property name="kdenlive:audio_max0">248</property>
+  <property name="set.test_audio">0</property>
+  <property name="set.test_image">1</property>
+  <property name="audio_index">0</property>
+  <property name="astream">0</property>
+ </producer>
+ <playlist id="playlist2">
+  <property name="kdenlive:audio_track">1</property>
+  <entry in="00:00:00.000" out="00:05:00.600" producer="producer1">
+   <property name="kdenlive:id">4</property>
+  </entry>
+ </playlist>
+ <playlist id="playlist3">
+  <property name="kdenlive:audio_track">1</property>
+ </playlist>
+ <tractor id="tractor1" in="00:00:00.000" out="00:05:00.600">
+  <property name="kdenlive:audio_track">1</property>
+  <property name="kdenlive:trackheight">64</property>
+  <property name="kdenlive:timeline_active">1</property>
+  <property name="kdenlive:collapsed">0</property>
+  <property name="kdenlive:thumbs_format" />
+  <property name="kdenlive:audio_rec" />
+  <track hide="video" producer="playlist2" />
+  <track hide="video" producer="playlist3" />
+  <filter id="filter3">
+   <property name="window">75</property>
+   <property name="max_gain">20dB</property>
+   <property name="mlt_service">volume</property>
+   <property name="internal_added">237</property>
+   <property name="disable">1</property>
+  </filter>
+  <filter id="filter4">
+   <property name="channel">-1</property>
+   <property name="mlt_service">panner</property>
+   <property name="internal_added">237</property>
+   <property name="start">0.5</property>
+   <property name="disable">1</property>
+  </filter>
+  <filter id="filter5">
+   <property name="iec_scale">0</property>
+   <property name="mlt_service">audiolevel</property>
+   <property name="dbpeak">1</property>
+   <property name="disable">1</property>
+  </filter>
+ </tractor>
+ <producer id="producer2" in="00:00:00.000" out="00:05:00.600">
+  <property name="length">7516</property>
+  <property name="eof">pause</property>
+  <property name="resource">/home/tim/Videos/nu.kdenlive</property>
+  <property name="mlt_service">xml</property>
+  <property name="kdenlive:projectTractor">1</property>
+  <property name="xml">was here</property>
+  <property name="seekable">1</property>
+  <property name="kdenlive:folderid">-1</property>
+  <property name="kdenlive:id">4</property>
+  <property name="kdenlive:control_uuid">{b06c6d4c-f77d-4b78-830d-8ce46e315d6b}</property>
+  <property name="kdenlive:clip_type">0</property>
+  <property name="kdenlive:file_size">81928</property>
+  <property name="kdenlive:file_hash">a48d62819d4fbbdd81bf7af7fc016e45</property>
+  <property name="kdenlive:audio_max0">248</property>
+  <property name="set.test_audio">1</property>
+  <property name="set.test_image">0</property>
+ </producer>
+ <playlist id="playlist4">
+  <entry in="00:00:00.000" out="00:05:00.600" producer="producer2">
+   <property name="kdenlive:id">4</property>
+  </entry>
+ </playlist>
+ <playlist id="playlist5" />
+ <tractor id="tractor2" in="00:00:00.000" out="00:05:00.600">
+  <property name="kdenlive:trackheight">64</property>
+  <property name="kdenlive:timeline_active">1</property>
+  <property name="kdenlive:collapsed">0</property>
+  <property name="kdenlive:thumbs_format" />
+  <property name="kdenlive:audio_rec" />
+  <track hide="audio" producer="playlist4" />
+  <track hide="audio" producer="playlist5" />
+ </tractor>
+ <playlist id="playlist6" />
+ <playlist id="playlist7" />
+ <tractor id="tractor3" in="00:00:00.000">
+  <property name="kdenlive:trackheight">64</property>
+  <property name="kdenlive:timeline_active">1</property>
+  <property name="kdenlive:collapsed">0</property>
+  <property name="kdenlive:thumbs_format" />
+  <property name="kdenlive:audio_rec" />
+  <track hide="audio" producer="playlist6" />
+  <track hide="audio" producer="playlist7" />
+ </tractor>
+ <tractor id="{0aa3c300-4d0f-496e-92c8-456b9392374a}" in="00:00:00.000" out="00:05:00.600">
+  <property name="kdenlive:uuid">{0aa3c300-4d0f-496e-92c8-456b9392374a}</property>
+  <property name="kdenlive:clipname">Sequence 1</property>
+  <property name="kdenlive:sequenceproperties.hasAudio">1</property>
+  <property name="kdenlive:sequenceproperties.hasVideo">1</property>
+  <property name="kdenlive:sequenceproperties.activeTrack">2</property>
+  <property name="kdenlive:sequenceproperties.tracksCount">4</property>
+  <property name="kdenlive:sequenceproperties.documentuuid">{0aa3c300-4d0f-496e-92c8-456b9392374a}</property>
+  <property name="kdenlive:control_uuid">{0aa3c300-4d0f-496e-92c8-456b9392374a}</property>
+  <property name="kdenlive:duration">00:05:00.640</property>
+  <property name="kdenlive:maxduration">7516</property>
+  <property name="kdenlive:producer_type">17</property>
+  <property name="kdenlive:id">3</property>
+  <property name="kdenlive:clip_type">0</property>
+  <property name="kdenlive:file_size">0</property>
+  <property name="kdenlive:folderid">2</property>
+  <property name="kdenlive:sequenceproperties.audioTarget">1</property>
+  <property name="kdenlive:sequenceproperties.disablepreview">0</property>
+  <property name="kdenlive:sequenceproperties.position">7491</property>
+  <property name="kdenlive:sequenceproperties.scrollPos">5842</property>
+  <property name="kdenlive:sequenceproperties.tracks">4</property>
+  <property name="kdenlive:sequenceproperties.verticalzoom">1</property>
+  <property name="kdenlive:sequenceproperties.videoTarget">2</property>
+  <property name="kdenlive:sequenceproperties.zonein">0</property>
+  <property name="kdenlive:sequenceproperties.zoneout">7516</property>
+  <property name="kdenlive:sequenceproperties.zoom">8</property>
+  <property name="kdenlive:sequenceproperties.groups">[
+    {
+        "children": [
+            {
+                "data": "2:0:-1",
+                "leaf": "clip",
+                "type": "Leaf"
+            },
+            {
+                "data": "1:0:-1",
+                "leaf": "clip",
+                "type": "Leaf"
+            }
+        ],
+        "type": "AVSplit"
+    }
+]
+</property>
+  <property name="kdenlive:sequenceproperties.guides">[
+]
+</property>
+  <track producer="producer0" />
+  <track producer="tractor0" />
+  <track producer="tractor1" />
+  <track producer="tractor2" />
+  <track producer="tractor3" />
+  <transition id="transition0">
+   <property name="a_track">0</property>
+   <property name="b_track">1</property>
+   <property name="mlt_service">mix</property>
+   <property name="kdenlive_id">mix</property>
+   <property name="internal_added">237</property>
+   <property name="always_active">1</property>
+   <property name="accepts_blanks">1</property>
+   <property name="sum">1</property>
+  </transition>
+  <transition id="transition1">
+   <property name="a_track">0</property>
+   <property name="b_track">2</property>
+   <property name="mlt_service">mix</property>
+   <property name="kdenlive_id">mix</property>
+   <property name="internal_added">237</property>
+   <property name="always_active">1</property>
+   <property name="accepts_blanks">1</property>
+   <property name="sum">1</property>
+  </transition>
+  <transition id="transition2">
+   <property name="a_track">0</property>
+   <property name="b_track">3</property>
+   <property name="compositing">0</property>
+   <property name="distort">0</property>
+   <property name="rotate_center">0</property>
+   <property name="mlt_service">qtblend</property>
+   <property name="kdenlive_id">qtblend</property>
+   <property name="internal_added">237</property>
+   <property name="always_active">1</property>
+  </transition>
+  <transition id="transition3">
+   <property name="a_track">0</property>
+   <property name="b_track">4</property>
+   <property name="compositing">0</property>
+   <property name="distort">0</property>
+   <property name="rotate_center">0</property>
+   <property name="mlt_service">qtblend</property>
+   <property name="kdenlive_id">qtblend</property>
+   <property name="internal_added">237</property>
+   <property name="always_active">1</property>
+  </transition>
+  <filter id="filter6">
+   <property name="window">75</property>
+   <property name="max_gain">20dB</property>
+   <property name="mlt_service">volume</property>
+   <property name="internal_added">237</property>
+   <property name="disable">1</property>
+  </filter>
+  <filter id="filter7">
+   <property name="channel">-1</property>
+   <property name="mlt_service">panner</property>
+   <property name="internal_added">237</property>
+   <property name="start">0.5</property>
+   <property name="disable">1</property>
+  </filter>
+ </tractor>
+ <producer id="tractor5" in="00:00:00.000" out="00:05:00.600">
+  <property name="length">7516</property>
+  <property name="eof">pause</property>
+  <property name="resource">/home/tim/Videos/nu.kdenlive</property>
+  <property name="mlt_service">xml</property>
+  <property name="kdenlive:projectTractor">1</property>
+  <property name="xml">was here</property>
+  <property name="seekable">1</property>
+  <property name="kdenlive:folderid">-1</property>
+  <property name="kdenlive:id">4</property>
+  <property name="kdenlive:control_uuid">{b06c6d4c-f77d-4b78-830d-8ce46e315d6b}</property>
+  <property name="kdenlive:clip_type">0</property>
+  <property name="kdenlive:file_size">81928</property>
+  <property name="kdenlive:file_hash">a48d62819d4fbbdd81bf7af7fc016e45</property>
+  <property name="kdenlive:audio_max0">248</property>
+ </producer>
+ <playlist id="main_bin">
+  <property name="kdenlive:folder.-1.2">Sequences</property>
+  <property name="kdenlive:sequenceFolder">2</property>
+  <property name="kdenlive:docproperties.audioChannels">2</property>
+  <property name="kdenlive:docproperties.binsort">0</property>
+  <property name="kdenlive:docproperties.browserurl">/home/tim/Videos/</property>
+  <property name="kdenlive:docproperties.documentid">1785335441333</property>
+  <property name="kdenlive:docproperties.enableTimelineZone">0</property>
+  <property name="kdenlive:docproperties.enableexternalproxy">0</property>
+  <property name="kdenlive:docproperties.enableproxy">0</property>
+  <property name="kdenlive:docproperties.externalproxyparams" />
+  <property name="kdenlive:docproperties.generateimageproxy">0</property>
+  <property name="kdenlive:docproperties.generateproxy">0</property>
+  <property name="kdenlive:docproperties.guidesCategories">[
+    {
+        "color": "#9b59b6",
+        "comment": "Category 1",
+        "index": 0
+    },
+    {
+        "color": "#3daee9",
+        "comment": "Category 2",
+        "index": 1
+    },
+    {
+        "color": "#1abc9c",
+        "comment": "Category 3",
+        "index": 2
+    },
+    {
+        "color": "#1cdc9a",
+        "comment": "Category 4",
+        "index": 3
+    },
+    {
+        "color": "#c9ce3b",
+        "comment": "Category 5",
+        "index": 4
+    },
+    {
+        "color": "#fdbc4b",
+        "comment": "Category 6",
+        "index": 5
+    },
+    {
+        "color": "#f39c1f",
+        "comment": "Category 7",
+        "index": 6
+    },
+    {
+        "color": "#f47750",
+        "comment": "Category 8",
+        "index": 7
+    },
+    {
+        "color": "#da4453",
+        "comment": "Category 9",
+        "index": 8
+    }
+]
+</property>
+  <property name="kdenlive:docproperties.kdenliveversion">24.12.3</property>
+  <property name="kdenlive:docproperties.previewextension" />
+  <property name="kdenlive:docproperties.previewparameters" />
+  <property name="kdenlive:docproperties.profile">atsc_1080p_25</property>
+  <property name="kdenlive:docproperties.proxyextension" />
+  <property name="kdenlive:docproperties.proxyimageminsize">2000</property>
+  <property name="kdenlive:docproperties.proxyimagesize">800</property>
+  <property name="kdenlive:docproperties.proxyminsize">1000</property>
+  <property name="kdenlive:docproperties.proxyparams" />
+  <property name="kdenlive:docproperties.proxyresize">640</property>
+  <property name="kdenlive:docproperties.seekOffset">7500</property>
+  <property name="kdenlive:docproperties.sessionid">{1ececc90-4dc1-40e3-a248-aa4f11eb42a5}</property>
+  <property name="kdenlive:docproperties.uuid">{0aa3c300-4d0f-496e-92c8-456b9392374a}</property>
+  <property name="kdenlive:docproperties.version">1.1</property>
+  <property name="kdenlive:expandedFolders" />
+  <property name="kdenlive:binZoom">4</property>
+  <property name="kdenlive:extraBins">project_bin:-1:0</property>
+  <property name="kdenlive:documentnotes" />
+  <property name="kdenlive:documentnotesversion">2</property>
+  <property name="kdenlive:docproperties.opensequences">{0aa3c300-4d0f-496e-92c8-456b9392374a}</property>
+  <property name="kdenlive:docproperties.activetimeline">{0aa3c300-4d0f-496e-92c8-456b9392374a}</property>
+  <property name="xml_retain">1</property>
+  <entry in="00:00:00.000" out="00:00:00.000" producer="{0aa3c300-4d0f-496e-92c8-456b9392374a}" />
+  <entry in="00:00:00.000" out="00:05:00.600" producer="tractor5" />
+ <entry producer="producer_scenic_0" /><entry producer="producer_scenic_1" /><entry producer="producer_scenic_2" /><entry producer="producer_scenic_3" /><entry producer="producer_scenic_4" /><entry producer="producer_scenic_5" /><entry producer="producer_scenic_6" /><entry producer="producer_scenic_7" /><entry producer="producer_scenic_8" /><entry producer="producer_scenic_9" /><entry producer="producer_scenic_10" /><entry producer="producer_scenic_11" /><entry producer="producer_scenic_12" /><entry producer="producer_scenic_13" /><entry producer="producer_scenic_14" /><entry producer="producer_scenic_15" /><entry producer="producer_scenic_16" /><entry producer="producer_scenic_17" /><entry producer="producer_scenic_18" /><entry producer="producer_scenic_19" /></playlist>
+ <tractor id="tractor4" in="00:00:00.000" out="00:05:00.600">
+  <property name="kdenlive:projectTractor">1</property>
+  <track in="00:00:00.000" out="00:05:00.600" producer="{0aa3c300-4d0f-496e-92c8-456b9392374a}" />
+ </tractor>
+<chain id="producer_scenic_0" out="100"><property name="resource">/media/single_terror_bite/new/oppo/nov 22august  2021 vids n photos from oppo/Camera/VID20210813233634.mp4</property></chain><chain id="producer_scenic_1" out="100"><property name="resource">/media/single_terror_bite/new/oppo/jan feb 2023 data/VID20220525210924.mp4</property></chain><chain id="producer_scenic_2" out="100"><property name="resource">/media/single_terror_bite/new/japan honeymoon/DCIM/Camera/VID20230317164625.mp4</property></chain><chain id="producer_scenic_3" out="100"><property name="resource">/media/single_terror_bite/new/japan honeymoon/DCIM/Camera/VID20230314134725.mp4</property></chain><chain id="producer_scenic_4" out="100"><property name="resource">/media/single_terror_bite/new/from stripes/3 stipes/jeds phone/south island2014 rotorua/Camera/20140914_133010.mp4</property></chain><chain id="producer_scenic_5" out="100"><property name="resource">/media/single_terror_bite/new/oppo/nov 22august  2021 vids n photos from oppo/Camera/VID20210807220811.mp4</property></chain><chain id="producer_scenic_6" out="100"><property name="resource">/media/single_terror_bite/new/from stripes/3 stipes/stray photos and vids/100_0039.MOV</property></chain><chain id="producer_scenic_7" out="100"><property name="resource">/media/single_terror_bite/new/oppo/oppo 2022 data dump/Camera/VID20220525204115.mp4</property></chain><chain id="producer_scenic_8" out="100"><property name="resource">/media/single_terror_bite/new/ASSETS/fm stuff/for pdfstests wite bkgrnd equil2.mp4</property></chain><chain id="producer_scenic_9" out="100"><property name="resource">/media/single_terror_bite/new/japan honeymoon/DCIM/Camera/VID20230319102854.mp4</property></chain><chain id="producer_scenic_10" out="100"><property name="resource">/media/single_terror_bite/new/streamers/new video/VID20200605093917.mp4</property></chain><chain id="producer_scenic_11" out="100"><property name="resource">/media/single_terror_bite/new/oppo/jan feb 2023 data/VID20220302194054.mp4</property></chain><chain id="producer_scenic_12" out="100"><property name="resource">/media/single_terror_bite/new/from stripes/3 stipes/stray photos and vids/100_0042.MOV</property></chain><chain id="producer_scenic_13" out="100"><property name="resource">/media/single_terror_bite/new/oppo/jan feb 2023 data/VID20220305182211.mp4</property></chain><chain id="producer_scenic_14" out="100"><property name="resource">/media/single_terror_bite/new/oppo/nov 22august  2021 vids n photos from oppo/Camera/VID20210804100140.mp4</property></chain><chain id="producer_scenic_15" out="100"><property name="resource">/media/single_terror_bite/new/from stripes/3 stipes/tim desktop files/auck adventures/VID_20120504_150640.mp4</property></chain><chain id="producer_scenic_16" out="100"><property name="resource">/media/single_terror_bite/new/oppo/jan feb 2023 data/VID20211225141535.mp4</property></chain><chain id="producer_scenic_17" out="100"><property name="resource">/media/single_terror_bite/new/japan honeymoon/DCIM/Camera/VID20230321195408.mp4</property></chain><chain id="producer_scenic_18" out="100"><property name="resource">/media/single_terror_bite/new/master new edit folder folder/misaki and tim/fun times/VID_20200612181221.mp4</property></chain><chain id="producer_scenic_19" out="100"><property name="resource">/media/single_terror_bite/new/oppo/jan feb 2023 data/VID20211025114946.mp4</property></chain></mlt>

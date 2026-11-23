@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enigma Pipeline — System Architect & Stream Transformation Engine</title>
+  <meta name="description" content="High-throughput stream processing and cryptographic transformation platform inspired by rotor enciphering mechanisms." />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body class="bg-mesh text-slate-100 font-sans">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Header Navbar -->
+    <header class="app-header">
+      <div class="header-content">
+        <div class="brand">
+          <div class="logo-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 3v18M3 12h18"/>
+              <circle cx="12" cy="12" r="4" fill="currentColor" opacity="0.3"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">ENIGMA <span class="accent-text">PIPELINE</span></h1>
+            <span class="brand-tag">v2.4.0-STABLE • SYSTEM ARCHITECT</span>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+          <button class="nav-btn active" data-tab="studio">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Pipeline Studio
+          </button>
+          <button class="nav-btn" data-tab="stream">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Live Cipher Engine
+          </button>
+          <button class="nav-btn" data-tab="telemetry">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            Telemetry & Entropy
+          </button>
+          <button class="nav-btn" data-tab="architecture">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            Build Specs & Docs
+          </button>
+        </nav>
+
+        <!-- System Quick Controls -->
+        <div class="system-status">
+          <span class="status-indicator">
+            <span class="pulse-dot"></span>
+            PIPELINE ONLINE
+          </span>
+          <button id="btn-quick-verify" class="btn btn-secondary btn-sm" title="Run instant reciprocity & double-stepping test">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Self Test
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container flex-1">
+
+      <!-- TAB 1: PIPELINE STUDIO (Interactive Node Graph & Flow Controls) -->
+      <section id="tab-studio" class="tab-pane active">
+        <div class="grid-layout">
+          <!-- Left: Control Panel -->
+          <div class="sidebar-panel glass-card">
+            <div class="panel-header">
+              <h3>Rotor Configuration</h3>
+              <span class="badge">M3 / M4 Matrix</span>
+            </div>
+
+            <!-- Rotor Selector Controls -->
+            <div class="rotor-config-group">
+              <div class="rotor-card" data-rotor="3">
+                <div class="rotor-label">Slow Rotor (Left)</div>
+                <div class="rotor-inputs">
+                  <select id="sel-rotor-3" class="select-field">
+                    <option value="I">Rotor I</option>
+                    <option value="II">Rotor II</option>
+                    <option value="III" selected>Rotor III</option>
+                    <option value="IV">Rotor IV</option>
+                    <option value="V">Rotor V</option>
+                  </select>
+                  <div class="input-with-label">
+                    <label>Pos</label>
+                    <input type="text" id="pos-rotor-3" maxlength="1" value="A" class="char-input" />
+                  </div>
+                  <div class="input-with-label">
+                    <label>Ring</label>
+                    <input type="number" id="ring-rotor-3" min="1" max="26" value="1" class="num-input" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="rotor-card" data-rotor="2">
+                <div class="rotor-label">Mid Rotor (Center)</div>
+                <div class="rotor-inputs">
+                  <select id="sel-rotor-2" class="select-field">
+                    <option value="I">Rotor I</option>
+                    <option value="II" selected>Rotor II</option>
+                    <option value="III">Rotor III</option>
+                    <option value="IV">Rotor IV</option>
+                    <option value="V">Rotor V</option>
+                  </select>
+                  <div class="input-with-label">
+                    <label>Pos</label>
+                    <input type="text" id="pos-rotor-2" maxlength="1" value="A" class="char-input" />
+                  </div>
+                  <div class="input-with-label">
+                    <label>Ring</label>
+                    <input type="number" id="ring-rotor-2" min="1" max="26" value="1" class="num-input" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="rotor-card" data-rotor="1">
+                <div class="rotor-label">Fast Rotor (Right)</div>
+                <div class="rotor-inputs">
+                  <select id="sel-rotor-1" class="select-field">
+                    <option value="I" selected>Rotor I</option>
+                    <option value="II">Rotor II</option>
+                    <option value="III">Rotor III</option>
+                    <option value="IV">Rotor IV</option>
+                    <option value="V">Rotor V</option>
+                  </select>
+                  <div class="input-with-label">
+                    <label>Pos</label>
+                    <input type="text" id="pos-rotor-1" maxlength="1" value="A" class="char-input" />
+                  </div>
+                  <div class="input-with-label">
+                    <label>Ring</label>
+                    <input type="number" id="ring-rotor-1" min="1" max="26" value="1" class="num-input" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reflector & Plugboard -->
+            <div class="config-section">
+              <label class="section-label">Reflector (Umkehrwalze)</label>
+              <select id="sel-reflector" class="select-field w-full">
+                <option value="UKW-B" selected>Reflector UKW-B (Standard Wide)</option>
+                <option value="UKW-C">Reflector UKW-C (High Variance)</option>
+              </select>
+            </div>
+
+            <div class="config-section">
+              <label class="section-label">Plugboard Pairs (Steckerbrett)</label>
+              <input type="text" id="plugboard-pairs" placeholder="e.g. AB CD EF GH IJ" value="AV BS CG DL FU HZ IN KM OW RX" class="text-input font-mono" />
+              <p class="field-hint">Space-separated 2-letter substitution pairs (up to 13 pairs)</p>
+            </div>
+
+            <div class="config-section">
+              <label class="section-label">Pipeline Presets</label>
+              <div class="preset-buttons">
+                <button class="btn btn-outline btn-xs" data-preset="m3-default">M3 Default</button>
+                <button class="btn btn-outline btn-xs" data-preset="high-entropy">High Entropy</button>
+                <button class="btn btn-outline btn-xs" data-preset="quantum-stream">Quantum Mesh</button>
+              </div>
+            </div>
+
+            <button id="btn-reset-rotors" class="btn btn-secondary w-full mt-4">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+              Reset Initial Rotor Positions
+            </button>
+          </div>
+
+          <!-- Right: Interactive Canvas & Visualizer -->
+          <div class="main-panel flex flex-col gap-4">
+            <!-- Pipeline Flow Canvas -->
+            <div class="glass-card flex-1 flex flex-col relative min-h-[380px]">
+              <div class="panel-header">
+                <div class="flex items-center gap-2">
+                  <span class="status-dot green"></span>
+                  <h3>Topology Node Graph & Real-Time Signal Stream</h3>
+                </div>
+                <div class="flex items-center gap-3 text-xs text-slate-400">
+                  <span>Packet Velocity:</span>
+                  <input type="range" id="slider-velocity" min="1" max="10" value="5" class="range-slider" />
+                </div>
+              </div>
+              <div class="canvas-container flex-1 relative">
+                <canvas id="pipeline-canvas"></canvas>
+              </div>
+            </div>
+
+            <!-- Animated Rotor Gears Display -->
+            <div class="glass-card p-4">
+              <div class="panel-header mb-2">
+                <h3>Visual Rotor Gears & Step Mechanics</h3>
+                <span class="text-xs text-slate-400" id="rotor-notch-status">Next Turnover: Rotor I @ Q</span>
+              </div>
+              <div id="rotor-gears-container" class="rotor-gears-grid">
+                <!-- Dynamic Gear Components populated via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LIVE CIPHER STREAM ENGINE -->
+      <section id="tab-stream" class="tab-pane">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Input Controls & Payload Stream -->
+          <div class="glass-card lg:col-span-2 flex flex-col gap-4">
+            <div class="panel-header">
+              <h3>Stream Payload Ingress & Transcoder</h3>
+              <div class="flex items-center gap-2">
+                <button id="btn-toggle-generator" class="btn btn-primary btn-sm">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  Start Stream Generator
+                </button>
+                <button id="btn-clear-stream" class="btn btn-secondary btn-sm">Clear</button>
+              </div>
+            </div>
+
+            <!-- Mode Selector -->
+            <div class="flex gap-2 border-b border-slate-700/50 pb-2">
+              <button class="mode-btn active" data-mode="encrypt">Encryption Mode (Plaintext &rarr; Cipher)</button>
+              <button class="mode-btn" data-mode="decrypt">Decryption Mode (Cipher &rarr; Plaintext)</button>
+              <button class="mode-btn" data-mode="trace">Step-by-Step Signal Trace</button>
+            </div>
+
+            <!-- Plaintext Input Area -->
+            <div class="form-group flex-1 flex flex-col">
+              <label class="section-label flex justify-between">
+                <span>Input Payload (ASCII / Text)</span>
+                <span id="input-char-count" class="text-xs text-slate-400">0 characters</span>
+              </label>
+              <textarea id="stream-input" placeholder="Type or paste payload here... (e.g. ENIGMA PIPELINE STREAMING ENCRYPTION DEMO)" class="text-area font-mono flex-1 min-h-[140px]"></textarea>
+            </div>
+
+            <!-- Ciphertext Output Area -->
+            <div class="form-group flex-1 flex flex-col">
+              <label class="section-label flex justify-between">
+                <span>Transformed Stream Output</span>
+                <div class="flex items-center gap-3">
+                  <span id="output-entropy-badge" class="badge badge-cyan">Entropy: 0.00 bits</span>
+                  <button id="btn-copy-output" class="btn btn-ghost btn-xs">Copy</button>
+                </div>
+              </label>
+              <textarea id="stream-output" readonly placeholder="Transformed output will render in real-time..." class="text-area font-mono flex-1 min-h-[140px] bg-slate-950/60 text-emerald-400"></textarea>
+            </div>
+
+            <!-- Output Formats Toggle -->
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-700/50">
+              <div class="flex gap-4">
+                <span>View Format:</span>
+                <label class="inline-flex items-center gap-1 cursor-pointer">
+                  <input type="radio" name="fmt" value="ascii" checked /> ASCII
+                </label>
+                <label class="inline-flex items-center gap-1 cursor-pointer">
+                  <input type="radio" name="fmt" value="hex" /> HEX Bytes
+                </label>
+                <label class="inline-flex items-center gap-1 cursor-pointer">
+                  <input type="radio" name="fmt" value="grouped" /> 5-Letter Enigma Blocks
+                </label>
+              </div>
+              <span id="stream-velocity-indicator">Rate: 0 msgs/sec</span>
+            </div>
+          </div>
+
+          <!-- Signal Path Step-by-Step Inspector -->
+          <div class="glass-card flex flex-col gap-4">
+            <div class="panel-header">
+              <h3>Signal Path Inspector</h3>
+              <span class="badge badge-amber">Last Character Path</span>
+            </div>
+            
+            <div id="signal-path-visualizer" class="signal-path-container font-mono text-xs flex-1 overflow-y-auto">
+              <div class="empty-state text-slate-500 text-center py-10">
+                Type characters into the input stream to view real-time signal reflection through rotors & plugboard.
+              </div>
+            </div>
+
+            <div class="stats-box">
+              <div class="stat-item">
+                <span class="stat-label">Processed Payload</span>
+                <span id="stat-total-chars" class="stat-value">0 B</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Transformation Speed</span>
+                <span id="stat-latency" class="stat-value">0.04 ms</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TELEMETRY & ENTROPY ANALYTICS -->
+      <section id="tab-telemetry" class="tab-pane">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+          <!-- Character Frequency Distribution Histogram -->
+          <div class="glass-card p-4">
+            <div class="panel-header">
+              <h3>Alphabet Frequency Spectrum (Plaintext vs Ciphertext)</h3>
+              <span class="text-xs text-slate-400">IC & Shannon Uniformity</span>
+            </div>
+            <div class="chart-container relative h-[280px]">
+              <canvas id="chart-frequency"></canvas>
+            </div>
+          </div>
+
+          <!-- Entropy & Performance Stream Gauge -->
+          <div class="glass-card p-4 flex flex-col">
+            <div class="panel-header">
+              <h3>Shannon Entropy Dispersion Curve</h3>
+              <span class="badge badge-green">Target: ~4.70 bits</span>
+            </div>
+            <div class="chart-container relative flex-1 min-h-[220px]">
+              <canvas id="chart-entropy"></canvas>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-4 text-center text-xs">
+              <div class="p-2 rounded bg-slate-800/40 border border-slate-700/50">
+                <div class="text-slate-400">Current Entropy</div>
+                <div id="metric-entropy-val" class="text-lg font-bold text-cyan-400">0.00</div>
+              </div>
+              <div class="p-2 rounded bg-slate-800/40 border border-slate-700/50">
+                <div class="text-slate-400">Index of Coincidence</div>
+                <div id="metric-ic-val" class="text-lg font-bold text-emerald-400">0.038</div>
+              </div>
+              <div class="p-2 rounded bg-slate-800/40 border border-slate-700/50">
+                <div class="text-slate-400">Queue Depth</div>
+                <div id="metric-queue-val" class="text-lg font-bold text-violet-400">0 msgs</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Telemetry Logs Table -->
+        <div class="glass-card p-4">
+          <div class="panel-header">
+            <h3>Real-Time Pipeline Telemetry Log</h3>
+            <button id="btn-export-logs" class="btn btn-outline btn-xs">Export Log JSON</button>
+          </div>
+          <div class="table-responsive max-h-[240px] overflow-y-auto font-mono text-xs">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-700/80 text-slate-400">
+                  <th class="py-2 px-3">Timestamp</th>
+                  <th class="py-2 px-3">Event Type</th>
+                  <th class="py-2 px-3">Rotor Matrix</th>
+                  <th class="py-2 px-3">Plugboard Pairs</th>
+                  <th class="py-2 px-3">Batch Size</th>
+                  <th class="py-2 px-3">Entropy ($H$)</th>
+                  <th class="py-2 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="telemetry-log-rows">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ARCHITECTURE & BUILD SPECIFICATIONS -->
+      <section id="tab-architecture" class="tab-pane">
+        <div class="glass-card p-6 max-w-5xl mx-auto space-y-6 text-slate-200">
+          <div class="border-b border-slate-700/80 pb-4 flex justify-between items-center">
+            <div>
+              <h2 class="text-2xl font-bold text-slate-50">Enigma System Architecture Specification</h2>
+              <p class="text-sm text-slate-400">System Blueprint & Micro-Batch Transformation Protocols</p>
+            </div>
+            <a href="file:///home/tim/.gemini/antigravity-cli/brain/b35f17f0-58ef-44c9-ad98-28eb2263ac53/enigma_system_architecture.md" target="_blank" class="btn btn-outline btn-sm">
+              Open Markdown Blueprint
+            </a>
+          </div>
+
+          <div class="prose prose-invert max-w-none space-y-4">
+            <h3 class="text-lg font-semibold text-emerald-400">1. Architectural Subsystems Overview</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div class="p-4 rounded-lg bg-slate-900/60 border border-slate-700/60">
+                <h4 class="font-bold text-cyan-400 mb-2">Ingress Subsystem</h4>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                  Handles multi-protocol stream ingestion (HTTP POST, WebSocket, gRPC stream). Sanitizes payload tokens, extracts character matrices, and queues micro-batches for non-blocking processing.
+                </p>
+              </div>
+              <div class="p-4 rounded-lg bg-slate-900/60 border border-slate-700/60">
+                <h4 class="font-bold text-cyan-400 mb-2">Transformation Core Subsystem</h4>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                  Vectorized electro-mechanical cipher engine featuring adjustable 3/4-rotor stacks, configurable ring settings, turnover notch stepping handlers, and Umkehrwalze reflector units.
+                </p>
+              </div>
+              <div class="p-4 rounded-lg bg-slate-900/60 border border-slate-700/60">
+                <h4 class="font-bold text-cyan-400 mb-2">Telemetry Subsystem</h4>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                  Calculates real-time Shannon Entropy ($H = -\sum p(x)\log_2 p(x)$), Index of Coincidence ($IC$), character distribution histograms, and stream velocity metrics.
+                </p>
+              </div>
+              <div class="p-4 rounded-lg bg-slate-900/60 border border-slate-700/60">
+                <h4 class="font-bold text-cyan-400 mb-2">Egress Subsystem</h4>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                  Formats transformed cipher payload into ASCII, HEX, or 5-character grouped block protocols. Streams data directly to storage sinks or client endpoints.
+                </p>
+              </div>
+            </div>
+
+            <h3 class="text-lg font-semibold text-emerald-400 pt-4">2. Build & CLI Integration Guide</h3>
+            <div class="bg-slate-950 p-4 rounded-lg font-mono text-xs text-slate-300 space-y-2 border border-slate-800">
+              <div class="text-slate-500"># 1. Clone & Enter Pipeline Repository</div>
+              <div class="text-emerald-400">cd ~/work/enigma-pipeline</div>
+              <div class="text-slate-500"># 2. Install Dependencies</div>
+              <div class="text-emerald-400">npm install</div>
+              <div class="text-slate-500"># 3. Launch Development Dashboard Server</div>
+              <div class="text-emerald-400">npm run dev</div>
+              <div class="text-slate-500"># 4. Compile Production Distribution</div>
+              <div class="text-emerald-400">npm run build</div>
+            </div>
+
+            <h3 class="text-lg font-semibold text-emerald-400 pt-4">3. Verification & Reciprocity Guarantee</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Because the Enigma cipher relies on a symmetric reflector ($Umkehrwalze$), ciphering a payload with identical rotor wiring, plugboard configurations, and initial rotor positions produces a 100% reciprocal transformation: $Decipher(Encipher(M)) = M$.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="footer-content">
+        <span>Enigma System Architect Pipeline &copy; 2026 • DeepMind AGY Suite</span>
+        <div class="footer-links">
+          <span class="text-emerald-400 font-mono text-xs">STATUS: ALL NODES OPERATIONAL</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

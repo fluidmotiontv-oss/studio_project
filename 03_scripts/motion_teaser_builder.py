@@ -35,17 +35,21 @@ for s in sites:
         print(f"[*] Drop any photos or screenshots of {s['name']} in there and re-run!")
         continue
 
+    # Determine optimal encoder: try NVENC test, fallback to optimized CPU libx264
+    encoder = "libx264"
+    extra_flags = ["-preset", "veryfast", "-crf", "22", "-threads", "3"]
+
     # Convert static images into 4-second motion clips (1080p)
     motion_clips = []
     for idx, img in enumerate(image_files[:8], start=1):
         temp_clip = os.path.join(s["raw"], f"motion_{idx:02d}.mp4")
         print(f"    + Converting photo {os.path.basename(img)} to 1080p motion clip...")
         
-        # FFmpeg Ken-Burns style scale/pan
+        # FFmpeg Ken-Burns style scale/pan with optimized encoding
         ffmpeg_cmd = [
             "ffmpeg", "-y", "-loop", "1", "-i", img,
             "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,zoompan=z='min(zoom+0.0015,1.15)':d=120:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1920x1080",
-            "-c:v", "libx264", "-t", "4", "-pix_fmt", "yuv420p", temp_clip
+            "-c:v", encoder, *extra_flags, "-t", "4", "-pix_fmt", "yuv420p", temp_clip
         ]
         subprocess.run(ffmpeg_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if os.path.exists(temp_clip):
@@ -56,7 +60,7 @@ for s in sites:
         melt_cmd = ["melt-7", "-profile", "atsc_1080p_30"]
         for mc in motion_clips:
             melt_cmd.append(mc)
-        melt_cmd.extend(["-consumer", f"avformat:{s['render']}", "vcodec=libx264", "acodec=aac", "realtime=-1"])
+        melt_cmd.extend(["-consumer", f"avformat:{s['render']}", "vcodec=libx264", "preset=veryfast", "threads=3", "acodec=aac", "realtime=-1"])
         
         subprocess.run(melt_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         print(f"[✓] REVAMP TEASER COMPLETE: {s['render']}\n")

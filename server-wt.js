@@ -1,0 +1,13 @@
+import{Http3Server}from'@fails-components/webtransport';import crypto from'node:crypto';import fs from'node:fs';
+const cert=fs.readFileSync('./cert.pem'),key=fs.readFileSync('./key.pem');
+const{publicKey,privateKey}=crypto.generateKeyPairSync('ed25519');const publicKeyPem=publicKey.export({type:'spki',format:'pem'});
+const ID='edge-aggregator-nz-01';
+const st={totalRevenueCents:{p:{[ID]:125000},n:{}},orderCount:{p:{[ID]:42},n:{}},activeRegions:{'ap-south-1':{value:{status:'online',latencyMs:24},hlc:{physical:Date.now(),logical:0,nodeId:ID}}},lastSyncedHlc:{physical:Date.now(),logical:0,nodeId:ID}};
+const tick=()=>{const n=Date.now();if(n>st.lastSyncedHlc.physical)st.lastSyncedHlc={physical:n,logical:0,nodeId:ID};else st.lastSyncedHlc.logical+=1;return{...st.lastSyncedHlc};};
+const sign=d=>({payload:d,signature:crypto.sign(null,Buffer.from(JSON.stringify(d)),privateKey).toString('base64')});
+const send=async(s,m)=>{const w=(await s.createUnidirectionalStream()).getWriter();await w.write(new TextEncoder().encode(JSON.stringify(m)));await w.close();};
+const h3=new Http3Server({port:4433,host:'0.0.0.0',secret:'dragon9-sovereign-secret',cert,privKey:key});h3.startServer();
+console.log('WebTransport listening on https://localhost:4433/telemetry');
+const ss=new Set();
+(async()=>{const r=(await h3.sessionStream('/telemetry')).getReader();while(true){const{value:s,done}=await r.read();if(done)break;await s.ready;ss.add(s);await send(s,{type:'INIT',publicKey:publicKeyPem,...sign(st)});s.closed.then(()=>ss.delete(s)).catch(()=>ss.delete(s));}})();
+setInterval(()=>{if(!ss.size)return;st.totalRevenueCents.p[ID]+=Math.floor(Math.random()*15000)+1500;st.orderCount.p[ID]+=1;st.activeRegions['ap-south-1']={value:{status:'online',latencyMs:Math.floor(Math.random()*15)+18},hlc:tick()};const m={type:'CRDT_DELTA',...sign(st)};for(const s of ss)send(s,m).catch(()=>ss.delete(s));},1500);

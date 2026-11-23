@@ -1,0 +1,12 @@
+{
+  "name": "Smart Asset 9",
+  "short_name": "Smart Asset 9",
+  "description": "Smart Asset 9 — Dragon Nine",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0b14",
+  "theme_color": "#0b0b14",
+  "icons": []
+}

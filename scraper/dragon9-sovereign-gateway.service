@@ -1,0 +1,15 @@
+# /etc/systemd/system/dragon9-sovereign-gateway.service
+# Auto-start sovereign gateway rules at boot
+
+[Unit]
+Description=Dragon Nine Sovereign Gateway (NAT/QoS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/dragon9-nat-rules.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

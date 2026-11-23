@@ -1,6 +1,50 @@
+# Dependencies & Virtualenvs
 node_modules/
 .venv/
+venv/
+
+# Build artifacts
 dist/
-.DS_Store
+.vite/
+
+# Python cache & build
 *.pyc
 __pycache__/
+*.egg-info/
+
+# Environment variables & secrets (Never commit!)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+*.crt
+credentials.json
+
+# Process & Log files
+*.log
+*.pid
+flask.log
+server.log
+tunnel.log
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Heavy media & video archives (stored in local sovereign vaults)
+radio from kimi gemi/stillformsgood/
+work/pjone 26 linux/
+work/Music/
+work/Videos/
+work/Pictures/
+work/converted/
+*.mkv
+*.webm
+*.zip
+*.wav
+*.mov
+
+
+

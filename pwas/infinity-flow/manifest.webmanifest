@@ -1,0 +1,12 @@
+{
+  "name": "Infinity Flow 3D",
+  "short_name": "Infinity Flow 3D",
+  "description": "Infinity Flow 3D — Dragon Nine",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0b14",
+  "theme_color": "#0b0b14",
+  "icons": []
+}

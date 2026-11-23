@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Broadcast WebGL Audio Engine</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #000; overflow: hidden; font-family: 'Segoe UI', Tahoma, sans-serif; color: #fff; }
+
+    #hud {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; display: flex; flex-direction: column; justify-content: space-between;
+      padding: 30px; z-index: 10;
+    }
+    .header-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255, 0, 85, 0.2); border: 1px solid #ff0055;
+      padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 12px;
+      letter-spacing: 1.5px; text-transform: uppercase; color: #ff0055;
+      box-shadow: 0 0 15px rgba(255, 0, 85, 0.4); width: fit-content;
+    }
+    .live-dot { width: 8px; height: 8px; background: #ff0055; border-radius: 50%; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .track-card {
+      display: flex; align-items: center; gap: 20px;
+      background: rgba(10, 10, 20, 0.7); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1); padding: 16px; border-radius: 12px;
+      max-width: 480px; box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      transition: all 0.5s ease;
+    }
+    .album-art { width: 70px; height: 70px; border-radius: 8px; object-fit: cover; }
+    .track-info h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; color: #fff; }
+    .track-info p { font-size: 14px; color: rgba(255, 255, 255, 0.7); }
+
+    #controls {
+      position: absolute; bottom: 30px; right: 30px; z-index: 20;
+      display: flex; gap: 10px; background: rgba(0,0,0,0.7); padding: 10px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    select, button {
+      background: #111; color: #00f3ff; border: 1px solid #00f3ff;
+      padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer;
+      outline: none; transition: 0.2s;
+    }
+    select:hover, button:hover { background: #00f3ff; color: #000; }
+  </style>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+</head>
+<body>
+
+  <div id="hud">
+    <div class="header-badge"><div class="live-dot"></div> Studio 1 // On-Air</div>
+    <div class="track-card">
+      <img id="albumArt" class="album-art" src="https://picsum.photos/200" alt="Album Cover">
+      <div class="track-info">
+        <h2 id="songTitle">Cybernetic Pulse</h2>
+        <p id="artistName">Aether Wave ft. Synthia</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <select id="genreSelect">
+      <option value="electronic">Genre: Electronic / EDM</option>
+      <option value="rock">Genre: Rock / Metal</option>
+      <option value="ambient">Genre: Ambient / Lofi</option>
+      <option value="talk">Genre: Talk Radio / Speech</option>
+    </select>
+    <button id="audioBtn">ACTIVATE LIVE AUDIO</button>
+  </div>
+
+<script>
+// --- PRESET CONFIGURATIONS ---
+const PRESETS = {
+  electronic: { bloomStrength: 2.2, bounceMultiplier: 5.0, smokeSpeed: 2.2, light1Color: 0x00f3ff, light2Color: 0xff0055, light1Anisotropy: 0.75, freqBin: 2 },
+  rock: { bloomStrength: 1.5, bounceMultiplier: 3.5, smokeSpeed: 3.5, light1Color: 0xff3300, light2Color: 0xffaa00, light1Anisotropy: -0.2, freqBin: 6 },
+  ambient: { bloomStrength: 0.8, bounceMultiplier: 1.2, smokeSpeed: 0.5, light1Color: 0x7700ff, light2Color: 0x00ffaa, light1Anisotropy: 0.3, freqBin: 1 },
+  talk: { bloomStrength: 0.5, bounceMultiplier: 2.0, smokeSpeed: 0.2, light1Color: 0xffffff, light2Color: 0x0088ff, light1Anisotropy: 0.0, freqBin: 12 }
+};
+
+let activePreset = PRESETS.electronic;
+
+// --- THREE.JS INITIALIZATION ---
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x050510, 0.03);
+
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 8, 18);
+camera.lookAt(0, 0, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+const renderScene = new THREE.RenderPass(scene, camera);
+const bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), activePreset.bloomStrength, 0.4, 0.15);
+const composer = new THREE.EffectComposer(renderer);
+composer.addPass(renderScene);
+composer.addPass(bloomPass);
+
+// Instanced Floor Grid
+const GRID_SIZE = 12;
+const count = GRID_SIZE * GRID_SIZE;
+const instancedMesh = new THREE.InstancedMesh(
+  new THREE.BoxGeometry(0.8, 1, 0.8),
+  new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0.8 }),
+  count
+);
+scene.add(instancedMesh);
+
+const dummy = new THREE.Object3D();
+const positions = [];
+let idx = 0;
+for (let x = 0; x < GRID_SIZE; x++) {
+  for (let z = 0; z < GRID_SIZE; z++) {
+    const posX = (x - GRID_SIZE / 2) * 1.2;
+    const posZ = (z - GRID_SIZE / 2) * 1.2;
+    positions.push({ x: posX, z: posZ });
+    dummy.position.set(posX, 0, posZ);
+    dummy.updateMatrix();
+    instancedMesh.setMatrixAt(idx++, dummy.matrix);
+  }
+}
+
+// Dual-Light Smoke Shader
+const smokeVertexShader = `
+  varying vec3 vWorldPosition;
+  void main() {
+    vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+    vWorldPosition = worldPosition.xyz;
+    gl_Position = projectionMatrix * viewMatrix * worldPosition;
+  }
+`;
+
+const smokeFragmentShader = `
+  uniform vec3 uCameraPos;
+  uniform float uTime;
+  uniform float uAudioFreq;
+  uniform vec3 uVelocity;
+  uniform vec3 uLight1Pos;
+  uniform vec3 uLight1Color;
+  uniform float uLight1Anisotropy;
+  uniform vec3 uLight2Pos;
+  uniform vec3 uLight2Color;
+
+  varying vec3 vWorldPosition;
+
+  float rand(vec2 co) { return fract(sin(dot(co.xy, vec2(12.9898, 78.233))) * 43758.5453); }
+  float hash(float n) { return fract(sin(n) * 43758.5453123); }
+  float noise(vec3 x) {
+    vec3 p = floor(x); vec3 f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    float n = p.x + p.y * 57.0 + 113.0 * p.z;
+    return mix(mix(mix(hash(n + 0.0), hash(n + 1.0), f.x),
+                   mix(hash(n + 57.0), hash(n + 58.0), f.x), f.y),
+               mix(mix(hash(n + 113.0), hash(n + 114.0), f.x),
+                   mix(hash(n + 170.0), hash(n + 171.0), f.x), f.y), f.z);
+  }
+
+  float phaseHG(float cosTheta, float g) {
+    float g2 = g * g;
+    return (1.0 - g2) / (4.0 * 3.14159265 * pow(1.0 + g2 - 2.0 * g * cosTheta, 1.5));
+  }
+
+  void main() {
+    vec3 rayDir = normalize(vWorldPosition - uCameraPos);
+    float jitter = rand(gl_FragCoord.xy);
+    float stepSize = 0.5;
+    vec3 rayPos = uCameraPos + rayDir * (jitter * stepSize);
+
+    float totalDensity = 0.0;
+    vec3 accumulatedLight = vec3(0.0);
+
+    for(int i = 0; i < 12; i++) {
+      rayPos += rayDir * stepSize;
+      vec3 animatedPos = rayPos * 0.25 - (uVelocity * uTime * 0.3);
+      float densitySample = noise(animatedPos) * 0.6 + noise(animatedPos * 2.1) * 0.4;
+
+      if (densitySample > 0.42) {
+        float stepDensity = (densitySample - 0.42) * stepSize * (1.0 + uAudioFreq * 1.5);
+        totalDensity += stepDensity;
+        float transmittance = exp(-totalDensity * 2.0);
+
+        vec3 l1Dir = normalize(uLight1Pos - rayPos);
+        float phase1 = phaseHG(dot(rayDir, l1Dir), uLight1Anisotropy);
+
+        vec3 l2Dir = normalize(uLight2Pos - rayPos);
+        float phase2 = phaseHG(dot(rayDir, l2Dir), -0.2);
+
+        accumulatedLight += (uLight1Color * phase1 + uLight2Color * phase2) * stepDensity * transmittance;
+      }
+    }
+
+    gl_FragColor = vec4(vec3(0.01) + accumulatedLight * 4.0, min(totalDensity * 1.5, 0.85));
+  }
+`;
+
+const light1Pos = new THREE.Vector3(-6, 4, -2);
+const light2Pos = new THREE.Vector3(6, 2, 4);
+
+const smokeMaterial = new THREE.ShaderMaterial({
+  vertexShader: smokeVertexShader,
+  fragmentShader: smokeFragmentShader,
+  uniforms: {
+    uCameraPos:        { value: camera.position },
+    uTime:             { value: 0 },
+    uAudioFreq:        { value: 0 },
+    uVelocity:         { value: new THREE.Vector3(0.3, activePreset.smokeSpeed, -0.1) },
+    uLight1Pos:        { value: light1Pos },
+    uLight1Color:      { value: new THREE.Color(activePreset.light1Color) },
+    uLight1Anisotropy: { value: activePreset.light1Anisotropy },
+    uLight2Pos:        { value: light2Pos },
+    uLight2Color:      { value: new THREE.Color(activePreset.light2Color) }
+  },
+  transparent: true,
+  blending: THREE.AdditiveBlending,
+  side: THREE.BackSide
+});
+
+const smokeBox = new THREE.Mesh(new THREE.BoxGeometry(20, 10, 20), smokeMaterial);
+smokeBox.position.y = 3;
+scene.add(smokeBox);
+
+// --- AUDIO PIPELINE & WEBSOCKET ---
+let analyser, dataArray;
+
+async function initServerAudio() {
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+  });
+  const source = audioCtx.createMediaStreamSource(stream);
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 64;
+  dataArray = new Uint8Array(analyser.frequencyBinCount);
+  source.connect(analyser);
+}
+
+function applyPreset(presetKey) {
+  if (!PRESETS[presetKey]) return;
+  activePreset = PRESETS[presetKey];
+  document.getElementById('genreSelect').value = presetKey;
+  bloomPass.strength = activePreset.bloomStrength;
+  smokeMaterial.uniforms.uLight1Color.value.setHex(activePreset.light1Color);
+  smokeMaterial.uniforms.uLight2Color.value.setHex(activePreset.light2Color);
+  smokeMaterial.uniforms.uLight1Anisotropy.value = activePreset.light1Anisotropy;
+  smokeMaterial.uniforms.uVelocity.value.y = activePreset.smokeSpeed;
+}
+
+function connectWebSocket() {
+  const ws = new WebSocket(`ws://${location.host}`);
+  ws.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+    if (data.title) document.getElementById('songTitle').innerText = data.title;
+    if (data.artist) document.getElementById('artistName').innerText = data.artist;
+    if (data.albumArt) document.getElementById('albumArt').src = data.albumArt;
+    if (data.genre) applyPreset(data.genre.toLowerCase());
+  };
+  ws.onclose = () => setTimeout(connectWebSocket, 3000);
+}
+
+document.getElementById('genreSelect').addEventListener('change', (e) => applyPreset(e.target.value));
+document.getElementById('audioBtn').addEventListener('click', (e) => {
+  initServerAudio();
+  e.target.style.display = 'none';
+});
+
+connectWebSocket();
+
+// --- ANIMATION LOOP ---
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const time = clock.getElapsedTime();
+
+  smokeMaterial.uniforms.uTime.value = time;
+  smokeMaterial.uniforms.uCameraPos.value.copy(camera.position);
+
+  let audioFactor = 0;
+  if (analyser) {
+    analyser.getByteFrequencyData(dataArray);
+    audioFactor = dataArray[activePreset.freqBin] / 255.0;
+    smokeMaterial.uniforms.uAudioFreq.value = audioFactor;
+  }
+
+  camera.position.x = Math.sin(time * 0.15) * 18;
+  camera.position.z = Math.cos(time * 0.15) * 18;
+  camera.lookAt(0, 1, 0);
+
+  for (let i = 0; i < count; i++) {
+    const pos = positions[i];
+    const dist = Math.sqrt(pos.x * pos.x + pos.z * pos.z);
+    const scaleY = Math.max(0.2, Math.sin(time * 3 + dist * 0.8) * 1.5 + (audioFactor * activePreset.bounceMultiplier));
+    
+    dummy.position.set(pos.x, scaleY / 2, pos.z);
+    dummy.scale.set(1, scaleY, 1);
+    dummy.updateMatrix();
+    instancedMesh.setMatrixAt(i, dummy.matrix);
+  }
+  instancedMesh.instanceMatrix.needsUpdate = true;
+  composer.render();
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

@@ -6,19 +6,50 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:full": "./start-server.sh dev",
+    "dev:tunneled": "./start-server.sh tunnel",
+    "start:backend": ".venv/bin/python api.py",
+    "server:start": "./server.sh start",
+    "server:stop": "./server.sh stop",
+    "server:restart": "./server.sh restart",
+    "server:status": "./server.sh status",
+    "diagnose:network": "./diagnose-network.sh",
+    "wt": "node server-wt.js",
+    "dev:all": "concurrently -n VITE,WT -c cyan,magenta \"npm run dev\" \"npm run wt\""
   },
   "dependencies": {
+    "@fails-components/webtransport": "^1.6.11",
+    "@fails-components/webtransport-transport-http3-quiche": "^1.6.11",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "ws": "^8.22.1"
   },
   "devDependencies": {
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.19",
+    "concurrently": "^10.0.7",
     "postcss": "^8.4.39",
     "tailwindcss": "^3.4.6",
     "vite": "^5.3.4"
+  },
+  "description": "**Dragon 9 v6 | TV Automation + Dawn Engine + Radio Tuner + YouTube + 36-Station Sync + 22 D9Enigma Modules**",
+  "main": "postcss.config.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fluidmotiontv-oss/studio_project.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/fluidmotiontv-oss/studio_project/issues"
+  },
+  "homepage": "https://github.com/fluidmotiontv-oss/studio_project#readme",
+  "allowScripts": {
+    "@fails-components/webtransport-transport-http3-quiche@1.6.11": true,
+    "esbuild@0.21.5": true
   }
 }

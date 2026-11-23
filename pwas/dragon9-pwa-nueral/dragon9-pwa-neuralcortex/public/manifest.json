@@ -1,0 +1,25 @@
+{
+  "name": "Cyber Dragon: Neural Cortex & Biotech Suite",
+  "short_name": "Neural Cortex",
+  "description": "Dragon9 module \u2014 tuned to 432Hz. Fluid Motion of the Future.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#020617",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

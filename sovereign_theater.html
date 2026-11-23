@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AGY-9 // Sovereign Media Vault & 3D Publishing Ecosystem</title>
+  <style>
+    :root {
+      --void-black: #030308;
+      --void-surface: rgba(10, 12, 24, 0.65);
+      --cyan-neon: #00f3ff;
+      --cyan-glow: rgba(0, 243, 255, 0.45);
+      --magenta-neon: #ff007f;
+      --purple-accent: #7b2cbf;
+      --text-main: #f0f6fc;
+      --text-muted: #8b949e;
+      --glass-border: rgba(0, 243, 255, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.08);
+      --font-mono: "JetBrains Mono", "Fira Code", monospace;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--void-black);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Fluid Background Canvas */
+    #canvas-fluid {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Top Harmonic Status Bar */
+    .harmonic-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 38px;
+      background: rgba(3, 3, 8, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--glass-border);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .harmonic-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan-neon);
+      box-shadow: 0 0 10px var(--cyan-neon);
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .clock-display {
+      color: var(--cyan-neon);
+      font-weight: 700;
+    }
+
+    /* Main Theater Viewport */
+    .theater-container {
+      position: relative;
+      z-index: 10;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 90px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    /* Hero Section */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 243, 255, 0.08);
+      border: 1px solid var(--cyan-neon);
+      color: var(--cyan-neon);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 20px;
+      box-shadow: 0 0 16px rgba(0, 243, 255, 0.2);
+    }
+
+    h1.hero-title {
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      line-height: 1.1;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 40%, var(--cyan-neon) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+    }
+
+    p.hero-desc {
+      font-size: 1.08rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+      max-width: 540px;
+    }
+
+    /* 3D Holographic Book Card */
+    .hologram-stage {
+      position: relative;
+      perspective: 1200px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 440px;
+    }
+
+    .book-3d {
+      width: 280px;
+      height: 390px;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateY(-22deg) rotateX(12deg);
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 
+        -25px 25px 50px rgba(0, 0, 0, 0.9),
+        0 0 40px var(--cyan-glow);
+    }
+
+    .book-3d:hover {
+      transform: rotateY(-8deg) rotateX(4deg) scale(1.04);
+    }
+
+    .book-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      background: linear-gradient(145deg, rgba(20, 24, 45, 0.85), rgba(3, 3, 8, 0.95));
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--cyan-neon);
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .book-face::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(0, 243, 255, 0.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .book-tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: var(--cyan-neon);
+      text-transform: uppercase;
+    }
+
+    .book-title {
+      font-size: 1.7rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #fff;
+      text-shadow: 0 0 15px rgba(0, 243, 255, 0.6);
+    }
+
+    .book-spine-effect {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 14px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), transparent);
+    }
+
+    .book-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--cyan-neon);
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid rgba(0, 243, 255, 0.3);
+      padding-top: 14px;
+    }
+
+    /* Glassmorphic Tiers Panel */
+    .panel-container {
+      background: var(--void-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 36px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 28px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 20px;
+    }
+
+    .panel-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .panel-subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--cyan-neon);
+      margin-top: 4px;
+    }
+
+    /* 9-Tier Grid */
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .tier-card {
+      background: rgba(15, 18, 32, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tier-card:hover {
+      border-color: var(--cyan-neon);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0, 243, 255, 0.15);
+      background: rgba(18, 24, 45, 0.7);
+    }
+
+    .tier-card.featured {
+      border-color: var(--cyan-neon);
+      background: rgba(14, 28, 48, 0.75);
+      box-shadow: 0 0 25px rgba(0, 243, 255, 0.25);
+    }
+
+    .tier-card.featured::before {
+      content: 'FLAGSHIP DFY';
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--cyan-neon);
+      color: var(--void-black);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.08em;
+    }
+
+    .tier-header {
+      margin-bottom: 16px;
+    }
+
+    .tier-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--cyan-neon);
+      letter-spacing: 0.1em;
+    }
+
+    .tier-name {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 6px 0 10px;
+    }
+
+    .tier-price {
+      font-family: var(--font-mono);
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 0 12px var(--cyan-glow);
+    }
+
+    .tier-price span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .tier-desc {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      min-height: 52px;
+    }
+
+    .btn-checkout {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--void-black);
+      background: var(--cyan-neon);
+      border: 1px solid var(--cyan-neon);
+      box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn-checkout:hover {
+      background: #ffffff;
+      color: #000;
+      box-shadow: 0 0 30px rgba(0, 243, 255, 0.8);
+      transform: scale(1.02);
+    }
+
+    /* Sovereign Vault Footer */
+    .vault-footer {
+      border-top: 1px solid var(--glass-border);
+      padding: 30px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .vault-footer a {
+      color: var(--cyan-neon);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background WebGL/Fluid Animation -->
+  <canvas id="canvas-fluid"></canvas>
+
+  <!-- Dragon 9 Protocol Real-Time Harmonic Bar -->
+  <header class="harmonic-bar">
+    <div class="harmonic-status">
+      <div class="pulse-dot"></div>
+      <span>DRAGON 9 PROTOCOL // SPRINT ACTIVE</span>
+    </div>
+    <div>
+      HARMONIC CLOCK: <span class="clock-display" id="dragon-clock">54:00</span>
+    </div>
+    <div>
+      VAULT ENGINE: <span style="color:var(--cyan-neon);">PEER-TO-PEER IMMUTABLE</span>
+    </div>
+  </header>
+
+  <main class="theater-container">
+    <!-- Hero / 3D Spec Showcase -->
+    <section class="hero-grid">
+      <div>
+        <div class="badge">FLUID MOTION ARCHITECTURE // AGY-9</div>
+        <h1 class="hero-title">The Guide to Sovereign Media</h1>
+        <p class="hero-desc">
+          Break algorithmic dependency. Package, publish, and deploy high-ticket 3D media assets and decentralized knowledge vaults with zero platform rents and automated harmonic liquidity.
+        </p>
+        <div style="display:flex; gap:16px;">
+          <a href="#tiers" class="btn-checkout" style="width: auto; padding: 14px 28px;">Explore 9-Tier Vault</a>
+        </div>
+      </div>
+
+      <!-- 3D Holographic Cover Viewport -->
+      <div class="hologram-stage">
+        <div class="book-3d">
+          <div class="book-spine-effect"></div>
+          <div class="book-face">
+            <div class="book-tag">DRAGON 9 // SPEC-01</div>
+            <div>
+              <div class="book-title">SOVEREIGN<br/>MEDIA</div>
+              <p style="color:var(--text-muted); font-size: 0.8rem; margin-top:8px;">Decentralized 3D Publishing Architecture</p>
+            </div>
+            <div class="book-meta">
+              <span>AGY-9 DIRECTORY</span>
+              <span>VOID 4.2</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9-Tier Sovereign Value Ladder -->
+    <section class="panel-container" id="tiers">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Sovereign 9-Tier Value Ladder</h2>
+          <div class="panel-subtitle">Direct Checkout via Sovereign Rails [https://paypal.me/fluidmotiontv]</div>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">
+          ZERO PLATFORM TOLLS // INSTANT SETTLEMENT
+        </div>
+      </div>
+
+      <div class="tiers-grid">
+        <!-- Tier 1 -->
+        <article class="tier-card">
+          <div class="tier-header">
+            <div class="tier-num">TIER 01 // SPARK</div>
+            <h3 class="tier-name">Atomic Brief & ANU Cheatsheet</h3>
+            <div class="tier-price">$9 <span>/ one-time</span></div>
+          </div>
+          <p class="tier-desc">Core deconstructed Atomic Narrative Units, sovereignty manifesto, and instant PDF/Markdown cheatsheet.</p>
+          <a href="https://paypal.me/fluidmotiontv/9" target="_blank" rel="noopener" class="btn-checkout">Unlock Tier 1 ($9)</a>
+        </article>
+
+        <!-- Tier 2 -->
+        <article class="tier-card">
+          <div class="tier-header">
+            <div class="tier-num">TIER 02 // CODEX</div>
+            <h3 class="tier-name">Field Manual & Obsidian Vault</h3>
+            <div class="tier-price">$27 <span>/ one-time</span></div>
+          </div>
+          <p class="tier-desc">Complete unabridged manual + cross-linked Obsidian markdown vault for personal knowledge management.</p>
+          <a href="https://paypal.me/fluidmotiontv/27" target="_blank" rel="noopener" class="btn-checkout">Unlock Tier 2 ($27)</a>
+        </article>
+
+        <!-- Tier 3 -->
+        <article class="tier-card">
+          <div class="tier-header">
+            <div class="tier-num">TIER 03 // 3D ASSETS</div>
+            <h3 class="tier-name">Fluid Motion 3D Visual Kit</h3>
+            <div class="tier-price">$54 <span>/ one-time</span></div>
+          </div>
+          <p class="tier-desc">Ready-to-render Blender and Three.js 3D book mockup scenes with neon bloom and liquid glass shaders.</p>
+          <a href="https://paypal.me/fluidmotiontv/54" target="_blank" rel="noopener" class="btn-checkout">Unlock Tier 3 ($54)</a>
+        </article>
+
+        <!-- Tier 4 -->
+        <article class="tier-card">
+          <div class="tier-header">
+            <div class="tier-num">TIER 04 // RESONANCE</div>
+            <h3 class="tier-name">Harmonic Audio Codex (54-Min)</h3>
+            <div class="tier-price">$108 <span>/ one-time</span></div>
+          </div>
+          <p class="tier-desc">High-bitrate binaural audio stems engineered to the 54-minute Dragon 9 focus resonance frequency.</p>
+          <a href="https://paypal.me/fluidmotiontv/108" target="_blank" rel="noopener" class="btn-checkout">Unlock Tier 4 ($108)</a>
+        </article>
+
+        <!-- Tier 5 -->
+        <article class="tier-card">
+          <div class="tier-header">
+            <div class="tier-num">TIER 05 // ENGINE</div>
+            <h3 class="tier-name">WebGL Theater Landing Engine</h3>
+            <div class="tier-price">$270 <span>/ one-time</span></div>
+          </div>
+          <p class="tier-desc">Self-contained responsive WebGL theater engine codebase with glassmorphic UI and direct payment hooks.</p>
+          <a href="https://paypal.me/fluidmotiontv/270" target="_blank" rel="noopener" class="btn-checkout">Unlock Tier 5 ($270)</a>
+        </article>
+
+        <!-- Tier 6 -->
+        <article class="tier-card">
+          <div class="tier-header">
+            <div class="tier-num">TIER 06 // INFRA</div>
+            <h3 class="tier-name">Automated Sovereign Node Suite</h3>
+            <div class="tier-price">$540 <span>/ one-time</span></div>
+          </div>
+          <p class="tier-desc">Dockerized media vault daemon, automated backup script, and self-hosted direct checkout router.</p>
+          <a href="https://paypal.me/fluidmotiontv/540" target="_blank" rel="noopener" class="btn-checkout">Unlock Tier 6 ($540)</a>
+        </article>
+
+        <!-- Tier 7 -->
+        <article class="tier-card">
+          <div class="tier-header">
+            <div class="tier-num">TIER 07 // SYNDICATE</div>
+            <h3 class="tier-name">Syndicate Commercial License</h3>
+            <div class="tier-price">$1,080 <span>/ one-time</span></div>
+          </div>
+          <p class="tier-desc">Full rights to package, skin, and re-distribute the sovereign publishing engine to internal agency clients.</p>
+          <a href="https://paypal.me/fluidmotiontv/1080" target="_blank" rel="noopener" class="btn-checkout">Unlock Tier 7 ($1,080)</a>
+        </article>
+
+        <!-- Tier 8 -->
+        <article class="tier-card">
+          <div class="tier-header">
+            <div class="tier-num">TIER 08 // ARCHITECT</div>
+            <h3 class="tier-name">Dragon 9 Strategic Engineering</h3>
+            <div class="tier-price">$2,700 <span>/ one-time</span></div>
+          </div>
+          <p class="tier-desc">1-on-1 intensive engineering sprint with the AGY-9 directors to architect your custom IP vault.</p>
+          <a href="https://paypal.me/fluidmotiontv/2700" target="_blank" rel="noopener" class="btn-checkout">Unlock Tier 8 ($2,700)</a>
+        </article>
+
+        <!-- Tier 9 -->
+        <article class="tier-card featured">
+          <div class="tier-header">
+            <div class="tier-num">TIER 09 // EMPIRE</div>
+            <h3 class="tier-name">Full Turnkey Sovereign Empire</h3>
+            <div class="tier-price">$5,400 <span>/ complete DFY</span></div>
+          </div>
+          <p class="tier-desc">Done-For-You end-to-end 3D publishing empire: ANU extraction, custom WebGL theater, decentralized vaults, and checkout rails.</p>
+          <a href="https://paypal.me/fluidmotiontv/5400" target="_blank" rel="noopener" class="btn-checkout">Deploy Empire ($5,400)</a>
+        </article>
+      </div>
+    </section>
+
+    <footer class="vault-footer">
+      <div>AGY-9 DIRECTORY // OPERATING UNDER DRAGON 9 PROTOCOL</div>
+      <div>PAYMENT RAILS: <a href="https://paypal.me/fluidmotiontv" target="_blank">paypal.me/fluidmotiontv</a></div>
+    </footer>
+  </main>
+
+  <!-- Fluid Background Canvas Script & Dragon 9 Clock -->
+  <script>
+    // Fluid Canvas Dynamics
+    const canvas = document.getElementById('canvas-fluid');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const particles = [];
+    const PARTICLE_COUNT = 45;
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.8,
+        vy: (Math.random() - 0.5) * 0.8,
+        radius: Math.random() * 2 + 1,
+        color: Math.random() > 0.3 ? 'rgba(0, 243, 255,' : 'rgba(255, 0, 127,'
+      });
+    }
+
+    function animate() {
+      ctx.fillStyle = 'rgba(3, 3, 8, 0.25)';
+      ctx.fillRect(0, 0, width, height);
+
+      // Render flowing nodes & connections
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0) p.x = width;
+        if (p.x > width) p.x = 0;
+        if (p.y < 0) p.y = height;
+        if (p.y > height) p.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color + '0.7)';
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dx = p.x - p2.x;
+          const dy = p.y - p2.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 140) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(0, 243, 255, ${0.15 * (1 - dist / 140)})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // Dragon 9 Harmonic Clock (54:00 sprint cycle countdown)
+    let sprintSeconds = 54 * 60;
+    const clockEl = document.getElementById('dragon-clock');
+
+    setInterval(() => {
+      sprintSeconds--;
+      if (sprintSeconds < 0) sprintSeconds = 54 * 60;
+      const mins = Math.floor(sprintSeconds / 60);
+      const secs = sprintSeconds % 60;
+      clockEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }, 1000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "healer",
+  "short_name": "healer",
+  "description": "healer — Dragon Nine",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0b14",
+  "theme_color": "#0b0b14",
+  "icons": []
+}

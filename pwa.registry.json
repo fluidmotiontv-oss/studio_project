@@ -1,0 +1,332 @@
+{
+  "apps": [
+    {
+      "slug": "accountant",
+      "title": "accountant",
+      "entry": "apps/dragon9/accountant",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "album-builder",
+      "title": "album builder",
+      "entry": "apps/dragon9/album-builder",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "artist-gallery",
+      "title": "artist gallery",
+      "entry": "apps/dragon9/artist-gallery",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "designer",
+      "title": "designer",
+      "entry": "apps/dragon9/designer",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "dial",
+      "title": "dial",
+      "entry": "apps/dragon9/dial",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "dragon8editor",
+      "title": "dragon8editor",
+      "entry": "apps/dragon9/dragon8editor",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "exhibition",
+      "title": "exhibition",
+      "entry": "apps/dragon9/exhibition",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "garden",
+      "title": "garden",
+      "entry": "apps/dragon9/garden",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "grid",
+      "title": "grid",
+      "entry": "apps/dragon9/grid",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "harmonyexchange",
+      "title": "harmonyexchange",
+      "entry": "apps/dragon9/harmonyexchange",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "healer",
+      "title": "healer",
+      "entry": "apps/dragon9/healer",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "infinity-racer",
+      "title": "infinity racer",
+      "entry": "apps/dragon9/infinity-racer",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "kiterider",
+      "title": "kiterider",
+      "entry": "apps/dragon9/kiterider",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "landing-page",
+      "title": "landing page",
+      "entry": "apps/dragon9/landing-page",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "nodefabric",
+      "title": "nodefabric",
+      "entry": "apps/dragon9/nodefabric",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "organ",
+      "title": "organ",
+      "entry": "apps/dragon9/organ",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "pianola",
+      "title": "pianola",
+      "entry": "apps/dragon9/pianola",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "plasma",
+      "title": "plasma",
+      "entry": "apps/dragon9/plasma",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "plasmaxracer",
+      "title": "plasmaxracer",
+      "entry": "apps/dragon9/plasmaxracer",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "portal",
+      "title": "portal",
+      "entry": "apps/dragon9/portal",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "pyro-drummer",
+      "title": "pyro drummer",
+      "entry": "apps/dragon9/pyro-drummer",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "radio",
+      "title": "radio",
+      "entry": "apps/dragon9/radio",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "sequencer",
+      "title": "sequencer",
+      "entry": "apps/dragon9/sequencer",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "stargaze",
+      "title": "stargaze",
+      "entry": "apps/dragon9/stargaze",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "surf",
+      "title": "surf",
+      "entry": "apps/dragon9/surf",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "tuner",
+      "title": "tuner",
+      "entry": "apps/dragon9/tuner",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "ukulele",
+      "title": "ukulele",
+      "entry": "apps/dragon9/ukulele",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "universalbridge",
+      "title": "universalbridge",
+      "entry": "apps/dragon9/universalbridge",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "vdo4n6",
+      "title": "vdo4n6",
+      "entry": "apps/dragon9/vdo4n6",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "infinity-flow",
+      "title": "Infinity Flow 3D",
+      "entry": "/home/tim/MasterStudioServer/infinity-flow/dist",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "west-west-reels",
+      "title": "west west reels",
+      "entry": "apps/dragon9/west-west-reels",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "holostage",
+      "title": "holostage",
+      "entry": "apps/dragon9/holostage",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "holocraft",
+      "title": "Holocraft",
+      "entry": "/home/tim/apps/dragon9/holocraft/dist",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "seedance-forge",
+      "title": "Seedance Forge",
+      "entry": "/home/tim/apps/dragon9/seedance-forge/dist",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "d9-core-9",
+      "title": "D9 Core 9",
+      "entry": "/home/tim/d9-core-9",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "night-fish",
+      "title": "Night Fish",
+      "entry": "/home/tim/Desktop/night-fish",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "mss-smart-asset",
+      "title": "Smart Asset",
+      "entry": "/home/tim/MasterStudioServer/smart-asset",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "mss-media-factory",
+      "title": "Media Factory",
+      "entry": "/home/tim/MasterStudioServer/media-factory/dist",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "d9ms-smart-asset",
+      "title": "Smart Asset 9",
+      "entry": "/home/tim/dragon-9-master-studio/smart-asset",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "d9ms-media-factory",
+      "title": "Media Factory 9",
+      "entry": "/home/tim/dragon-9-master-studio/media-factory",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    },
+    {
+      "slug": "d9ms-client",
+      "title": "Master Studio Client",
+      "entry": "/home/tim/dragon-9-master-studio/client/dist",
+      "theme": "#0b0b14",
+      "icons": [],
+      "display": "standalone"
+    }
+  ]
+}

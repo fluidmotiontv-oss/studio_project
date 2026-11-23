@@ -1,0 +1,6 @@
+{
+  "name": "Cyber Dragon: Neural Cortex & Biotech Suite",
+  "description": "Sovereign Dragon 9 media suite interface powered by Cyber Dragon's Neural Cortex, fast speech synthesis, 432Hz harmonics, living math, and biotech wizardry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

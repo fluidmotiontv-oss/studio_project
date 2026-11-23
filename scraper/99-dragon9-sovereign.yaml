@@ -1,0 +1,46 @@
+# /etc/netplan/99-dragon9-sovereign.yaml
+# Dragon Nine Sovereign Gateway — Christine's Hotspot WAN
+# Apply: sudo netplan apply
+
+network:
+  version: 2
+  renderer: networkd
+
+  # WAN: Christine's unlimited cellular hotspot (WiFi)
+  wifis:
+    wlan0:
+      dhcp4: true
+      dhcp6: false
+      optional: true
+      access-points:
+        "Christine-Hotspot":  # CHANGE TO ACTUAL SSID
+          password: "CHANGEME"  # CHANGE TO ACTUAL PASSWORD
+      # Keep alive — cellular drops, we reconnect
+      wakeonwlan: true
+
+  # LAN: Ethernet ports for local mesh devices
+  ethernets:
+    eth0:
+      dhcp4: false
+      addresses:
+        - 10.9.0.1/24
+      nameservers:
+        addresses:
+          - 127.0.0.1  # dnsmasq
+          - 1.1.1.1    # Cloudflare fallback
+        search: [dragon9.local]
+
+    eth1:
+      dhcp4: false
+      optional: true
+      # Secondary LAN or satellite site trunk
+
+  # Bridge for WiFi AP mode (if dragon9 has second WiFi for local clients)
+  bridges:
+    br0:
+      interfaces: [eth0]
+      addresses:
+        - 10.9.0.1/24
+      parameters:
+        stp: false
+        forward-delay: 0

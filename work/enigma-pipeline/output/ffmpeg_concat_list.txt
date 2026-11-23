@@ -1,0 +1,40 @@
+file '/media/single_terror_bite/new/oppo/oppo 2022 data dump/Camera/VID20220507180555.mp4'
+duration 15
+file '/media/single_terror_bite/new/from stripes/3 stipes/stray photos and vids/100_0141.MOV'
+duration 15
+file '/media/single_terror_bite/new/oppo/jan feb 2023 data/VID20220604110950.mp4'
+duration 15
+file '/media/single_terror_bite/new/japan honeymoon/DCIM/Camera/VID20230311194642.mp4'
+duration 15
+file '/media/single_terror_bite/new/farm drone videos pictures/100MEDIA/DJI_0049.MOV'
+duration 15
+file '/media/single_terror_bite/new/from stripes/four stripes/equilib mp4z/pikton bonus.mp4'
+duration 15
+file '/media/single_terror_bite/new/from stripes/3 stipes/xportz val/Peace to the World - Finalnew1080.mp4'
+duration 15
+file '/media/single_terror_bite/new/from stripes/four stripes/xperia/DCIM/100ANDRO/MOV_0227.mp4'
+duration 15
+file '/media/single_terror_bite/new/from stripes/3 stipes/Creative Cloud Files/for web/editmusic3.mp4'
+duration 15
+file '/media/single_terror_bite/new/oppo/nov 22august  2021 vids n photos from oppo/Camera/VID20210728201742.mp4'
+duration 15
+file '/media/single_terror_bite/new/from stripes/3 stipes/stray photos and vids/100_0028.MOV'
+duration 15
+file '/media/single_terror_bite/new/edits good/stray edits/stray2.mp4'
+duration 15
+file '/media/single_terror_bite/new/oppo/nov 22august  2021 vids n photos from oppo/Camera/VID20210207104023.mp4'
+duration 15
+file '/media/single_terror_bite/new/oppo/jan feb 2023 data/VID20211225141535.mp4'
+duration 15
+file '/media/single_terror_bite/new/japan honeymoon/DCIM/Camera/VID20230322120424.mp4'
+duration 15
+file '/media/single_terror_bite/new/master new edit folder folder/misaki and tim/15 second ave/100ANDRO/MOV_0159.mp4'
+duration 15
+file '/home/tim/Downloads/dragon_protocol_plasma_dawn_r.mp4'
+duration 15
+file '/media/single_terror_bite/new/master new edit folder folder/jed/202029Feb/VID20200229160716.mp4'
+duration 15
+file '/media/single_terror_bite/new/oppo/jan feb 2023 data/VID20220619182142.mp4'
+duration 15
+file '/media/single_terror_bite/new/oppo/jan feb 2023 data/VID20211113221014.mp4'
+duration 15

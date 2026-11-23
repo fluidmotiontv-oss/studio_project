@@ -1,0 +1,36 @@
+# ==============================================================================
+# Cloudflare Tunnel Configuration Example (tunnel.yml.example)
+# Fluid Motion Unified Studio
+#
+# Usage:
+#   1. Copy to tunnel.yml: cp tunnel.yml.example tunnel.yml
+#   2. Authenticate: cloudflared tunnel login
+#   3. Create tunnel: cloudflared tunnel create studio-tunnel
+#   4. Configure your tunnel ID and credentials file below
+#   5. Route DNS: cloudflared tunnel route dns studio-tunnel studio.yourdomain.com
+#   6. Run: cloudflared tunnel --config tunnel.yml run
+# ==============================================================================
+
+# Your Cloudflare Tunnel UUID or Name
+tunnel: YOUR_TUNNEL_UUID_OR_NAME
+
+# Path to the credentials file generated during `cloudflared tunnel create`
+credentials-file: /home/tim/.cloudflared/YOUR_TUNNEL_UUID.json
+
+# Ingress Rules: Route incoming public web traffic to the local studio server
+ingress:
+  # Route your public domain/subdomain to the Fluid Motion production server
+  - hostname: studio.yourdomain.com
+    service: http://localhost:5000
+    originRequest:
+      connectTimeout: 30s
+      noTLSVerify: false
+      http2Origin: true
+      disableChunkedEncoding: false
+
+  # Optional: Route development Vite server (if developing remotely)
+  # - hostname: dev.studio.yourdomain.com
+  #   service: http://localhost:5173
+
+  # Catch-all rule (Required by Cloudflare Tunnel - must be the final rule)
+  - service: http_status:404

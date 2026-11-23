@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>West West Reels</title>
+<style>
+  :root{ --sand:#d9b98a; --rust:#b4552d; --dusk:#17100c; --bone:#efe6d8; --sky2:#7a4a2b; --sky1:#2b1c14; }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html,body{ height:100%; background:var(--dusk); color:var(--bone); font-family:Georgia,'Times New Roman',serif; overflow:hidden; }
+  #stage{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:radial-gradient(120% 90% at 50% 0%, var(--sky2), var(--sky1) 60%, var(--dusk)); }
+  video{ width:100%; height:100%; object-fit:contain; }
+  #title{ position:fixed; top:18px; left:22px; z-index:4; font-size:clamp(18px,3vw,30px); letter-spacing:.14em; text-transform:uppercase; color:var(--sand); text-shadow:0 2px 12px #000; }
+  #count{ position:fixed; top:26px; right:24px; z-index:4; font-size:14px; color:var(--sand); opacity:.85; }
+  #bar{ position:fixed; left:0; bottom:0; height:5px; width:0; background:var(--rust); z-index:4; }
+  #hint{ position:fixed; bottom:16px; width:100%; text-align:center; z-index:4; font-size:12px; letter-spacing:.2em; text-transform:uppercase; opacity:.55; }
+  .edge{ position:fixed; top:0; bottom:0; width:18%; cursor:pointer; z-index:3; }
+  #prev{ left:0; } #next{ right:0; }
+  #big{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:5; font-size:64px; color:var(--sand); opacity:0; pointer-events:none; transition:opacity .2s; text-shadow:0 2px 16px #000; }
+</style>
+</head>
+<body>
+<div id="stage"><video id="v" playsinline></video></div>
+<div id="title">West West Reels</div>
+<div id="count"></div>
+<div class="edge" id="prev"></div>
+<div class="edge" id="next"></div>
+<div id="big"></div>
+<div id="bar"></div>
+<div id="hint">tap sides &middot; swipe &middot; &larr; &rarr; &middot; space &middot; f</div>
+<script>
+let clips = [], i = 0;
+const v = document.getElementById('v');
+fetch('clips.json').then(r => r.json()).then(c => { clips = c; load(0); });
+function load(n) {
+  if (!clips.length) return;
+  i = (n + clips.length) % clips.length;
+  v.src = clips[i].src;
+  v.play().catch(() => {});
+  document.getElementById('title').textContent = clips[i].title || 'Untitled Cut';
+  document.getElementById('count').textContent = (i + 1) + ' / ' + clips.length;
+  flash('\u25C6');
+}
+v.addEventListener('ended', () => load(i + 1));
+v.addEventListener('timeupdate', () => { if (v.duration) document.getElementById('bar').style.width = (v.currentTime / v.duration * 100) + '%'; });
+document.getElementById('next').onclick = () => load(i + 1);
+document.getElementById('prev').onclick = () => load(i - 1);
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') load(i + 1);
+  if (e.key === 'ArrowLeft') load(i - 1);
+  if (e.key === ' ') { e.preventDefault(); v.paused ? v.play() : v.pause(); }
+  if (e.key === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+let sx = 0;
+addEventListener('touchstart', e => sx = e.touches[0].clientX, { passive: true });
+addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 48) load(i + (dx < 0 ? 1 : -1)); });
+function flash(t) { const b = document.getElementById('big'); b.textContent = t; b.style.opacity = .9; setTimeout(() => b.style.opacity = 0, 350); }
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script></body>
+</html>

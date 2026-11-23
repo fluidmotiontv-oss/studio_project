@@ -1,0 +1,210 @@
+{
+  "generated": "2026-11-23T19:55:26.817Z",
+  "apps": [
+    {
+      "slug": "accountant",
+      "title": "accountant",
+      "url": "/pwas/accountant/"
+    },
+    {
+      "slug": "album-builder",
+      "title": "album builder",
+      "url": "/pwas/album-builder/"
+    },
+    {
+      "slug": "artist-gallery",
+      "title": "artist gallery",
+      "url": "/pwas/artist-gallery/"
+    },
+    {
+      "slug": "designer",
+      "title": "designer",
+      "url": "/pwas/designer/"
+    },
+    {
+      "slug": "dial",
+      "title": "dial",
+      "url": "/pwas/dial/"
+    },
+    {
+      "slug": "dragon8editor",
+      "title": "dragon8editor",
+      "url": "/pwas/dragon8editor/"
+    },
+    {
+      "slug": "exhibition",
+      "title": "exhibition",
+      "url": "/pwas/exhibition/"
+    },
+    {
+      "slug": "garden",
+      "title": "garden",
+      "url": "/pwas/garden/"
+    },
+    {
+      "slug": "grid",
+      "title": "grid",
+      "url": "/pwas/grid/"
+    },
+    {
+      "slug": "harmonyexchange",
+      "title": "harmonyexchange",
+      "url": "/pwas/harmonyexchange/"
+    },
+    {
+      "slug": "healer",
+      "title": "healer",
+      "url": "/pwas/healer/"
+    },
+    {
+      "slug": "infinity-racer",
+      "title": "infinity racer",
+      "url": "/pwas/infinity-racer/"
+    },
+    {
+      "slug": "kiterider",
+      "title": "kiterider",
+      "url": "/pwas/kiterider/"
+    },
+    {
+      "slug": "landing-page",
+      "title": "landing page",
+      "url": "/pwas/landing-page/"
+    },
+    {
+      "slug": "nodefabric",
+      "title": "nodefabric",
+      "url": "/pwas/nodefabric/"
+    },
+    {
+      "slug": "organ",
+      "title": "organ",
+      "url": "/pwas/organ/"
+    },
+    {
+      "slug": "pianola",
+      "title": "pianola",
+      "url": "/pwas/pianola/"
+    },
+    {
+      "slug": "plasma",
+      "title": "plasma",
+      "url": "/pwas/plasma/"
+    },
+    {
+      "slug": "plasmaxracer",
+      "title": "plasmaxracer",
+      "url": "/pwas/plasmaxracer/"
+    },
+    {
+      "slug": "portal",
+      "title": "portal",
+      "url": "/pwas/portal/"
+    },
+    {
+      "slug": "pyro-drummer",
+      "title": "pyro drummer",
+      "url": "/pwas/pyro-drummer/"
+    },
+    {
+      "slug": "radio",
+      "title": "radio",
+      "url": "/pwas/radio/"
+    },
+    {
+      "slug": "sequencer",
+      "title": "sequencer",
+      "url": "/pwas/sequencer/"
+    },
+    {
+      "slug": "stargaze",
+      "title": "stargaze",
+      "url": "/pwas/stargaze/"
+    },
+    {
+      "slug": "surf",
+      "title": "surf",
+      "url": "/pwas/surf/"
+    },
+    {
+      "slug": "tuner",
+      "title": "tuner",
+      "url": "/pwas/tuner/"
+    },
+    {
+      "slug": "ukulele",
+      "title": "ukulele",
+      "url": "/pwas/ukulele/"
+    },
+    {
+      "slug": "universalbridge",
+      "title": "universalbridge",
+      "url": "/pwas/universalbridge/"
+    },
+    {
+      "slug": "vdo4n6",
+      "title": "vdo4n6",
+      "url": "/pwas/vdo4n6/"
+    },
+    {
+      "slug": "infinity-flow",
+      "title": "Infinity Flow 3D",
+      "url": "/pwas/infinity-flow/"
+    },
+    {
+      "slug": "west-west-reels",
+      "title": "west west reels",
+      "url": "/pwas/west-west-reels/"
+    },
+    {
+      "slug": "holostage",
+      "title": "holostage",
+      "url": "/pwas/holostage/"
+    },
+    {
+      "slug": "holocraft",
+      "title": "Holocraft",
+      "url": "/pwas/holocraft/"
+    },
+    {
+      "slug": "seedance-forge",
+      "title": "Seedance Forge",
+      "url": "/pwas/seedance-forge/"
+    },
+    {
+      "slug": "d9-core-9",
+      "title": "D9 Core 9",
+      "url": "/pwas/d9-core-9/"
+    },
+    {
+      "slug": "night-fish",
+      "title": "Night Fish",
+      "url": "/pwas/night-fish/"
+    },
+    {
+      "slug": "mss-smart-asset",
+      "title": "Smart Asset",
+      "url": "/pwas/mss-smart-asset/"
+    },
+    {
+      "slug": "mss-media-factory",
+      "title": "Media Factory",
+      "url": "/pwas/mss-media-factory/"
+    },
+    {
+      "slug": "d9ms-smart-asset",
+      "title": "Smart Asset 9",
+      "url": "/pwas/d9ms-smart-asset/"
+    },
+    {
+      "slug": "d9ms-media-factory",
+      "title": "Media Factory 9",
+      "url": "/pwas/d9ms-media-factory/"
+    },
+    {
+      "slug": "d9ms-client",
+      "title": "Master Studio Client",
+      "url": "/pwas/d9ms-client/"
+    }
+  ]
+}

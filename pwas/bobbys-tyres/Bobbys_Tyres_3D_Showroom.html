@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0b0d12" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Bobby's Tyres × Tyremax NZ | 3D Wheel Configurator & Holiday Showcase</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: rgba(16, 20, 28, 0.90);
+    --border: rgba(255, 184, 28, 0.34);
+    --gold: #ffb81c;
+    --amber: #ff6b2b;
+    --teal: #18e0b8;
+    --text: #f3f5f8;
+    --muted: #98a3b3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+  #webgl-canvas {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1;
+    touch-action: none;
+  }
+  .hud {
+    position: fixed; inset: 0; z-index: 10; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 16px;
+  }
+  .top-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .brand-card {
+    pointer-events: auto;
+    background: var(--panel);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 10px 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+  }
+  .brand-eyebrow {
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold); font-weight: 700;
+  }
+  .brand-title {
+    font-size: 18px; font-weight: 800; letter-spacing: -0.01em; margin-top: 2px;
+  }
+  .brand-sub {
+    font-size: 12px; color: var(--muted); margin-top: 2px;
+  }
+  .action-pills {
+    pointer-events: auto; display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  button {
+    cursor: pointer; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text);
+    border-radius: 999px;
+    padding: 9px 15px; font-size: 13px; font-weight: 600;
+    transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 7px;
+  }
+  button:hover { border-color: var(--gold); transform: translateY(-1px); }
+  button.active {
+    background: linear-gradient(135deg, var(--gold), var(--amber));
+    color: #0b0d12; border-color: transparent; font-weight: 800;
+  }
+  button.teal-btn.active {
+    background: linear-gradient(135deg, var(--teal), #0ea5e9);
+    color: #071018;
+  }
+  .bottom-dock {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px;
+  }
+  .controls-panel {
+    pointer-events: auto;
+    background: var(--panel);
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 14px 16px; max-width: 520px; width: 100%;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+  }
+  .control-row {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;
+  }
+  .control-row:last-child { margin-bottom: 0; }
+  .control-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); font-weight: 700; min-width: 78px;
+  }
+  .swatch-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .swatch {
+    padding: 6px 11px; font-size: 12px; border-radius: 8px;
+  }
+  .pitch-drawer {
+    pointer-events: auto;
+    position: fixed; right: 16px; top: 82px; bottom: 96px;
+    width: min(430px, calc(100vw - 32px));
+    background: rgba(13, 17, 24, 0.96);
+    border: 1px solid var(--border); border-radius: 18px;
+    padding: 20px; overflow-y: auto; z-index: 25;
+    transform: translateX(115%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+  }
+  .pitch-drawer.open { transform: translateX(0); }
+  .pitch-drawer h2 { font-size: 19px; color: var(--gold); margin-bottom: 6px; }
+  .pitch-drawer h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); margin: 16px 0 6px; }
+  .pitch-drawer p, .pitch-drawer li { font-size: 13.5px; line-height: 1.5; color: #dbe2ec; }
+  .pitch-drawer ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .pitch-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 12px; margin-top: 10px;
+  }
+  .holiday-banner {
+    pointer-events: auto;
+    background: linear-gradient(135deg, rgba(255,184,28,0.18), rgba(24,224,184,0.15));
+    border: 1px solid rgba(255,184,28,0.48);
+    border-radius: 14px; padding: 12px 16px; max-width: 350px;
+  }
+  .holiday-banner strong { color: var(--gold); display: block; font-size: 14px; margin-bottom: 3px; }
+  .holiday-banner span { font-size: 12.5px; color: #e2e8f0; line-height: 1.4; display: block; }
+  .vu-meter {
+    display: inline-flex; align-items: flex-end; gap: 3px; height: 14px; margin-left: 4px;
+  }
+  .vu-bar {
+    width: 3px; height: 4px; background: currentColor; border-radius: 2px;
+    transition: height 0.08s ease;
+  }
+  @media (max-width: 640px) {
+    .brand-title { font-size: 15px; }
+    .holiday-banner { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="webgl-canvas"></canvas>
+
+<div class="hud">
+  <div class="top-bar">
+    <div class="brand-card">
+      <div class="brand-eyebrow">Bobby's Tyres • 1 Madill St, Tuakau</div>
+      <div class="brand-title">Tyremax NZ 3D Showroom & Holiday Edition</div>
+      <div class="brand-sub">Wrapped Standalone WebGL App • Drag to orbit • Scroll/Pinch to zoom</div>
+    </div>
+
+    <div class="action-pills">
+      <button id="audio-btn" class="teal-btn" title="432 Hz G-Funk Alleyway Synth">
+        <span>▶ 432 Hz G-Funk Beat</span>
+        <span class="vu-meter" id="vu-meter">
+          <span class="vu-bar"></span><span class="vu-bar"></span><span class="vu-bar"></span><span class="vu-bar"></span>
+        </span>
+      </button>
+      <button id="holiday-btn">🎄 Holiday Mode</button>
+      <button id="pitch-btn">📊 Tyremax Pitch</button>
+    </div>
+  </div>
+
+  <div class="bottom-dock">
+    <div class="controls-panel">
+      <div class="control-row">
+        <span class="control-label">Rim Finish</span>
+        <div class="swatch-group" id="finish-group">
+          <button class="swatch active" data-finish="machined">Machined Alloy</button>
+          <button class="swatch" data-finish="gunmetal">Satin Gunmetal</button>
+          <button class="swatch" data-finish="bronze">Desert Bronze</button>
+          <button class="swatch" data-finish="chrome">Mirror Chrome</button>
+        </div>
+      </div>
+      <div class="control-row">
+        <span class="control-label">Tread Spec</span>
+        <div class="swatch-group" id="tread-group">
+          <button class="swatch active" data-tread="allterrain">A/T All-Terrain</button>
+          <button class="swatch" data-tread="mud">M/T Mud Claw</button>
+          <button class="swatch" data-tread="street">UHP Street</button>
+        </div>
+      </div>
+      <div class="control-row">
+        <span class="control-label">Wheel Spin</span>
+        <div class="swatch-group" id="spin-group">
+          <button class="swatch active" data-spin="cruise">Alley Cruise</button>
+          <button class="swatch" data-spin="highway">100 km/h</button>
+          <button class="swatch" data-spin="stop">Inspect Stop</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="holiday-banner" id="holiday-card">
+      <strong>Season's Greetings from Glenn & Noah</strong>
+      <span>Wishing the Tyremax NZ crew & Waikato whānau safe summer miles. Tap <b>Holiday Mode</b> or start the <b>432 Hz G-Funk Beat</b> to light up the alleyway!</span>
+    </div>
+  </div>
+</div>
+
+<aside class="pitch-drawer" id="pitch-drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h2>Tyremax NZ Contra & Launch Proposal</h2>
+    <button id="close-pitch" style="padding:5px 11px;">✕</button>
+  </div>
+  <p style="margin-top:4px;color:#98a3b3;">Presented by Glenn & Noah — Bobby's Tyres, 1 Madill Street, Tuakau, Waikato</p>
+
+  <h3>1. The Opportunity</h3>
+  <p>Put Tyremax NZ's flagship alloy and 4x4 tyre ranges directly into customers' hands on mobile and desktop—zero internet or app store required, instant 3D inspection, and viral seasonal sharing.</p>
+
+  <h3>2. What This Wrapped App Delivers</h3>
+  <ul>
+    <li><b>Interactive 3D Wheel & Tread Studio:</b> Real-time PBR metallic finishes, custom procedural tread lugs, and touch-orbit inspection.</li>
+    <li><b>Viral Holiday Greeting Card:</b> Branded summer/Christmas interactive card sent to local Waikato drivers and trade accounts.</li>
+    <li><b>One-Click Desktop & Mobile Launcher:</b> Wrapped with a custom wheel badge icon, desktop shortcut, and offline WebGL engine.</li>
+  </ul>
+
+  <h3>3. Contra Partnership & Site Launch</h3>
+  <div class="pitch-card">
+    <p><b>Bobby's Tyres & Fluid Motion Provide:</b></p>
+    <ul style="margin-top:4px;">
+      <li>Full Tyremax NZ catalogue integration in the 3D showroom & web launch</li>
+      <li>Co-branded digital & in-bay QR displays at 1 Madill St, Tuakau</li>
+      <li>Local social & holiday card distribution across North Waikato</li>
+    </ul>
+    <p style="margin-top:10px;"><b>Tyremax NZ Provides:</b></p>
+    <ul style="margin-top:4px;">
+      <li>Contra stock allocation / promotional display wheels & tyres</li>
+      <li>Priority seasonal rebate & marketing co-op support</li>
+    </ul>
+  </div>
+
+  <h3>4. Next Steps</h3>
+  <p>Select 6–9 hero Tyremax wheel & tyre SKUs to load into the live showroom for Q1 launch.</p>
+</aside>
+
+<script>
+(function() {
+  try {
+    const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="#0b0d12"/><circle cx="128" cy="128" r="96" fill="none" stroke="#ffb81c" stroke-width="22"/><circle cx="128" cy="128" r="62" fill="none" stroke="#d8dee9" stroke-width="10"/><circle cx="128" cy="128" r="24" fill="#18e0b8"/></svg>';
+    const iconData = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+    const linkIcon = document.createElement('link');
+    linkIcon.rel = 'icon';
+    linkIcon.href = iconData;
+    document.head.appendChild(linkIcon);
+
+    const manifestObj = {
+      name: "Bobby's Tyres × Tyremax NZ 3D Configurator",
+      short_name: "Bobby's Tyres 3D",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#0b0d12",
+      theme_color: "#0b0d12",
+      icons: [{ src: iconData, sizes: "256x256", type: "image/svg+xml" }]
+    };
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+    document.head.appendChild(manifestLink);
+  } catch (e) {}
+
+  let audioCtx = null;
+  let isPlaying = false;
+  let loopTimer = null;
+  let stepIndex = 0;
+  let bassEnergy = 0;
+
+  const scale432 = {
+    D2: 72.08, F2: 85.72, G2: 96.22, A2: 108.00, C3: 128.43,
+    D5: 576.65, F5: 685.76, G5: 769.74, A5: 864.00, C6: 1027.47
+  };
+
+  const bassPattern = [
+    scale432.D2, 0, 0, scale432.D2,
+    scale432.F2, 0, scale432.G2, 0,
+    scale432.A2, 0, 0, 0,
+    scale432.G2, 0, scale432.F2, 0
+  ];
+  const leadPattern = [
+    0, 0, scale432.A5, scale432.G5,
+    scale432.F5, 0, 0, 0,
+    scale432.D5, 0, scale432.F5, 0,
+    0, 0, 0, 0
+  ];
+
+  function triggerStep() {
+    if (!isPlaying || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const bassFreq = bassPattern[stepIndex % bassPattern.length];
+    const leadFreq = leadPattern[stepIndex % leadPattern.length];
+
+    if (bassFreq > 0) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(bassFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(bassFreq * 0.985, now + 0.24);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(340, now);
+      filter.frequency.exponentialRampToValueAtTime(110, now + 0.25);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.28, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.28);
+      bassEnergy = 1.0;
+    }
+
+    if (leadFreq > 0) {
+      const lead = audioCtx.createOscillator();
+      const lGain = audioCtx.createGain();
+      lead.type = 'sine';
+      lead.frequency.setValueAtTime(leadFreq * 0.94, now);
+      lead.frequency.exponentialRampToValueAtTime(leadFreq, now + 0.09);
+
+      lGain.gain.setValueAtTime(0.001, now);
+      lGain.gain.linearRampToValueAtTime(0.085, now + 0.04);
+      lGain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+      lead.connect(lGain);
+      lGain.connect(audioCtx.destination);
+      lead.start(now);
+      lead.stop(now + 0.36);
+    }
+
+    if (stepIndex % 4 === 2) {
+      const noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.05, audioCtx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / 400);
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuf;
+      const nGain = audioCtx.createGain();
+      nGain.gain.setValueAtTime(0.09, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      noise.connect(nGain);
+      nGain.connect(audioCtx.destination);
+      noise.start(now);
+    }
+
+    stepIndex++;
+  }
+
+  const audioBtn = document.getElementById('audio-btn');
+  const vuBars = document.querySelectorAll('#vu-meter .vu-bar');
+
+  audioBtn.addEventListener('click', () => {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    isPlaying = !isPlaying;
+    if (isPlaying) {
+      audioBtn.classList.add('active');
+      audioBtn.querySelector('span').textContent = '❚❚ 432 Hz G-Funk Live';
+      stepIndex = 0;
+      triggerStep();
+      loopTimer = setInterval(triggerStep, 165);
+    } else {
+      audioBtn.classList.remove('active');
+      audioBtn.querySelector('span').textContent = '▶ 432 Hz G-Funk Beat';
+      clearInterval(loopTimer);
+    }
+  });
+
+  const canvas = document.getElementById('webgl-canvas');
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: false }) || canvas.getContext('experimental-webgl');
+
+  const Mat4 = {
+    create() { return new Float32Array(16); },
+    identity(out) { out.fill(0); out[0] = out[5] = out[10] = out[15] = 1; return out; },
+    perspective(out, fovy, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovy / 2), nf = 1 / (near - far);
+      out.fill(0);
+      out[0] = f / aspect; out[5] = f;
+      out[10] = (far + near) * nf; out[11] = -1;
+      out[14] = (2 * far * near) * nf;
+      return out;
+    },
+    lookAt(out, eye, center, up) {
+      let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+      let len = Math.hypot(zx, zy, zz); zx /= len; zy /= len; zz /= len;
+      let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+      len = Math.hypot(xx, xy, xz); xx /= len; xy /= len; xz /= len;
+      let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+      out[0] = xx; out[1] = yx; out[2] = zx; out[3] = 0;
+      out[4] = xy; out[5] = yy; out[6] = zy; out[7] = 0;
+      out[8] = xz; out[9] = yz; out[10] = zz; out[11] = 0;
+      out[12] = -(xx*eye[0] + xy*eye[1] + xz*eye[2]);
+      out[13] = -(yx*eye[0] + yy*eye[1] + yz*eye[2]);
+      out[14] = -(zx*eye[0] + zy*eye[1] + zz*eye[2]);
+      out[15] = 1;
+      return out;
+    },
+    multiply(out, a, b) {
+      const res = new Float32Array(16);
+      for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 4; j++) {
+          res[j*4 + i] = a[i]*b[j*4] + a[4+i]*b[j*4+1] + a[8+i]*b[j*4+2] + a[12+i]*b[j*4+3];
+        }
+      }
+      out.set(res); return out;
+    },
+    translate(out, a, v) {
+      const m = Mat4.identity(Mat4.create());
+      m[12] = v[0]; m[13] = v[1]; m[14] = v[2];
+      return Mat4.multiply(out, a, m);
+    },
+    rotateX(out, a, rad) {
+      const s = Math.sin(rad), c = Math.cos(rad);
+      const m = Mat4.identity(Mat4.create());
+      m[5] = c; m[6] = s; m[9] = -s; m[10] = c;
+      return Mat4.multiply(out, a, m);
+    },
+    rotateY(out, a, rad) {
+      const s = Math.sin(rad), c = Math.cos(rad);
+      const m = Mat4.identity(Mat4.create());
+      m[0] = c; m[2] = -s; m[8] = s; m[10] = c;
+      return Mat4.multiply(out, a, m);
+    },
+    rotateZ(out, a, rad) {
+      const s = Math.sin(rad), c = Math.cos(rad);
+      const m = Mat4.identity(Mat4.create());
+      m[0] = c; m[1] = s; m[4] = -s; m[5] = c;
+      return Mat4.multiply(out, a, m);
+    },
+    scale(out, a, v) {
+      const m = Mat4.identity(Mat4.create());
+      m[0] = v[0]; m[5] = v[1]; m[10] = v[2];
+      return Mat4.multiply(out, a, m);
+    }
+  };
+
+  const vsSource = `
+    attribute vec3 aPosition;
+    attribute vec3 aNormal;
+    uniform mat4 uProjection;
+    uniform mat4 uView;
+    uniform mat4 uModel;
+    varying vec3 vNormal;
+    varying vec3 vWorldPos;
+    void main() {
+      vec4 worldPos = uModel * vec4(aPosition, 1.0);
+      vWorldPos = worldPos.xyz;
+      vNormal = mat3(uModel) * aNormal;
+      gl_Position = uProjection * uView * worldPos;
+    }
+  `;
+
+  const fsSource = `
+    precision mediump float;
+    varying vec3 vNormal;
+    varying vec3 vWorldPos;
+    uniform vec3 uColor;
+    uniform float uMetalness;
+    uniform float uRoughness;
+    uniform vec3 uCameraPos;
+    uniform float uBassGlow;
+    void main() {
+      vec3 N = normalize(vNormal);
+      vec3 V = normalize(uCameraPos - vWorldPos);
+
+      vec3 L1 = normalize(vec3(4.5, 5.2, 3.8));
+      vec3 H1 = normalize(L1 + V);
+      float diff1 = max(dot(N, L1), 0.0);
+      float shininess = mix(128.0, 10.0, uRoughness);
+      float spec1 = pow(max(dot(N, H1), 0.0), shininess) * mix(0.25, 2.2, uMetalness);
+
+      vec3 L2 = normalize(vec3(-3.5, 2.0, -3.0));
+      vec3 H2 = normalize(L2 + V);
+      float diff2 = max(dot(N, L2), 0.0);
+      float spec2 = pow(max(dot(N, H2), 0.0), shininess * 0.8) * mix(0.2, 1.6, uMetalness);
+
+      vec3 L3 = normalize(vec3(0.0, -1.0, 0.5));
+      float diff3 = max(dot(N, L3), 0.0) * (0.35 + uBassGlow * 0.65);
+
+      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0) * mix(0.15, 0.95, uMetalness);
+
+      vec3 ambient = uColor * 0.24;
+      vec3 keyCol = vec3(1.0, 0.72, 0.34) * (uColor * diff1 * 1.15 + vec3(1.0, 0.92, 0.78) * spec1);
+      vec3 rimCol = vec3(0.10, 0.88, 0.72) * (uColor * diff2 * 0.65 + vec3(0.5, 1.0, 0.92) * spec2);
+      vec3 underCol = vec3(1.0, 0.72, 0.11) * uColor * diff3;
+      vec3 envRefl = mix(vec3(0.12, 0.16, 0.24), vec3(0.95, 0.78, 0.45), max(N.y * 0.5 + 0.5, 0.0)) * fresnel;
+
+      vec3 finalCol = ambient + keyCol + rimCol + underCol + envRefl;
+      finalCol = finalCol / (finalCol + vec3(0.75));
+      finalCol = pow(finalCol, vec3(1.0 / 1.15));
+      gl_FragColor = vec4(finalCol, 1.0);
+    }
+  `;
+
+  function compileShader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSource));
+  gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSource));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const locs = {
+    aPosition: gl.getAttribLocation(prog, 'aPosition'),
+    aNormal: gl.getAttribLocation(prog, 'aNormal'),
+    uProjection: gl.getUniformLocation(prog, 'uProjection'),
+    uView: gl.getUniformLocation(prog, 'uView'),
+    uModel: gl.getUniformLocation(prog, 'uModel'),
+    uColor: gl.getUniformLocation(prog, 'uColor'),
+    uMetalness: gl.getUniformLocation(prog, 'uMetalness'),
+    uRoughness: gl.getUniformLocation(prog, 'uRoughness'),
+    uCameraPos: gl.getUniformLocation(prog, 'uCameraPos'),
+    uBassGlow: gl.getUniformLocation(prog, 'uBassGlow')
+  };
+
+  function createMeshBuffers(positions, normals, indices) {
+    const posBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+
+    const normBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(normals), gl.STATIC_DRAW);
+
+    const idxBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+
+    return { posBuf, normBuf, idxBuf, count: indices.length };
+  }
+
+  function buildTorus(R, r, segR, segT) {
+    const pos = [], norm = [], idx = [];
+    for (let i = 0; i <= segR; i++) {
+      const u = (i / segR) * Math.PI * 2;
+      const cu = Math.cos(u), su = Math.sin(u);
+      for (let j = 0; j <= segT; j++) {
+        const v = (j / segT) * Math.PI * 2;
+        const cv = Math.cos(v), sv = Math.sin(v);
+        pos.push((R + r * cv) * cu, (R + r * cv) * su, r * sv);
+        norm.push(cv * cu, cv * su, sv);
+      }
+    }
+    for (let i = 0; i < segR; i++) {
+      for (let j = 0; j < segT; j++) {
+        const a = i * (segT + 1) + j;
+        const b = (i + 1) * (segT + 1) + j;
+        idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+    return createMeshBuffers(pos, norm, idx);
+  }
+
+  function buildCylinder(radTop, radBot, height, segs) {
+    const pos = [], norm = [], idx = [];
+    const halfH = height / 2;
+    for (let i = 0; i <= segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      pos.push(ca * radTop, sa * radTop, halfH); norm.push(ca, sa, 0);
+      pos.push(ca * radBot, sa * radBot, -halfH); norm.push(ca, sa, 0);
+    }
+    for (let i = 0; i < segs; i++) {
+      const p = i * 2;
+      idx.push(p, p + 2, p + 1, p + 2, p + 3, p + 1);
+    }
+    const frontCenter = pos.length / 3;
+    pos.push(0, 0, halfH); norm.push(0, 0, 1);
+    const backCenter = pos.length / 3;
+    pos.push(0, 0, -halfH); norm.push(0, 0, -1);
+    for (let i = 0; i < segs; i++) {
+      const a = i * 2, b = (i + 1) * 2;
+      idx.push(frontCenter, a, b);
+      idx.push(backCenter, b + 1, a + 1);
+    }
+    return createMeshBuffers(pos, norm, idx);
+  }
+
+  function buildBox(w, h, d) {
+    const hw = w/2, hh = h/2, hd = d/2;
+    const faces = [
+      { n:[0,0,1],  v:[[-hw,-hh,hd],[hw,-hh,hd],[hw,hh,hd],[-hw,hh,hd]] },
+      { n:[0,0,-1], v:[[hw,-hh,-hd],[-hw,-hh,-hd],[-hw,hh,-hd],[hw,hh,-hd]] },
+      { n:[0,1,0],  v:[[-hw,hh,hd],[hw,hh,hd],[hw,hh,-hd],[-hw,hh,-hd]] },
+      { n:[0,-1,0], v:[[-hw,-hh,-hd],[hw,-hh,-hd],[hw,-hh,hd],[-hw,-hh,hd]] },
+      { n:[1,0,0],  v:[[hw,-hh,hd],[hw,-hh,-hd],[hw,hh,-hd],[hw,hh,hd]] },
+      { n:[-1,0,0], v:[[-hw,-hh,-hd],[-hw,-hh,hd],[-hw,hh,hd],[-hw,hh,-hd]] }
+    ];
+    const pos = [], norm = [], idx = [];
+    faces.forEach((f, fi) => {
+      f.v.forEach(pt => { pos.push(...pt); norm.push(...f.n); });
+      const o = fi * 4;
+      idx.push(o, o+1, o+2, o, o+2, o+3);
+    });
+    return createMeshBuffers(pos, norm, idx);
+  }
+
+  const tireMesh = buildTorus(1.18, 0.42, 72, 28);
+  const rimBarrelMesh = buildCylinder(0.84, 0.84, 0.64, 48);
+  const rimLipMesh = buildTorus(0.84, 0.048, 48, 16);
+  const spokeMesh = buildBox(0.068, 0.66, 0.065);
+  const hubMesh = buildCylinder(0.23, 0.25, 0.24, 32);
+  const capMesh = buildCylinder(0.115, 0.115, 0.27, 24);
+  const rotorMesh = buildCylinder(0.68, 0.68, 0.04, 36);
+  const caliperMesh = buildBox(0.24, 0.38, 0.16);
+  const floorMesh = buildBox(26, 0.02, 26);
+  const gridLineMesh = buildBox(24, 0.024, 0.02);
+  const lugMesh = buildBox(1, 1, 1);
+  const starMesh = buildBox(0.065, 0.065, 0.065);
+
+  function drawMesh(mesh, modelMat, color, metalness, roughness) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.posBuf);
+    gl.vertexAttribPointer(locs.aPosition, 3, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(locs.aPosition);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.normBuf);
+    gl.vertexAttribPointer(locs.aNormal, 3, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(locs.aNormal);
+
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.idxBuf);
+    gl.uniformMatrix4fv(locs.uModel, false, modelMat);
+    gl.uniform3fv(locs.uColor, color);
+    gl.uniform1f(locs.uMetalness, metalness);
+    gl.uniform1f(locs.uRoughness, roughness);
+    gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+  }
+
+  const finishPresets = {
+    machined: { color: [0.85, 0.88, 0.92], metalness: 0.94, roughness: 0.16 },
+    gunmetal: { color: [0.24, 0.27, 0.33], metalness: 0.88, roughness: 0.28 },
+    bronze:   { color: [0.72, 0.50, 0.28], metalness: 0.90, roughness: 0.22 },
+    chrome:   { color: [0.98, 0.99, 1.00], metalness: 1.00, roughness: 0.06 }
+  };
+  let currentFinish = finishPresets.machined;
+  let currentTread = 'allterrain';
+  let spinSpeed = 0.014;
+  let holidayMode = false;
+
+  const holidayStars = [];
+  const starColors = [[1.0, 0.72, 0.11], [0.09, 0.88, 0.72], [1.0, 0.30, 0.30], [0.95, 0.98, 1.0]];
+  for (let i = 0; i < 95; i++) {
+    holidayStars.push({
+      x: (Math.random() - 0.5) * 10,
+      y: Math.random() * 5.2 - 1.1,
+      z: (Math.random() - 0.5) * 8,
+      phase: Math.random() * Math.PI * 2,
+      col: starColors[i % starColors.length]
+    });
+  }
+
+  document.getElementById('finish-group').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    document.querySelectorAll('#finish-group button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFinish = finishPresets[btn.dataset.finish];
+  });
+
+  document.getElementById('tread-group').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    document.querySelectorAll('#tread-group button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTread = btn.dataset.tread;
+  });
+
+  const spinPresets = { cruise: 0.014, highway: 0.065, stop: 0.0 };
+  document.getElementById('spin-group').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    document.querySelectorAll('#spin-group button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    spinSpeed = spinPresets[btn.dataset.spin];
+  });
+
+  const holidayBtn = document.getElementById('holiday-btn');
+  const holidayCard = document.getElementById('holiday-card');
+  holidayBtn.addEventListener('click', () => {
+    holidayMode = !holidayMode;
+    holidayBtn.classList.toggle('active', holidayMode);
+    holidayCard.style.borderColor = holidayMode ? '#18e0b8' : 'rgba(255,184,28,0.48)';
+  });
+
+  const pitchDrawer = document.getElementById('pitch-drawer');
+  document.getElementById('pitch-btn').addEventListener('click', () => pitchDrawer.classList.toggle('open'));
+  document.getElementById('close-pitch').addEventListener('click', () => pitchDrawer.classList.remove('open'));
+
+  let targetRotY = -0.42;
+  let targetRotX = 0.08;
+  let targetZoom = 4.5;
+  let isDragging = false;
+  let prevX = 0, prevY = 0;
+
+  canvas.addEventListener('pointerdown', e => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+  window.addEventListener('pointerup', () => isDragging = false);
+  window.addEventListener('pointermove', e => {
+    if (!isDragging) return;
+    targetRotY += (e.clientX - prevX) * 0.008;
+    targetRotX = Math.max(-0.45, Math.min(0.55, targetRotX + (e.clientY - prevY) * 0.006));
+    prevX = e.clientX; prevY = e.clientY;
+  });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    targetZoom = Math.max(2.7, Math.min(7.2, targetZoom + e.deltaY * 0.003));
+  }, { passive: false });
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  gl.enable(gl.DEPTH_TEST);
+  gl.clearColor(0.043, 0.051, 0.071, 1.0);
+
+  let wheelAngle = 0;
+  let startTime = performance.now();
+
+  function render(nowMs) {
+    requestAnimationFrame(render);
+    const t = (nowMs - startTime) * 0.001;
+
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    const aspect = canvas.width / Math.max(1, canvas.height);
+    const proj = Mat4.perspective(Mat4.create(), 42 * Math.PI / 180, aspect, 0.1, 100.0);
+    const camPos = [
+      Math.sin(targetRotY) * targetZoom,
+      0.25 + targetRotX * 2.5,
+      Math.cos(targetRotY) * targetZoom
+    ];
+    const view = Mat4.lookAt(Mat4.create(), camPos, [0, -0.08, 0], [0, 1, 0]);
+
+    gl.uniformMatrix4fv(locs.uProjection, false, proj);
+    gl.uniformMatrix4fv(locs.uView, false, view);
+    gl.uniform3fv(locs.uCameraPos, camPos);
+
+    bassEnergy *= 0.91;
+    gl.uniform1f(locs.uBassGlow, bassEnergy);
+
+    vuBars.forEach((bar, idx) => {
+      const h = isPlaying ? Math.max(4, Math.min(14, 4 + bassEnergy * (11 - idx * 1.5) + Math.sin(t * 12 + idx) * 2)) : 4;
+      bar.style.height = h + 'px';
+    });
+
+    wheelAngle -= spinSpeed + bassEnergy * 0.012;
+    const pulse = 1.0 + bassEnergy * 0.024;
+
+    const wheelBase = Mat4.identity(Mat4.create());
+    Mat4.rotateZ(wheelBase, wheelBase, wheelAngle);
+    Mat4.scale(wheelBase, wheelBase, [pulse, pulse, pulse]);
+
+    drawMesh(tireMesh, wheelBase, [0.09, 0.10, 0.12], 0.08, 0.88);
+
+    const lugCount = currentTread === 'mud' ? 28 : (currentTread === 'street' ? 44 : 36);
+    const lugW = currentTread === 'mud' ? 0.14 : 0.09;
+    const lugH = currentTread === 'mud' ? 0.065 : 0.035;
+    for (let i = 0; i < lugCount; i++) {
+      const a = (i / lugCount) * Math.PI * 2;
+      const m = new Float32Array(wheelBase);
+      Mat4.translate(m, m, [Math.cos(a) * 1.57, Math.sin(a) * 1.57, (i % 2 === 0 ? 0.05 : -0.05)]);
+      Mat4.rotateZ(m, m, a + Math.PI / 2 + (currentTread === 'mud' ? 0.18 : 0.06));
+      Mat4.scale(m, m, [lugW, lugH, 0.56]);
+      drawMesh(lugMesh, m, [0.10, 0.11, 0.13], 0.08, 0.86);
+    }
+
+    drawMesh(rimBarrelMesh, wheelBase, currentFinish.color, currentFinish.metalness, currentFinish.roughness);
+
+    const lipFront = new Float32Array(wheelBase);
+    Mat4.translate(lipFront, lipFront, [0, 0, 0.31]);
+    drawMesh(rimLipMesh, lipFront, currentFinish.color, currentFinish.metalness, currentFinish.roughness);
+
+    const lipBack = new Float32Array(wheelBase);
+    Mat4.translate(lipBack, lipBack, [0, 0, -0.31]);
+    drawMesh(rimLipMesh, lipBack, currentFinish.color, currentFinish.metalness, currentFinish.roughness);
+
+    for (let i = 0; i < 6; i++) {
+      const baseAngle = (i / 6) * Math.PI * 2;
+      [-0.11, 0.11].forEach(offset => {
+        const a = baseAngle + offset;
+        const m = new Float32Array(wheelBase);
+        Mat4.translate(m, m, [Math.cos(a) * 0.48, Math.sin(a) * 0.48, 0.18]);
+        Mat4.rotateZ(m, m, a - Math.PI / 2);
+        Mat4.rotateX(m, m, 0.16);
+        drawMesh(spokeMesh, m, currentFinish.color, currentFinish.metalness, currentFinish.roughness);
+      });
+    }
+
+    const hubMat = new Float32Array(wheelBase);
+    Mat4.translate(hubMat, hubMat, [0, 0, 0.16]);
+    drawMesh(hubMesh, hubMat, currentFinish.color, currentFinish.metalness, currentFinish.roughness);
+
+    const capMat = new Float32Array(wheelBase);
+    Mat4.translate(capMat, capMat, [0, 0, 0.17]);
+    drawMesh(capMesh, capMat, [1.0, 0.72, 0.11], 0.88, 0.20);
+
+    const rotorMat = new Float32Array(wheelBase);
+    Mat4.translate(rotorMat, rotorMat, [0, 0, -0.02]);
+    drawMesh(rotorMesh, rotorMat, [0.36, 0.40, 0.45], 0.82, 0.35);
+
+    const calMat = Mat4.identity(Mat4.create());
+    Mat4.translate(calMat, calMat, [0.54, 0.25, 0.02]);
+    Mat4.rotateZ(calMat, calMat, -0.35);
+    drawMesh(caliperMesh, calMat, [0.86, 0.20, 0.12], 0.45, 0.28);
+
+    const floorMat = Mat4.identity(Mat4.create());
+    Mat4.translate(floorMat, floorMat, [0, -1.62, 0]);
+    drawMesh(floorMesh, floorMat, [0.055, 0.07, 0.10], 0.65, 0.25);
+
+    for (let g = -6; g <= 6; g += 2) {
+      const gz = Mat4.identity(Mat4.create());
+      Mat4.translate(gz, gz, [0, -1.605, g]);
+      drawMesh(gridLineMesh, gz, [0.22, 0.18, 0.10], 0.5, 0.4);
+
+      const gx = Mat4.identity(Mat4.create());
+      Mat4.translate(gx, gx, [g, -1.605, 0]);
+      Mat4.rotateY(gx, gx, Math.PI / 2);
+      drawMesh(gridLineMesh, gx, [0.10, 0.22, 0.22], 0.5, 0.4);
+    }
+
+    if (holidayMode) {
+      holidayStars.forEach(s => {
+        const m = Mat4.identity(Mat4.create());
+        const orbitA = t * 0.25;
+        const rx = s.x * Math.cos(orbitA) - s.z * Math.sin(orbitA);
+        const rz = s.x * Math.sin(orbitA) + s.z * Math.cos(orbitA);
+        const ry = s.y + Math.sin(t * 2.0 + s.phase) * 0.18;
+        Mat4.translate(m, m, [rx, ry, rz]);
+        Mat4.rotateY(m, m, t * 1.8 + s.phase);
+        Mat4.rotateX(m, m, t * 1.4);
+        drawMesh(starMesh, m, s.col, 0.9, 0.15);
+      });
+    }
+  }
+
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

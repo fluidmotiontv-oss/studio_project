@@ -8,3 +8,6 @@ work/
 kimi gemi/
 stillformsgood/
 api.log
+server.log
+server.pid
+dist/

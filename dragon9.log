@@ -12,3 +12,33 @@ ReferenceError: app is not defined
 
 Node.js v24.18.0
 WebTransport listening on https://localhost:4433/telemetry
+WebTransport listening on https://localhost:4433/telemetry
+==================================================================
+[2026-11-29 19:24:22] Booting Fluid Motion TV / Dragon 9 Theater...
+[STEP 1/2] Vite Preview already running.
+[STEP 2/2] Cloudflare Tunnel already running.
+[READY] Check /home/tim/studio_project/dragon9.log for the active trycloudflare.com URL.
+==================================================================
+[2026-11-29 19:25:28] Booting Fluid Motion TV / Dragon 9 Theater...
+[STEP 1/2] Vite Preview already running.
+[STEP 2/2] Cloudflare Tunnel already running.
+[READY] Check /home/tim/studio_project/dragon9.log for the active trycloudflare.com URL.
+==================================================================
+[2026-11-29 19:26:04] Booting Fluid Motion TV / Dragon 9 Theater...
+[STEP 1/2] Vite Preview already running.
+[STEP 2/2] Cloudflare Tunnel already running.
+[READY] Check /home/tim/studio_project/dragon9.log for the active trycloudflare.com URL.
+==================================================================
+[2026-11-29 19:33:22] Booting Fluid Motion TV / Dragon 9 Theater...
+[STEP 1/2] Starting Vite Preview on port 4173...
+
+> fluid-motion-unified-studio@1.0.0 preview
+> vite preview --host 0.0.0.0 --port 4173
+
+  ➜  Local:   https://localhost:4173/
+  ➜  Network: https://10.243.110.24:4173/
+  ➜  Network: https://10.243.110.23:4173/
+[STEP 2/2] Cloudflare Tunnel already running.
+[READY] Check /home/tim/studio_project/dragon9.log for the active trycloudflare.com URL.
+==================================================================
+[2026-11-29 19:47:08] [REPOMAN] Starting sync on branch 'main'...

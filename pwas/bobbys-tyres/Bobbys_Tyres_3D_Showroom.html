@@ -93,17 +93,60 @@
   .swatch {
     padding: 6px 11px; font-size: 12px; border-radius: 8px;
   }
-  .pitch-drawer {
+  button.gold-btn {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  button.gold-btn:hover, button.gold-btn.active {
+    background: linear-gradient(135deg, var(--gold), var(--amber));
+    color: #0b0d12;
+    border-color: transparent;
+    font-weight: 800;
+  }
+  .pitch-drawer, .side-drawer {
     pointer-events: auto;
     position: fixed; right: 16px; top: 82px; bottom: 96px;
-    width: min(430px, calc(100vw - 32px));
+    width: min(450px, calc(100vw - 32px));
     background: rgba(13, 17, 24, 0.96);
     border: 1px solid var(--border); border-radius: 18px;
     padding: 20px; overflow-y: auto; z-index: 25;
     transform: translateX(115%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     box-shadow: 0 20px 50px rgba(0,0,0,0.75);
   }
-  .pitch-drawer.open { transform: translateX(0); }
+  .pitch-drawer.open, .side-drawer.open { transform: translateX(0); }
+  .side-drawer h2 { font-size: 19px; color: var(--gold); margin-bottom: 6px; }
+  .side-drawer h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); margin: 16px 0 6px; }
+  .side-drawer p, .side-drawer li { font-size: 13px; line-height: 1.5; color: #dbe2ec; }
+  .sku-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 12px; cursor: pointer; transition: all 0.2s ease;
+  }
+  .sku-card:hover, .sku-card.selected {
+    border-color: var(--gold); background: rgba(255,184,28,0.09); transform: translateY(-1px);
+  }
+  .sku-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .sku-title { font-weight: 700; font-size: 14px; color: #fff; }
+  .sku-badge {
+    font-size: 10px; text-transform: uppercase; font-weight: 700; padding: 3px 7px;
+    border-radius: 6px; background: rgba(24,224,184,0.18); color: var(--teal); border: 1px solid rgba(24,224,184,0.3);
+  }
+  .sku-price { font-size: 15px; font-weight: 800; color: var(--gold); margin-top: 4px; }
+  .sku-specs { font-size: 12px; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .calc-box {
+    background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-top: 14px;
+  }
+  .calc-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 7px; color: #dbe2ec; }
+  .calc-row select, .calc-row input {
+    background: #141923; color: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 12px;
+  }
+  .calc-total {
+    border-top: 1px solid rgba(255,184,28,0.3); padding-top: 10px; margin-top: 10px;
+    font-weight: 800; color: var(--gold); font-size: 16px; display: flex; justify-content: space-between;
+  }
+  .token-box {
+    margin-top: 12px; padding: 10px; background: #07090e; border: 1px dashed var(--teal); border-radius: 8px;
+    font-family: monospace; font-size: 11px; color: var(--teal); word-break: break-all;
+  }
   .pitch-drawer h2 { font-size: 19px; color: var(--gold); margin-bottom: 6px; }
   .pitch-drawer h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); margin: 16px 0 6px; }
   .pitch-drawer p, .pitch-drawer li { font-size: 13.5px; line-height: 1.5; color: #dbe2ec; }
@@ -152,8 +195,10 @@
           <span class="vu-bar"></span><span class="vu-bar"></span><span class="vu-bar"></span><span class="vu-bar"></span>
         </span>
       </button>
+      <button id="tyremax-btn" class="gold-btn">🛞 Tyremax NZ DB</button>
+      <button id="dispatch-btn" class="teal-btn">🚚 1 Madill St Fitting</button>
       <button id="holiday-btn">🎄 Holiday Mode</button>
-      <button id="pitch-btn">📊 Tyremax Pitch</button>
+      <button id="pitch-btn">📊 Contra Pitch</button>
     </div>
   </div>
 
@@ -227,6 +272,111 @@
 
   <h3>4. Next Steps</h3>
   <p>Select 6–9 hero Tyremax wheel & tyre SKUs to load into the live showroom for Q1 launch.</p>
+</aside>
+
+<!-- Tyremax NZ Database Drawer -->
+<aside class="side-drawer" id="tyremax-drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h2>Tyremax NZ Catalogue Database</h2>
+    <button id="close-tyremax" style="padding:5px 11px;">✕</button>
+  </div>
+  <p style="margin-top:4px;color:#98a3b3;">Official Wholesale Tyremax Distribution Integration • Click SKU to load in 3D</p>
+
+  <div style="display:flex;gap:6px;margin:14px 0 10px;flex-wrap:wrap;">
+    <button class="swatch active" id="filter-all">All SKUs</button>
+    <button class="swatch" id="filter-mud">4x4 Mud M/T</button>
+    <button class="swatch" id="filter-at">All-Terrain A/T</button>
+    <button class="swatch" id="filter-alloy">Alloy Wheels</button>
+  </div>
+
+  <div id="tyremax-sku-container" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+    <!-- Rendered via JS -->
+  </div>
+</aside>
+
+<!-- 1 Madill Street Delivery & In-Bay Fitting Engine Drawer -->
+<aside class="side-drawer" id="dispatch-drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h2>1 Madill St Delivery & Bay Fitting</h2>
+    <button id="close-dispatch" style="padding:5px 11px;">✕</button>
+  </div>
+  <p style="margin-top:4px;color:#98a3b3;">Bobby's Tyres Workshop Base: 1 Madill Street, Tuakau 2121 (North Waikato)</p>
+
+  <div class="calc-box">
+    <div style="font-weight:700;color:var(--gold);margin-bottom:10px;font-size:14px;">🛠️ Service & Dispatch Parameters</div>
+    
+    <div class="calc-row">
+      <span>Selected Product:</span>
+      <span id="calc-product-name" style="font-weight:700;color:#fff;">Maxxis RAZR MT772</span>
+    </div>
+    <div class="calc-row">
+      <span>Unit Price (NZD):</span>
+      <span id="calc-unit-price" style="color:var(--gold);">$389.00</span>
+    </div>
+    <div class="calc-row">
+      <span>Quantity:</span>
+      <select id="calc-qty">
+        <option value="1">1 Tyre / Wheel</option>
+        <option value="2">2 Pair (Axle Set)</option>
+        <option value="4" selected>4 Full Vehicle Set</option>
+        <option value="5">5 Set + Matching Spare</option>
+      </select>
+    </div>
+    <div class="calc-row">
+      <span>Dispatch Mode:</span>
+      <select id="calc-dispatch-mode">
+        <option value="bay" selected>In-Bay Click & Fit (1 Madill St)</option>
+        <option value="zone1">Zone 1 Delivery (Tuakau / Pokeno / Harrisville)</option>
+        <option value="zone2">Zone 2 Delivery (Pukekohe / Bombay / Mercer)</option>
+        <option value="zone3">Zone 3 Delivery (Te Kauwhata / Port Waikato)</option>
+        <option value="crossdock">Tyremax Auckland DC Cross-Dock Shuttle</option>
+      </select>
+    </div>
+    <div class="calc-row" id="bay-slot-row">
+      <span>Bay Fitting Slot:</span>
+      <select id="calc-bay-slot">
+        <option value="morning">Morning Express (08:30 - 11:30)</option>
+        <option value="midday" selected>Midday Turnaround (12:00 - 14:30)</option>
+        <option value="afternoon">Afternoon Rush (15:00 - 17:30)</option>
+      </select>
+    </div>
+
+    <div style="border-top:1px dashed rgba(255,255,255,0.1);margin:10px 0;padding-top:10px;">
+      <div class="calc-row">
+        <span>Product Subtotal:</span>
+        <span id="calc-subtotal">$1,556.00</span>
+      </div>
+      <div class="calc-row">
+        <span>Fitting, Balancing & Disposal:</span>
+        <span id="calc-fitting-fee">FREE (Set of 4 Promo)</span>
+      </div>
+      <div class="calc-row">
+        <span>Dispatch / Freight:</span>
+        <span id="calc-freight-fee">$0.00 (In-Bay Pickup)</span>
+      </div>
+      <div class="calc-row">
+        <span>GST (15% Included):</span>
+        <span id="calc-gst">$202.96</span>
+      </div>
+      <div class="calc-total">
+        <span>Total Investment (NZD):</span>
+        <span id="calc-total-price">$1,556.00</span>
+      </div>
+    </div>
+
+    <button id="btn-generate-token" style="width:100%;margin-top:12px;padding:12px;background:linear-gradient(135deg,var(--gold),var(--amber));color:#0b0d12;font-weight:800;border:none;border-radius:10px;cursor:pointer;">
+      🎟️ Book In-Bay Slot / Dispatch Docket
+    </button>
+    <div id="dispatch-token-display" style="display:none;" class="token-box"></div>
+  </div>
+
+  <div style="margin-top:16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px;">
+    <h3 style="margin-top:0;">📍 Bobby's Tyres Workshop Dispatch Base</h3>
+    <p><b>Address:</b> 1 Madill Street, Tuakau 2121, North Waikato<br/>
+       <b>Phone:</b> 09 236 8282<br/>
+       <b>Tyremax Direct Account:</b> Wholesale Authorized Partner<br/>
+       <b>Bay Capabilities:</b> Corghi Heavy Duty Tyre Changers, Hunter DSP 3D Laser Balancers, Nitrogen Inflation Station.</p>
+  </div>
 </aside>
 
 <script>
@@ -838,6 +988,285 @@
         drawMesh(starMesh, m, s.col, 0.9, 0.15);
       });
     }
+  }
+
+
+  // ── TYREMAX NZ DATABASE & 1 MADILL ST DISPATCH ENGINE ──────────
+  const tyremaxDB = [
+    {
+      code: "TMX-RAZR-MT772",
+      brand: "Maxxis",
+      name: "RAZR MT-772 Extreme Mud Terrain",
+      size: "33x12.50R20LT 114Q 10PR",
+      type: "mud",
+      finish: "machined",
+      price: 389.00,
+      badge: "Tyremax Hero M/T",
+      specs: ["10-Ply Dual-Cord Armor", "Chiseled Shoulder Lugs", "Stone Ejector Grooves"],
+      warranty: "80,000 km Mileage Guarantee"
+    },
+    {
+      code: "TMX-RAZR-AT811",
+      brand: "Maxxis",
+      name: "RAZR AT-811 Next-Gen All-Terrain",
+      size: "265/70R17 115T",
+      type: "allterrain",
+      finish: "gunmetal",
+      price: 325.00,
+      badge: "Tyremax Flagship A/T",
+      specs: ["3D Interlocking Sipes", "Cut & Chip Resistant", "Quiet Highway Pitch"],
+      warranty: "90,000 km Mileage Guarantee"
+    },
+    {
+      code: "TMX-COOP-STTPRO",
+      brand: "Cooper",
+      name: "Discoverer STT Pro Tough Terrain",
+      size: "285/75R16 126Q",
+      type: "mud",
+      finish: "bronze",
+      price: 365.00,
+      badge: "Heavy Duty 4x4",
+      specs: ["Armor-Tek3 Carcass", "Alternating Mud Scoops", "Silica Tread Compound"],
+      warranty: "Commercial Rated"
+    },
+    {
+      code: "TMX-KMC-KM544",
+      brand: "KMC Wheels",
+      name: "KM544 Mesa Matte Desert Bronze",
+      size: "17x9 6x139.7 ET-12",
+      type: "allterrain",
+      finish: "bronze",
+      price: 440.00,
+      badge: "Flow Formed Alloy",
+      specs: ["Desert Bronze Finish", "Simulated Beadlock Ring", "Load Rating 1134 kg"],
+      warranty: "Lifetime Structural"
+    },
+    {
+      code: "TMX-BR-BOXER",
+      brand: "Black Rhino",
+      name: "Boxer Satin Gunmetal Overland",
+      size: "17x8 5x100 / 5x114.3",
+      type: "street",
+      finish: "gunmetal",
+      price: 410.00,
+      badge: "Rally / Overland",
+      specs: ["Lightweight Monoblock", "High Brake Clearance", "Tough Street Lip"],
+      warranty: "Lifetime Structural"
+    },
+    {
+      code: "TMX-ROTI-STL",
+      brand: "Rotiform",
+      name: "STL HD Machined Alloy Monoblock",
+      size: "18x9 6x139.7 ET0",
+      type: "allterrain",
+      finish: "machined",
+      price: 475.00,
+      badge: "Retro Forged Look",
+      specs: ["Machined Face & Clear Coat", "Industrial Stepped Lip", "High-Torque Hub"],
+      warranty: "Lifetime Structural"
+    }
+  ];
+
+  let activeProduct = tyremaxDB[0];
+
+  function renderTyremaxSKUs(filter = 'all') {
+    const container = document.getElementById('tyremax-sku-container');
+    if (!container) return;
+    container.innerHTML = '';
+
+    const list = filter === 'all' ? tyremaxDB : tyremaxDB.filter(p => {
+      if (filter === 'mud') return p.type === 'mud';
+      if (filter === 'at') return p.type === 'allterrain';
+      if (filter === 'alloy') return p.code.includes('KMC') || p.code.includes('BR') || p.code.includes('ROTI');
+      return true;
+    });
+
+    list.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'sku-card' + (p.code === activeProduct.code ? ' selected' : '');
+      card.innerHTML = `
+        <div class="sku-header">
+          <div>
+            <div class="sku-title">${p.brand} — ${p.name}</div>
+            <div style="font-size:12px;color:#98a3b3;margin-top:2px;">SKU: ${p.code} • ${p.size}</div>
+          </div>
+          <span class="sku-badge">${p.badge}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px;">
+          <div>
+            <div class="sku-price">$${p.price.toFixed(2)} NZD <span style="font-size:11px;color:#98a3b3;">inc GST</span></div>
+            <div class="sku-specs">
+              ${p.specs.map(s => `<span>• ${s}</span>`).join('')}
+            </div>
+          </div>
+          <button style="padding:6px 12px;font-size:11px;background:var(--gold);color:#0b0d12;font-weight:700;border:none;border-radius:6px;cursor:pointer;">Select 3D</button>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        applyProductTo3D(p);
+      });
+      container.appendChild(card);
+    });
+  }
+
+  function applyProductTo3D(p) {
+    activeProduct = p;
+    currentTread = p.type;
+    currentFinish = finishPresets[p.finish] || finishPresets.machined;
+
+    document.querySelectorAll('#tread-group button').forEach(b => {
+      b.classList.toggle('active', b.dataset.tread === p.type);
+    });
+    document.querySelectorAll('#finish-group button').forEach(b => {
+      b.classList.toggle('active', b.dataset.finish === p.finish);
+    });
+
+    renderTyremaxSKUs();
+    updateDispatchCalculator();
+
+    const banner = document.getElementById('holiday-card');
+    if (banner) {
+      banner.innerHTML = `
+        <strong>3D Loaded: ${p.brand} ${p.name}</strong>
+        <span>SKU: <b>${p.code}</b> ($${p.price.toFixed(2)} NZD). Direct Tyremax stock allocated for 1 Madill St, Tuakau bay fitting.</span>
+      `;
+    }
+  }
+
+  function updateDispatchCalculator() {
+    const qtyEl = document.getElementById('calc-qty');
+    const modeEl = document.getElementById('calc-dispatch-mode');
+    const productNameEl = document.getElementById('calc-product-name');
+    const unitPriceEl = document.getElementById('calc-unit-price');
+    const subtotalEl = document.getElementById('calc-subtotal');
+    const fittingEl = document.getElementById('calc-fitting-fee');
+    const freightEl = document.getElementById('calc-freight-fee');
+    const gstEl = document.getElementById('calc-gst');
+    const totalEl = document.getElementById('calc-total-price');
+
+    if (!qtyEl || !modeEl) return;
+
+    const qty = parseInt(qtyEl.value, 10);
+    const mode = modeEl.value;
+
+    productNameEl.textContent = `${activeProduct.brand} ${activeProduct.name}`;
+    unitPriceEl.textContent = `$${activeProduct.price.toFixed(2)}`;
+
+    const subtotal = activeProduct.price * qty;
+    subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+
+    let fittingCost = 0;
+    if (mode === 'bay') {
+      fittingCost = qty >= 4 ? 0 : qty * 25.0;
+      fittingEl.textContent = qty >= 4 ? 'FREE (Set of 4 Promo)' : `$${fittingCost.toFixed(2)} ($25/wheel)`;
+    } else {
+      fittingEl.textContent = 'N/A (Supply Only)';
+    }
+
+    let freightCost = 0;
+    if (mode === 'bay') freightCost = 0;
+    else if (mode === 'zone1') freightCost = qty >= 4 ? 0 : 20.0;
+    else if (mode === 'zone2') freightCost = 35.0;
+    else if (mode === 'zone3') freightCost = 50.0;
+    else if (mode === 'crossdock') freightCost = 25.0;
+
+    freightEl.textContent = freightCost === 0 ? '$0.00' : `$${freightCost.toFixed(2)}`;
+
+    const grandTotal = subtotal + fittingCost + freightCost;
+    const gstPortion = grandTotal * 0.15 / 1.15;
+
+    gstEl.textContent = `$${gstPortion.toFixed(2)}`;
+    totalEl.textContent = `$${grandTotal.toFixed(2)} NZD`;
+  }
+
+  // Drawer toggles
+  const tyremaxBtn = document.getElementById('tyremax-btn');
+  const tyremaxDrawer = document.getElementById('tyremax-drawer');
+  const closeTyremax = document.getElementById('close-tyremax');
+
+  const dispatchBtn = document.getElementById('dispatch-btn');
+  const dispatchDrawer = document.getElementById('dispatch-drawer');
+  const closeDispatch = document.getElementById('close-dispatch');
+
+  if (tyremaxBtn && tyremaxDrawer) {
+    tyremaxBtn.addEventListener('click', () => {
+      tyremaxDrawer.classList.toggle('open');
+      dispatchDrawer.classList.remove('open');
+      pitchDrawer.classList.remove('open');
+      renderTyremaxSKUs();
+    });
+    closeTyremax.addEventListener('click', () => tyremaxDrawer.classList.remove('open'));
+  }
+
+  if (dispatchBtn && dispatchDrawer) {
+    dispatchBtn.addEventListener('click', () => {
+      dispatchDrawer.classList.toggle('open');
+      tyremaxDrawer.classList.remove('open');
+      pitchDrawer.classList.remove('open');
+      updateDispatchCalculator();
+    });
+    closeDispatch.addEventListener('click', () => dispatchDrawer.classList.remove('open'));
+  }
+
+  document.getElementById('calc-qty')?.addEventListener('change', updateDispatchCalculator);
+  document.getElementById('calc-dispatch-mode')?.addEventListener('change', updateDispatchCalculator);
+
+  document.getElementById('filter-all')?.addEventListener('click', (e) => {
+    setActiveFilter(e.target); renderTyremaxSKUs('all');
+  });
+  document.getElementById('filter-mud')?.addEventListener('click', (e) => {
+    setActiveFilter(e.target); renderTyremaxSKUs('mud');
+  });
+  document.getElementById('filter-at')?.addEventListener('click', (e) => {
+    setActiveFilter(e.target); renderTyremaxSKUs('at');
+  });
+  document.getElementById('filter-alloy')?.addEventListener('click', (e) => {
+    setActiveFilter(e.target); renderTyremaxSKUs('alloy');
+  });
+
+  function setActiveFilter(btn) {
+    document.querySelectorAll('#tyremax-drawer .swatch').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // Token generator
+  document.getElementById('btn-generate-token')?.addEventListener('click', () => {
+    const qty = document.getElementById('calc-qty').value;
+    const mode = document.getElementById('calc-dispatch-mode').value;
+    const baySlot = document.getElementById('calc-bay-slot').value;
+    const token = 'BOBBY-TMX-' + Math.random().toString(36).substring(2, 8).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
+
+    const orderData = {
+      token,
+      timestamp: new Date().toISOString(),
+      workshop: "Bobby's Tyres, 1 Madill St, Tuakau 2121",
+      sku: activeProduct.code,
+      product: `${activeProduct.brand} ${activeProduct.name}`,
+      qty,
+      mode,
+      baySlot: mode === 'bay' ? baySlot : 'delivery'
+    };
+
+    try {
+      localStorage.setItem('last_bobbys_order', JSON.stringify(orderData));
+    } catch (e) {}
+
+    const display = document.getElementById('dispatch-token-display');
+    if (display) {
+      display.style.display = 'block';
+      display.innerHTML = `
+        <strong>✅ DISPATCH DOCKET GENERATED:</strong><br/>
+        <b>TOKEN:</b> ${token}<br/>
+        <b>LOCATION:</b> 1 Madill St, Tuakau Bay Express<br/>
+        <b>ORDER:</b> ${qty}x ${activeProduct.name} (${activeProduct.code})<br/>
+        <b>STATUS:</b> Confirmed & Saved to Local Offline Cache. Present at counter or call 09 236 8282.
+      `;
+    }
+  });
+
+  // Register service worker if available
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
   requestAnimationFrame(render);

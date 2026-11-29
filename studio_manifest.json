@@ -3,15 +3,15 @@
   "ecosystem": "Super Puff Cyber Dragon Uncensored V2",
   "harmonic_base_hz": 432,
   "temporal_framework": "54-minute hours",
-  "compiled_at": "2026-11-23T19:55:26.856494+00:00",
+  "compiled_at": "2026-11-23T23:52:59.947660+00:00",
   "git": {
-    "commit": "a0867cb",
+    "commit": "51bfcbf",
     "branch": "main"
   },
   "preflight": {
     "python": "3.13.5",
-    "node": "v24.18.0",
-    "npm": "11.16.0",
+    "node": "v20.19.2",
+    "npm": "9.2.0",
     "ssl_ready": true
   },
   "shaders": {
@@ -28,16 +28,18 @@
   },
   "pwas": {
     "status": "success",
-    "built_count": 37,
+    "built_count": 33,
     "catalog_path": "pwas/catalog.json"
   },
   "media_audit": {
-    "total_files": null,
-    "verified_files": null,
-    "storage_used": null
+    "total_files": 5924,
+    "verified_files": 5921,
+    "storage_used": "6.34 GB"
   },
   "vite_frontend": {
-    "status": "skipped"
+    "status": "success",
+    "dist_files": 59,
+    "dist_size_kb": 232.18
   },
   "status": "ALL_SYSTEMS_NOMINAL"
 }

@@ -88,9 +88,11 @@ function cmdBuild(only) {
     const src = path.resolve(ROOT, a.entry);
     if (!fs.existsSync(path.join(src, 'index.html'))) { console.warn(`skip ${a.slug}: no index.html in ${a.entry}`); continue; }
     const out = path.join(OUT_DIR, a.slug);
-    fs.rmSync(out, { recursive: true, force: true });
-    fs.mkdirSync(out, { recursive: true });
-    execSync(`cp -R "${src}/." "${out}/"`);
+    if (path.resolve(src) !== path.resolve(out)) {
+      fs.rmSync(out, { recursive: true, force: true });
+      fs.mkdirSync(out, { recursive: true });
+      execSync(`cp -R "${src}/." "${out}/"`);
+    }
     for (const x of (a.excludes || [])) fs.rmSync(path.join(out, x), { recursive: true, force: true });
     const files = walk(out).filter((f) => !f.rel.endsWith('sw.js'));
     const precache = files.filter((f) => !HEAVY.has(path.extname(f.rel).toLowerCase()));

@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#030c14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>PWAWA // River, Water & Paua Power Offline Engine</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./pwawa_icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --void-bg: #02070c;
+      --panel-bg: rgba(6, 18, 28, 0.88);
+      --card-bg: rgba(9, 27, 42, 0.65);
+      --border: rgba(0, 243, 255, 0.22);
+      --paua-cyan: #00f3ff;
+      --paua-green: #00ff9d;
+      --paua-purple: #9d4edd;
+      --paua-pink: #ff007f;
+      --gold: #ffb81c;
+      --text: #f0f7fd;
+      --muted: #8ca3b8;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; min-height: 100%;
+      background: var(--void-bg); color: var(--text);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+    #canvas-river {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      z-index: 0; pointer-events: none; opacity: 0.85;
+    }
+    .hud-header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(3, 12, 20, 0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .brand-title-wrap {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .brand-logo {
+      width: 42px; height: 42px; border-radius: 10px;
+      border: 1px solid var(--paua-cyan);
+      box-shadow: 0 0 16px rgba(0, 243, 255, 0.4);
+    }
+    .brand-h1 {
+      font-size: 1.15rem; font-weight: 800; letter-spacing: 0.05em;
+      background: linear-gradient(135deg, #fff, var(--paua-cyan), var(--paua-green));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand-sub {
+      font-size: 0.74rem; color: var(--muted); font-family: var(--font-mono);
+    }
+    .harmonic-pill {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(0, 243, 255, 0.08); border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 0.74rem; color: var(--paua-cyan);
+    }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--paua-green); box-shadow: 0 0 10px var(--paua-green);
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+    .btn {
+      cursor: pointer; border: 1px solid var(--border);
+      background: var(--card-bg); color: var(--text);
+      border-radius: 8px; padding: 8px 14px; font-size: 0.8rem; font-weight: 600;
+      transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: var(--paua-cyan); transform: translateY(-1px); }
+    .btn.active {
+      background: linear-gradient(135deg, var(--paua-cyan), var(--paua-green));
+      color: #030c14; font-weight: 800; border-color: transparent;
+      box-shadow: 0 0 16px rgba(0, 243, 255, 0.35);
+    }
+    .main-container {
+      position: relative; z-index: 10;
+      max-width: 1240px; margin: 0 auto;
+      padding: 24px 16px 80px;
+      display: flex; flex-direction: column; gap: 24px;
+    }
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(0, 243, 255, 0.1), rgba(157, 78, 221, 0.08));
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px; box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px;
+    }
+    .hero-text h2 {
+      font-size: 1.6rem; font-weight: 800; margin-bottom: 6px;
+      background: linear-gradient(135deg, #fff, var(--paua-cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-text p {
+      font-size: 0.92rem; color: #dbe7f2; max-width: 680px; line-height: 1.5;
+    }
+    .nav-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .grid-2col {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .module-card {
+      background: var(--panel-bg); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 10px;
+    }
+    .card-title {
+      font-size: 1.12rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px;
+    }
+    .card-badge {
+      font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 6px;
+      background: rgba(0, 243, 255, 0.12); color: var(--paua-cyan); border: 1px solid rgba(0, 243, 255, 0.25);
+    }
+    .input-group {
+      margin-bottom: 12px;
+    }
+    .input-label {
+      display: flex; justify-content: space-between;
+      font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; font-weight: 600;
+    }
+    .input-field {
+      width: 100%; background: #071520; border: 1px solid var(--border);
+      color: #fff; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem;
+      font-family: var(--font-mono); outline: none; transition: border-color 0.2s;
+    }
+    .input-field:focus { border-color: var(--paua-cyan); }
+    .slider-range {
+      width: 100%; accent-color: var(--paua-cyan); margin-top: 4px;
+    }
+    .metrics-box {
+      background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(0, 243, 255, 0.18);
+      border-radius: 12px; padding: 16px; margin-top: 14px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .metric-item { display: flex; flex-direction: column; }
+    .metric-num {
+      font-family: var(--font-mono); font-size: 1.35rem; font-weight: 800; color: var(--paua-cyan);
+    }
+    .metric-sub {
+      font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .status-list {
+      display: flex; flex-direction: column; gap: 8px; font-size: 0.82rem; margin-top: 12px;
+    }
+    .status-item {
+      display: flex; align-items: center; gap: 8px; color: #d0e1f0;
+    }
+    .check-icon { color: var(--paua-green); font-weight: 800; }
+    .maramataka-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+      gap: 8px; margin-top: 12px;
+    }
+    .lunar-day {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px; padding: 8px 6px; text-align: center; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lunar-day:hover, .lunar-day.active {
+      border-color: var(--paua-green); background: rgba(0, 255, 157, 0.1);
+    }
+    .lunar-name { font-size: 0.72rem; font-weight: 700; color: #fff; margin-top: 2px; }
+    .lunar-vibe { font-size: 0.65rem; color: var(--muted); }
+    .footer-bar {
+      border-top: 1px solid var(--border); margin-top: 40px; padding-top: 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient River Current Canvas -->
+  <canvas id="canvas-river"></canvas>
+
+  <!-- Sticky Harmonic Header -->
+  <header class="hud-header">
+    <div class="brand-title-wrap">
+      <img src="./pwawa_icon.svg" alt="PWAWA Logo" class="brand-logo" />
+      <div>
+        <h1 class="brand-h1">PWAWA // AWA & WAI</h1>
+        <div class="brand-sub">Sovereign River & Paua Power Engine · 100% Offline</div>
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <div class="harmonic-pill">
+        <div class="pulse-dot"></div>
+        <span>DRAGON 9 CLOCK: <b id="d9-clock" style="color:#fff;">54:00</b></span>
+      </div>
+      <button id="btn-audio" class="btn" title="432 Hz Pythagorean River Drone & Water Drops">
+        <span>▶ 432 Hz Water Stream</span>
+      </button>
+      <button id="btn-save-docket" class="btn">
+        <span>💾 Save Offline Docket</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    
+    <!-- Hero / Scope Intro -->
+    <section class="hero-banner">
+      <div class="hero-text">
+        <h2>Ngā Awa o Aotearoa // Living Water Energy</h2>
+        <p>
+          Decentralized micro-hydro generation, rainwater harvesting vaults, pāua bio-resonance energy storage, and traditional Maramataka lunar flow cycles. Built for total offline resilience during grid outages or isolated river catchment operations.
+        </p>
+      </div>
+      <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--paua-cyan); border-left: 2px solid var(--paua-cyan); padding-left:14px;">
+        HARMONIC ANCHOR: 432 Hz<br/>
+        WATER DENSITY: 1,000 kg/m³<br/>
+        MARAMATAKA PHASE: TANGAROA<br/>
+        STATUS: RUNNING LOCAL CACHE
+      </div>
+    </section>
+
+    <!-- 4-Module Matrix -->
+    <div class="grid-2col">
+
+      <!-- MODULE 1: WAI AWA MICRO-HYDRO GENERATOR -->
+      <article class="module-card">
+        <div>
+          <div class="card-head">
+            <h3 class="card-title">🌊 Wai Awa Hydro Generator</h3>
+            <span class="card-badge">P = η·ρ·g·Q·H</span>
+          </div>
+          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
+            Calculate real-time kinetic and potential power generated from natural river fall and diversion pipe streams.
+          </p>
+
+          <div class="input-group">
+            <div class="input-label">
+              <span>Gross Head Height (H)</span>
+              <span id="label-head">12 meters</span>
+            </div>
+            <input type="range" min="1" max="60" value="12" class="slider-range" id="input-head" />
+          </div>
+
+          <div class="input-group">
+            <div class="input-label">
+              <span>Water Flow Rate (Q)</span>
+              <span id="label-flow">18 Litres/sec</span>
+            </div>
+            <input type="range" min="1" max="150" value="18" class="slider-range" id="input-flow" />
+          </div>
+
+          <div class="input-group">
+            <div class="input-label">
+              <span>Turbine Efficiency (η)</span>
+              <span id="label-eff">76% (Pelton / Turgo)</span>
+            </div>
+            <input type="range" min="40" max="92" value="76" class="slider-range" id="input-eff" />
+          </div>
+
+          <div class="metrics-box">
+            <div class="metric-item">
+              <span class="metric-num" id="out-power">1.61 kW</span>
+              <span class="metric-sub">Output Power</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-num" id="out-daily">38.6 kWh</span>
+              <span class="metric-sub">Daily Energy Yield</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-num" id="out-homes">3.9</span>
+              <span class="metric-sub">Homes Supported (10kWh/d)</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-num" id="out-amps">33.5 A</span>
+              <span class="metric-sub">Continuous Charge @ 48V</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px; font-size:0.75rem; color:var(--muted); font-family:var(--font-mono);">
+          TURBINE PAIRING: Low-head Archimedes or Cross-Flow for silted river channels.
+        </div>
+      </article>
+
+      <!-- MODULE 2: WAI ORA RAINWATER HARVESTING & TANK VAULT -->
+      <article class="module-card">
+        <div>
+          <div class="card-head">
+            <h3 class="card-title">💧 Wai Ora Rainwater Vault</h3>
+            <span class="card-badge">V = A · R · C</span>
+          </div>
+          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
+            Size independent drinking and emergency tank storage against roof catchment and local precipitation.
+          </p>
+
+          <div class="input-group">
+            <div class="input-label">
+              <span>Roof Catchment Area (A)</span>
+              <span id="label-roof">180 m²</span>
+            </div>
+            <input type="range" min="40" max="600" value="180" class="slider-range" id="input-roof" />
+          </div>
+
+          <div class="input-group">
+            <div class="input-label">
+              <span>Average Monthly Rainfall (R)</span>
+              <span id="label-rain">110 mm/month</span>
+            </div>
+            <input type="range" min="20" max="350" value="110" class="slider-range" id="input-rain" />
+          </div>
+
+          <div class="input-group">
+            <div class="input-label">
+              <span>Daily Consumption (L/day)</span>
+              <span id="label-usage">280 L/day</span>
+            </div>
+            <input type="range" min="50" max="1200" value="280" class="slider-range" id="input-usage" />
+          </div>
+
+          <div class="metrics-box">
+            <div class="metric-item">
+              <span class="metric-num" id="out-harvest">17,820 L</span>
+              <span class="metric-sub">Harvest / Month</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-num" id="out-buffer">+9,420 L</span>
+              <span class="metric-sub">Monthly Net Surplus</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-num" id="out-tank-rec">30,000 L</span>
+              <span class="metric-sub">Recommended Tank</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-num" id="out-autonomy">107 Days</span>
+              <span class="metric-sub">Zero-Rain Reserve</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-list">
+          <div class="status-item"><span class="check-icon">✓</span> Multi-Stage Leaf Gutter & First-Flush Diverter Active</div>
+          <div class="status-item"><span class="check-icon">✓</span> 5-Micron Pleated Sediment + 1-Micron Silver Block Barrier</div>
+        </div>
+      </article>
+
+      <!-- MODULE 3: PĀUA POWER BIO-BATTERY & HYBRID STORAGE -->
+      <article class="module-card">
+        <div>
+          <div class="card-head">
+            <h3 class="card-title">🐚 Pāua Power Hybrid Battery</h3>
+            <span class="card-badge">Iridescent Resilience</span>
+          </div>
+          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
+            Hybridizes continuous 24/7 hydro base-load with solar PV peaking and LiFePO4 / Lead-Carbon cell banks.
+          </p>
+
+          <div class="input-group">
+            <div class="input-label">
+              <span>Solar PV Supplement</span>
+              <span id="label-solar">4.5 kWp</span>
+            </div>
+            <input type="range" min="0" max="15" step="0.5" value="4.5" class="slider-range" id="input-solar" />
+          </div>
+
+          <div class="input-group">
+            <div class="input-label">
+              <span>Battery Bank Capacity</span>
+              <span id="label-battery">28 kWh (48V 600Ah)</span>
+            </div>
+            <input type="range" min="5" max="80" step="1" value="28" class="slider-range" id="input-battery" />
+          </div>
+
+          <div class="metrics-box">
+            <div class="metric-item">
+              <span class="metric-num" id="out-hybrid-daily">56.6 kWh</span>
+              <span class="metric-sub">Combined Daily Yield</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-num" id="out-dod">80% DoD</span>
+              <span class="metric-sub">Safe Depth of Discharge</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-num" id="out-surge">9.0 kW</span>
+              <span class="metric-sub">Inverter Continuous Surge</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-num" id="out-grid-free" style="color:var(--paua-green);">100% OFF-GRID</span>
+              <span class="metric-sub">Sovereign Grid Freedom</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px; font-size:0.75rem; color:var(--muted); font-family:var(--font-mono);">
+          STORAGE ALLOCATION: Hydro trickle charge prevents winter battery dormancy.
+        </div>
+      </article>
+
+      <!-- MODULE 4: MARAMATAKA AWA & LUNAR WATER CYCLES -->
+      <article class="module-card">
+        <div>
+          <div class="card-head">
+            <h3 class="card-title">🌙 Maramataka Awa Cycles</h3>
+            <span class="card-badge">Tidal & River Pulse</span>
+          </div>
+          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
+            Traditional Māori lunar calendar tracking water vitality, riparian flow, and native tuna (eel) / inanga movement.
+          </p>
+
+          <div id="maramataka-info" style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:10px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-weight:700; color:var(--paua-green); font-size:0.95rem;" id="lunar-title">Tangaroa-ā-roto (Night 24)</span>
+              <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--paua-cyan);" id="lunar-rating">VITALITY: HIGH / EXCELLENT</span>
+            </div>
+            <p style="font-size:0.8rem; color:#d2e0ed; margin-top:6px;" id="lunar-desc">
+              Tangaroa brings strong tidal movement and high water energy. Abundant whitebait run and optimal hydro intake cleaning before silt surges.
+            </p>
+          </div>
+
+          <div class="maramataka-grid" id="maramataka-container">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <div style="margin-top:14px; font-size:0.75rem; color:var(--muted); font-family:var(--font-mono);">
+          DRAGON 9 APEX: Aligning water intake maintenance with 18-minute midday and midnight relax windows.
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Emergency Offline Field Guide -->
+    <section class="module-card" style="margin-top:8px;">
+      <div class="card-head">
+        <h3 class="card-title">🛡️ Emergency River Water Field Protocol</h3>
+        <span class="card-badge">Pre-Cached Standard Operating Procedure</span>
+      </div>
+      <div class="grid-2col" style="font-size:0.82rem; color:#d5e5f5; line-height:1.6;">
+        <div>
+          <strong style="color:var(--paua-cyan); display:block; margin-bottom:4px;">1. Flocculation & Silt Settling</strong>
+          When heavy rain muddies the awa, let water settle in a settling tank for 2 hours with natural Moringa seed powder or food-grade alum (15mg/L). Decant top 85% clear water.
+        </div>
+        <div>
+          <strong style="color:var(--paua-cyan); display:block; margin-bottom:4px;">2. Gravity Candle & Carbon Filtration</strong>
+          Pass decanted water through 0.2-micron silver-impregnated ceramic candles to remove 99.99% of bacteria and protozoa without electricity.
+        </div>
+        <div>
+          <strong style="color:var(--paua-cyan); display:block; margin-bottom:4px;">3. SODIS (Solar Water Disinfection)</strong>
+          Expose clear PET bottles on corrugated tin roof to direct sunlight for 6 hours (or 48 hours in overcast skies). UV-A rays + heat eliminate viral pathogens.
+        </div>
+        <div>
+          <strong style="color:var(--paua-cyan); display:block; margin-bottom:4px;">4. Micro-Hydro Anti-Air Lock Flush</strong>
+          During flash surges, close turbine nozzle gate first, backflush forebay trash rack, and open penstock blow-off drain to clear trapped volcanic sands.
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer-bar">
+      <div>PWAWA PROTOCOL // FLUID MOTION TV OSS // WAIKATO REGION</div>
+      <div>HARMONIC FREQUENCY: 432 HZ // 54-MIN DIURNAL FRAMEWORK</div>
+    </footer>
+
+  </main>
+
+  <script>
+    // ── 1. AMBIENT RIVER FLOW CANVAS (AWA PARTICLES) ────────────────
+    const canvas = document.getElementById('canvas-river');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const PARTICLES_COUNT = 75;
+    const particles = [];
+    const colors = [
+      'rgba(0, 243, 255,',
+      'rgba(0, 255, 157,',
+      'rgba(157, 78, 221,',
+      'rgba(255, 0, 127,'
+    ];
+
+    for (let i = 0; i < PARTICLES_COUNT; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        speed: Math.random() * 2.2 + 0.8,
+        length: Math.random() * 40 + 20,
+        width: Math.random() * 2 + 1,
+        color: colors[i % colors.length],
+        alpha: Math.random() * 0.4 + 0.2,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function animateRiver(t) {
+      ctx.fillStyle = 'rgba(2, 7, 12, 0.28)';
+      ctx.fillRect(0, 0, width, height);
+
+      particles.forEach((p, idx) => {
+        p.x += p.speed;
+        p.y += Math.sin(p.x * 0.008 + p.phase) * 0.9;
+
+        if (p.x > width + 50) {
+          p.x = -50;
+          p.y = Math.random() * height;
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - p.length, p.y - Math.sin((p.x - p.length) * 0.008 + p.phase) * 0.9);
+        ctx.strokeStyle = p.color + p.alpha + ')';
+        ctx.lineWidth = p.width;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      });
+
+      requestAnimationFrame(animateRiver);
+    }
+    requestAnimationFrame(animateRiver);
+
+    // ── 2. 432 HZ PYTHAGOREAN RIVER AUDIO SYNTHESIZER ─────────────
+    let audioCtx = null;
+    let isAudioPlaying = false;
+    let droneOsc = null;
+    let droneGain = null;
+    let noiseSource = null;
+    let noiseGain = null;
+    let dropInterval = null;
+
+    const btnAudio = document.getElementById('btn-audio');
+
+    btnAudio.addEventListener('click', () => {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      isAudioPlaying = !isAudioPlaying;
+
+      if (isAudioPlaying) {
+        btnAudio.classList.add('active');
+        btnAudio.innerHTML = '<span>❚❚ 432 Hz Water Stream Live</span>';
+        startRiverAudio();
+      } else {
+        btnAudio.classList.remove('active');
+        btnAudio.innerHTML = '<span>▶ 432 Hz Water Stream</span>';
+        stopRiverAudio();
+      }
+    });
+
+    function startRiverAudio() {
+      const now = audioCtx.currentTime;
+
+      // 432 Hz Root Drone with 108 Hz Sub-harmonic
+      droneOsc = audioCtx.createOscillator();
+      const subOsc = audioCtx.createOscillator();
+      droneGain = audioCtx.createGain();
+
+      droneOsc.type = 'sine';
+      droneOsc.frequency.setValueAtTime(432, now); // Pythagorean A4 Harmonic Anchor
+
+      subOsc.type = 'sine';
+      subOsc.frequency.setValueAtTime(108, now); // 432 / 4 = 108 Hz Sub-Bass Ripple
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(480, now);
+
+      droneGain.gain.setValueAtTime(0.001, now);
+      droneGain.gain.linearRampToValueAtTime(0.07, now + 1.5);
+
+      droneOsc.connect(filter);
+      subOsc.connect(filter);
+      filter.connect(droneGain);
+      droneGain.connect(audioCtx.destination);
+
+      droneOsc.start();
+      subOsc.start();
+
+      // Filtered White/Brown Noise for River Wash
+      const bufferSize = audioCtx.sampleRate * 2;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      let lastOut = 0.0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + (0.02 * white)) / 1.02; // Brown noise approximation
+        lastOut = data[i];
+      }
+
+      noiseSource = audioCtx.createBufferSource();
+      noiseSource.buffer = noiseBuffer;
+      noiseSource.loop = true;
+
+      const noiseFilter = audioCtx.createBiquadFilter();
+      noiseFilter.type = 'bandpass';
+      noiseFilter.frequency.setValueAtTime(320, now);
+      noiseFilter.Q.setValueAtTime(1.2, now);
+
+      noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(0.001, now);
+      noiseGain.gain.linearRampToValueAtTime(0.12, now + 2.0);
+
+      noiseSource.connect(noiseFilter);
+      noiseFilter.connect(noiseGain);
+      noiseGain.connect(audioCtx.destination);
+      noiseSource.start();
+
+      // Droplet triggers
+      dropInterval = setInterval(() => {
+        if (!isAudioPlaying) return;
+        playDrop();
+      }, 1400);
+    }
+
+    function playDrop() {
+      if (!audioCtx || !isAudioPlaying) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      
+      const freqs = [864, 1296, 1728, 2160]; // 432 Hz Harmonics
+      const f = freqs[Math.floor(Math.random() * freqs.length)];
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now);
+      osc.frequency.exponentialRampToValueAtTime(f * 1.5, now + 0.08);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.035, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.18);
+    }
+
+    function stopRiverAudio() {
+      if (droneGain) droneGain.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+      if (noiseGain) noiseGain.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+      clearInterval(dropInterval);
+      setTimeout(() => {
+        try { droneOsc?.stop(); noiseSource?.stop(); } catch(e){}
+      }, 700);
+    }
+
+    // ── 3. DRAGON 9 54-MINUTE CLOCK ────────────────────────────────
+    let sprintSeconds = 54 * 60;
+    const clockEl = document.getElementById('d9-clock');
+
+    setInterval(() => {
+      sprintSeconds--;
+      if (sprintSeconds < 0) sprintSeconds = 54 * 60;
+      const mins = Math.floor(sprintSeconds / 60);
+      const secs = sprintSeconds % 60;
+      clockEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }, 1000);
+
+    // ── 4. HYDRO & HARVEST CALCULATORS ─────────────────────────────
+    const inputHead = document.getElementById('input-head');
+    const inputFlow = document.getElementById('input-flow');
+    const inputEff = document.getElementById('input-eff');
+
+    const labelHead = document.getElementById('label-head');
+    const labelFlow = document.getElementById('label-flow');
+    const labelEff = document.getElementById('label-eff');
+
+    const outPower = document.getElementById('out-power');
+    const outDaily = document.getElementById('out-daily');
+    const outHomes = document.getElementById('out-homes');
+    const outAmps = document.getElementById('out-amps');
+
+    function updateHydro() {
+      const H = parseFloat(inputHead.value);
+      const Q = parseFloat(inputFlow.value) / 1000.0; // L/s to m3/s
+      const eta = parseFloat(inputEff.value) / 100.0;
+      const rho = 1000; // kg/m3
+      const g = 9.81;
+
+      labelHead.textContent = `${H} meters`;
+      labelFlow.textContent = `${inputFlow.value} Litres/sec`;
+      labelEff.textContent = `${inputEff.value}% (Pelton / Turgo)`;
+
+      // Power in Watts: P = eta * rho * g * Q * H
+      const watts = eta * rho * g * Q * H;
+      const kw = watts / 1000.0;
+      const dailyKwh = kw * 24.0;
+      const homes = dailyKwh / 10.0; // Average 10 kWh/day
+      const amps48 = watts / 48.0;
+
+      outPower.textContent = kw >= 10 ? `${kw.toFixed(1)} kW` : `${kw.toFixed(2)} kW`;
+      outDaily.textContent = `${dailyKwh.toFixed(1)} kWh`;
+      outHomes.textContent = homes.toFixed(1);
+      outAmps.textContent = `${amps48.toFixed(1)} A`;
+
+      updateHybrid();
+    }
+
+    [inputHead, inputFlow, inputEff].forEach(el => el.addEventListener('input', updateHydro));
+
+    // Rainwater Tank Calculator
+    const inputRoof = document.getElementById('input-roof');
+    const inputRain = document.getElementById('input-rain');
+    const inputUsage = document.getElementById('input-usage');
+
+    const labelRoof = document.getElementById('label-roof');
+    const labelRain = document.getElementById('label-rain');
+    const labelUsage = document.getElementById('label-usage');
+
+    const outHarvest = document.getElementById('out-harvest');
+    const outBuffer = document.getElementById('out-buffer');
+    const outTankRec = document.getElementById('out-tank-rec');
+    const outAutonomy = document.getElementById('out-autonomy');
+
+    function updateRain() {
+      const A = parseFloat(inputRoof.value);
+      const R = parseFloat(inputRain.value);
+      const usageDaily = parseFloat(inputUsage.value);
+
+      labelRoof.textContent = `${A} m²`;
+      labelRain.textContent = `${R} mm/month`;
+      labelUsage.textContent = `${usageDaily} L/day`;
+
+      const monthlyHarvest = A * R * 0.90; // 90% runoff coefficient
+      const monthlyUse = usageDaily * 30.0;
+      const netMonthly = monthlyHarvest - monthlyUse;
+
+      outHarvest.textContent = `${Math.round(monthlyHarvest).toLocaleString()} L`;
+      outBuffer.textContent = (netMonthly >= 0 ? `+` : ``) + `${Math.round(netMonthly).toLocaleString()} L`;
+      outBuffer.style.color = netMonthly >= 0 ? 'var(--paua-green)' : 'var(--paua-pink)';
+
+      const recTank = Math.max(10000, Math.ceil(monthlyUse * 2.5 / 5000) * 5000);
+      outTankRec.textContent = `${recTank.toLocaleString()} L`;
+
+      const days = Math.round(recTank / usageDaily);
+      outAutonomy.textContent = `${days} Days`;
+    }
+
+    [inputRoof, inputRain, inputUsage].forEach(el => el.addEventListener('input', updateRain));
+
+    // Hybrid Solar & Battery Sizing
+    const inputSolar = document.getElementById('input-solar');
+    const inputBattery = document.getElementById('input-battery');
+    const labelSolar = document.getElementById('label-solar');
+    const labelBattery = document.getElementById('label-battery');
+    const outHybridDaily = document.getElementById('out-hybrid-daily');
+
+    function updateHybrid() {
+      const solarKwp = parseFloat(inputSolar.value);
+      const batteryKwh = parseFloat(inputBattery.value);
+
+      labelSolar.textContent = `${solarKwp.toFixed(1)} kWp`;
+      labelBattery.textContent = `${batteryKwh} kWh (48V ${(batteryKwh * 1000 / 48).toFixed(0)}Ah)`;
+
+      const H = parseFloat(inputHead.value);
+      const Q = parseFloat(inputFlow.value) / 1000.0;
+      const eta = parseFloat(inputEff.value) / 100.0;
+      const hydroDaily = (eta * 1000 * 9.81 * Q * H / 1000) * 24;
+
+      const solarDaily = solarKwp * 4.0; // 4.0 peak sun hours average
+      const combined = hydroDaily + solarDaily;
+
+      outHybridDaily.textContent = `${combined.toFixed(1)} kWh`;
+    }
+
+    [inputSolar, inputBattery].forEach(el => el.addEventListener('input', updateHybrid));
+
+    // ── 5. MARAMATAKA LUNAR DAYS DATA ──────────────────────────────
+    const maramatakaDays = [
+      { name: "Whiro", night: 1, vibe: "Rest / Low Energy", rating: "RESTRICTED", desc: "Lowest energy of the cycle. Clean intake traps; let the river breathe." },
+      { name: "Tireo", night: 2, vibe: "Shoots Appear", rating: "FAIR", desc: "Moon light returns. Minor water movements." },
+      { name: "Ohoata", night: 3, vibe: "Awakening", rating: "GOOD", desc: "Invertebrates and insect larvae drift in current." },
+      { name: "Tamatea-a-hara", night: 11, vibe: "Storms / Surge", rating: "WEATHER WATCH", desc: "Unpredictable squalls. Check penstock anchor points." },
+      { name: "Rākau-nui", night: 14, vibe: "Full Moon Peak", rating: "HIGH VITALITY", desc: "Sap and water tables at maximum hydrostatic height." },
+      { name: "Tangaroa-ā-mua", night: 23, vibe: "Water Abundance", rating: "EXCELLENT", desc: "First Tangaroa night. Exceptional fishing and hydro flow stability." },
+      { name: "Tangaroa-ā-roto", night: 24, vibe: "Inner Water Harmony", rating: "OPTIMAL", desc: "Tangaroa brings strong tidal movement and high water energy." },
+      { name: "Tangaroa-kiokio", night: 25, vibe: "Eel Migration", rating: "EXCELLENT", desc: "Tuna migration peaks. Clean diversion grates." },
+      { name: "Mutuwhenua", night: 30, vibe: "Cycle End / Reflection", rating: "REST / RESET", desc: "Dark of moon. Complete quarterly sediment purge." }
+    ];
+
+    const maraContainer = document.getElementById('maramataka-container');
+    const maraTitle = document.getElementById('lunar-title');
+    const maraRating = document.getElementById('lunar-rating');
+    const maraDesc = document.getElementById('lunar-desc');
+
+    maramatakaDays.forEach((d, idx) => {
+      const el = document.createElement('div');
+      el.className = 'lunar-day' + (idx === 6 ? ' active' : '');
+      el.innerHTML = `
+        <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--paua-cyan);">N${d.night}</div>
+        <div class="lunar-name">${d.name}</div>
+        <div class="lunar-vibe">${d.vibe}</div>
+      `;
+      el.addEventListener('click', () => {
+        document.querySelectorAll('.lunar-day').forEach(item => item.classList.remove('active'));
+        el.classList.add('active');
+        maraTitle.textContent = `${d.name} (Night ${d.night})`;
+        maraRating.textContent = `VITALITY: ${d.rating}`;
+        maraDesc.textContent = d.desc;
+      });
+      maraContainer.appendChild(el);
+    });
+
+    // ── 6. LOCAL DOCKET EXPORT ─────────────────────────────────────
+    document.getElementById('btn-save-docket').addEventListener('click', () => {
+      const docket = {
+        app: "PWAWA_SOVEREIGN_RESILIENCE",
+        timestamp: new Date().toISOString(),
+        hydro: {
+          head_meters: inputHead.value,
+          flow_l_per_sec: inputFlow.value,
+          eff_pct: inputEff.value,
+          kw_output: outPower.textContent,
+          kwh_daily: outDaily.textContent
+        },
+        rainwater: {
+          roof_sqm: inputRoof.value,
+          rainfall_mm: inputRain.value,
+          monthly_harvest: outHarvest.textContent,
+          recommended_tank: outTankRec.textContent
+        },
+        hybrid_power: {
+          solar_kwp: inputSolar.value,
+          battery_kwh: inputBattery.value,
+          total_kwh_daily: outHybridDaily.textContent
+        }
+      };
+
+      try {
+        localStorage.setItem('pwawa_docket', JSON.stringify(docket));
+        alert('✅ PWAWA Offline Docket Saved to Browser Local Cache!\n\nParameters: ' + docket.hydro.kw_output + ' hydro + ' + docket.rainwater.recommended_tank + ' tank size.');
+      } catch(e) {
+        alert('Could not save to localStorage: ' + e);
+      }
+    });
+
+    // Initial calculations
+    updateHydro();
+    updateRain();
+    updateHybrid();
+
+    // ── 7. SERVICE WORKER REGISTRATION ─────────────────────────────
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').then(() => {
+        console.log('PWAWA Service Worker Registered.');
+      }).catch(err => {
+        console.log('PWAWA SW Registration Error:', err);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -82,7 +82,20 @@ def refresh_instagram_feed():
 
 # ── STATIC FILE SERVING ─────────────────────────────────────
 
-DIST_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dist')
+ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+DIST_DIR = os.path.join(ROOT_DIR, 'dist')
+PWAS_DIR = os.path.join(ROOT_DIR, 'pwas')
+
+@app.route('/sovereign_theater.html')
+def serve_theater():
+    return send_from_directory(ROOT_DIR, 'sovereign_theater.html')
+
+@app.route('/pwas/<path:subpath>')
+def serve_pwas(subpath):
+    target = os.path.join(PWAS_DIR, subpath)
+    if os.path.isdir(target):
+        return send_from_directory(target, 'index.html')
+    return send_from_directory(PWAS_DIR, subpath)
 
 @app.route('/unified-studio/')
 def serve_index():

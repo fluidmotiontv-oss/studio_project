@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="pauaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f3ff"/>
+      <stop offset="35%" stop-color="#00ff9d"/>
+      <stop offset="70%" stop-color="#7928ca"/>
+      <stop offset="100%" stop-color="#ff007f"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#04141d"/>
+      <stop offset="100%" stop-color="#02080d"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+  
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect width="504" height="504" x="4" y="4" rx="108" fill="none" stroke="url(#pauaGrad)" stroke-width="6" opacity="0.4"/>
+  
+  <!-- Outer Paua Shell Contour -->
+  <path d="M256,70 C360,70 440,150 440,256 C440,360 360,440 256,440 C160,440 85,370 75,275 C70,225 90,170 130,120 C165,78 210,70 256,70 Z" 
+        fill="none" stroke="url(#pauaGrad)" stroke-width="18" filter="url(#glow)"/>
+        
+  <!-- River Currents / Awa Waves -->
+  <path d="M110,290 C150,260 200,320 256,290 C312,260 360,320 400,290" 
+        fill="none" stroke="#00f3ff" stroke-width="12" stroke-linecap="round"/>
+        
+  <path d="M130,340 C170,310 215,360 265,335 C315,310 355,360 385,335" 
+        fill="none" stroke="#00ff9d" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
+        
+  <path d="M150,240 C185,210 225,260 270,235 C315,210 350,255 380,235" 
+        fill="none" stroke="#7928ca" stroke-width="8" stroke-linecap="round" opacity="0.9"/>
+        
+  <!-- Pāua Eye / Pearl Resonance Core -->
+  <circle cx="210" cy="180" r="32" fill="url(#pauaGrad)" filter="url(#glow)"/>
+  <circle cx="210" cy="180" r="14" fill="#04141d"/>
+  <circle cx="210" cy="180" r="6" fill="#00f3ff"/>
+  
+  <!-- 432 Hz Harmonic Ripple Dots -->
+  <circle cx="270" cy="140" r="6" fill="#00ff9d"/>
+  <circle cx="310" cy="160" r="7" fill="#00f3ff"/>
+  <circle cx="340" cy="195" r="8" fill="#ff007f"/>
+</svg>

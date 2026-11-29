@@ -1,0 +1,19 @@
+{
+  "name": "PWAWA // River, Water & Paua Power Offline Engine",
+  "short_name": "PWAWA",
+  "description": "Sovereign River & Water Energy Resilience Engine · Ngā Awa o Aotearoa · 432Hz Hydro Resilience",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#030c14",
+  "theme_color": "#00f3ff",
+  "icons": [
+    {
+      "src": "./pwawa_icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

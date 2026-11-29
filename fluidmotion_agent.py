@@ -449,7 +449,7 @@ async def run_universal_extraction(config: Dict[str, Any]):
                 headless=headless,
                 viewport={"width": 1920, "height": 1080},
                 user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-                args=["--disable-blink-features=AutomationControlled", "--no-sandbox"]
+                args=["--disable-blink-features=AutomationControlled", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]
             )
             page = await context.new_page()
             await page.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined});")
@@ -457,6 +457,8 @@ async def run_universal_extraction(config: Dict[str, Any]):
             log("AUTH", f"Navigating to {platform.upper()} feed: {target_url}")
             try:
                 await page.goto(target_url, wait_until="domcontentloaded", timeout=60000)
+            except Exception as e:
+                log("WARN", f"Initial navigation exception: {e}")
                 await asyncio.sleep(random.uniform(3.0, 5.0))
             except Exception as e:
                 log("ERROR", f"Navigation failed: {e}", is_error=True)

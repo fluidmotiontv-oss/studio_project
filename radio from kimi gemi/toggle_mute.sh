@@ -1,5 +1,5 @@
 #!/bin/bash
-if pgrep -f "node server.js" > /dev/null; then
+if pgrep -f "node server-wt.js" > /dev/null; then
   curl -s -X POST http://localhost:3000/api/toggle-mute > /dev/null
   echo "[Fluid Motion TV] Audio playback toggled (Mute / Unmute)."
 else

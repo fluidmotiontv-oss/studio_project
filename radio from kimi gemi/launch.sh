@@ -2,8 +2,8 @@
 PROJECT_DIR="/home/tim/studio_project/radio from kimi gemi"
 MP3_DIR="$PROJECT_DIR/stillformsgood/mp3s"
 
-echo "[1/3] Updating server.js with audio control & sync routes..."
-cat << 'SERVER_EOF' > "$PROJECT_DIR/server.js"
+echo "[1/3] Updating server-wt.js with audio control & sync routes..."
+cat << 'SERVER_EOF' > "$PROJECT_DIR/server-wt.js"
 const express = require('express');
 const http = require('http');
 const WebSocket = require('ws');
@@ -71,7 +71,7 @@ app.post('/api/toggle-mute', (req, res) => {
 });
 
 app.post('/api/stop-all', (req, res) => {
-  exec('pkill -f launch.sh; pkill -f "node server.js"; pkill -f mpv; pkill -f ffplay');
+  exec('pkill -f launch.sh; pkill -f "node server-wt.js"; pkill -f mpv; pkill -f ffplay');
   res.json({ status: "stopping" });
 });
 
@@ -84,7 +84,7 @@ SERVER_EOF
 echo "[2/3] Writing control scripts (toggle_mute.sh & stop.sh)..."
 cat << 'MUTE_EOF' > "$PROJECT_DIR/toggle_mute.sh"
 #!/bin/bash
-if pgrep -f "node server.js" > /dev/null; then
+if pgrep -f "node server-wt.js" > /dev/null; then
   curl -s -X POST http://localhost:3000/api/toggle-mute > /dev/null
   echo "[Fluid Motion TV] Audio playback toggled (Mute / Unmute)."
 else
@@ -96,7 +96,7 @@ MUTE_EOF
 cat << 'STOP_EOF' > "$PROJECT_DIR/stop.sh"
 #!/bin/bash
 pkill -f "launch.sh" 2>/dev/null
-pkill -f "node server.js" 2>/dev/null
+pkill -f "node server-wt.js" 2>/dev/null
 pkill -f "mpv" 2>/dev/null
 pkill -f "ffplay" 2>/dev/null
 echo "[Fluid Motion TV] All radio processes stopped successfully."
@@ -114,9 +114,9 @@ fi
 
 echo "[3/3] Restarting server and starting audio engine..."
 cd "$PROJECT_DIR"
-pkill -f "node server.js" 2>/dev/null
+pkill -f "node server-wt.js" 2>/dev/null
 pkill -f "mpv" 2>/dev/null
-node server.js &
+node server-wt.js &
 sleep 2
 
 LOCAL_IP=$(hostname -I | awk '{print $1}')

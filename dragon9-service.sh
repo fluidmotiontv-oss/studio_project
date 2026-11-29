@@ -41,7 +41,7 @@ start_service() {
   fuser -k "${PORT}/tcp" 2>/dev/null || true
 
   echo "🚀 Launching Dragon 9 Synchronise Time Server on http://$HOST:$PORT..."
-  setsid node "$APP_DIR/server.js" >> "$LOG_FILE" 2>&1 &
+  setsid node "$APP_DIR/server-wt.js" >> "$LOG_FILE" 2>&1 &
   local new_pid=$!
   disown "$new_pid" 2>/dev/null || true
   echo "$new_pid" > "$PID_FILE"

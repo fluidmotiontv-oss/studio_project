@@ -21,9 +21,12 @@
   "dependencies": {
     "@fails-components/webtransport": "^1.6.11",
     "@fails-components/webtransport-transport-http3-quiche": "^1.6.11",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "ws": "^8.22.1"
+    "ws": "^8.23.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.3",

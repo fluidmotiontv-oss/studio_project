@@ -1,0 +1,19 @@
+{
+  "name": "Bobby's Tyres × Tyremax NZ 3D Configurator",
+  "short_name": "Bobby's Tyres 3D",
+  "description": "Interactive 3D Wheel Configurator, Tyremax NZ Catalogue & 1 Madill St Delivery Engine",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0d12",
+  "theme_color": "#ffb81c",
+  "icons": [
+    {
+      "src": "./bobbys_tyres_icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

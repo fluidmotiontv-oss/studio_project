@@ -3,7 +3,7 @@ echo "[1/2] Installing Node.js dependencies..."
 npm install
 
 echo "[2/2] Launching Server & Chrome with Autoplay Flags..."
-node server.js &
+node server-wt.js &
 
 # Wait 2 seconds for server boot
 sleep 2

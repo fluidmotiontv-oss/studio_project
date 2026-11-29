@@ -327,6 +327,26 @@
       "theme": "#0b0b14",
       "icons": [],
       "display": "standalone"
+    },
+    {
+      "slug": "bobbys-tyres",
+      "title": "Bobby's Tyres \u00d7 Tyremax NZ 3D Showroom",
+      "entry": "pwas/bobbys-tyres",
+      "theme": "#0b0d12",
+      "icons": [
+        "bobbys_tyres_icon.svg"
+      ],
+      "display": "standalone"
+    },
+    {
+      "slug": "pwawa",
+      "title": "PWAWA // River, Water & Paua Power",
+      "entry": "pwas/pwawa",
+      "theme": "#030c14",
+      "icons": [
+        "pwawa_icon.svg"
+      ],
+      "display": "standalone"
     }
   ]
 }

@@ -6,7 +6,7 @@ export PATH="$HOME/.nvm/versions/node/$(ls -1 $HOME/.nvm/versions/node 2>/dev/nu
 
 cd "$PROJECT_DIR" || exit 1
 
-COMMIT_MSG="${1:-"RepoMan auto-sync: update Unified Studio build ($(date '+%Y-%m-%d %H:%M'))"}"
+COMMIT_MSG="${1:-"RepoMan auto-sync: update Unified Studio build"}"
 CURRENT_BRANCH=$(git branch --show-current 2>/dev/null || echo "main")
 
 echo "==================================================================" | tee -a "$LOG_FILE"
@@ -27,7 +27,7 @@ done
 
 echo "[REPOMAN 3/3] Running npm run build..." | tee -a "$LOG_FILE"
 if npm run build >> "$LOG_FILE" 2>&1; then
-    echo "[REPOMAN READY] Build complete and live via Vite Preview!" | tee -a "$LOG_FILE"
+    echo "[REPOMAN READY] Build complete and live!" | tee -a "$LOG_FILE"
 else
     echo "[REPOMAN ERROR] npm run build failed." | tee -a "$LOG_FILE"
     exit 1

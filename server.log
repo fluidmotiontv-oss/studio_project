@@ -36,3 +36,22 @@ Node.js v24.18.0
 127.0.0.1 - - [24/Nov/2026 11:09:01] "GET /health HTTP/1.1" 200 -
 127.0.0.1 - - [24/Nov/2026 12:09:01] "GET /health HTTP/1.1" 200 -
 127.0.0.1 - - [24/Nov/2026 13:09:01] "GET /health HTTP/1.1" 200 -
+🚀 Fluid Motion Studio Production Server: http://0.0.0.0:5000
+   Dashboard: http://localhost:5000/unified-studio/
+   Health Check: http://localhost:5000/health
+ * Serving Flask app 'api'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.238.27.23:5000
+[33mPress CTRL+C to quit[0m
+127.0.0.1 - - [30/Nov/2026 11:32:06] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [30/Nov/2026 11:32:06] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [30/Nov/2026 11:33:05] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [30/Nov/2026 11:33:58] "GET /api/audit HTTP/1.1" 200 -
+127.0.0.1 - - [30/Nov/2026 11:34:30] "GET /api/audit HTTP/1.1" 200 -
+127.0.0.1 - - [30/Nov/2026 11:35:45] "GET /api/status HTTP/1.1" 200 -
+127.0.0.1 - - [30/Nov/2026 12:09:02] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [30/Nov/2026 13:09:01] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [30/Nov/2026 14:09:01] "GET /health HTTP/1.1" 200 -

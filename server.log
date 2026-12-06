@@ -55,3 +55,16 @@ Node.js v24.18.0
 127.0.0.1 - - [30/Nov/2026 12:09:02] "GET /health HTTP/1.1" 200 -
 127.0.0.1 - - [30/Nov/2026 13:09:01] "GET /health HTTP/1.1" 200 -
 127.0.0.1 - - [30/Nov/2026 14:09:01] "GET /health HTTP/1.1" 200 -
+ * Tip: There are .env files present. Install python-dotenv to use them.
+🚀 Fluid Motion Studio Production Server: http://0.0.0.0:5000
+   Dashboard: http://localhost:5000/unified-studio/
+   Health Check: http://localhost:5000/health
+ * Serving Flask app 'api'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.171.159.63:5000
+[33mPress CTRL+C to quit[0m
+127.0.0.1 - - [07/Dec/2026 10:56:32] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [07/Dec/2026 11:00:46] "GET /health HTTP/1.1" 200 -

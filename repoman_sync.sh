@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-PROJECT_DIR="/home/tim/studio_project"
+PROJECT_DIR="$HOME/studio_project"
 LOG_FILE="$PROJECT_DIR/dragon9.log"
 
 export PATH="$HOME/.nvm/versions/node/$(ls -1 $HOME/.nvm/versions/node 2>/dev/null | tail -n 1)/bin:/usr/local/bin:/usr/bin:/bin:$PATH"

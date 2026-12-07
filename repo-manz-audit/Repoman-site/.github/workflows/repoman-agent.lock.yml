@@ -1,0 +1,290 @@
+# Compiled from .github/workflows/repoman-agent.md
+# Target Repository: fluidmotiontv.site
+# Architecture: Read-only preflight verification + ecosystem scope triage + manifest & GH Pages guard + auto-merge
+
+name: Repoman Agent — Sovereign Triage & Sync
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Pull request number to triage manually"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repoman-agent-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preflight-and-boundary-audit:
+    name: Preflight Build, Manifest & Boundary Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+      checks: read
+
+    outputs:
+      lint_passed: ${{ steps.verify.outputs.lint_passed }}
+      build_passed: ${{ steps.verify.outputs.build_passed }}
+      manifests_passed: ${{ steps.manifests.outputs.manifests_passed }}
+      boundary_passed: ${{ steps.boundary.outputs.boundary_passed }}
+      protected_touched: ${{ steps.classify.outputs.protected_touched }}
+      scope_labels: ${{ steps.classify.outputs.scope_labels }}
+      merge_eligible: ${{ steps.verdict.outputs.merge_eligible }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies cleanly
+        run: npm ci
+
+      - name: Verify TypeScript lint & Vite production build
+        id: verify
+        run: |
+          set -o pipefail
+          LINT_OK=false
+          BUILD_OK=false
+          if npm run lint; then
+            LINT_OK=true
+          fi
+          if npm run build; then
+            BUILD_OK=true
+          fi
+          echo "lint_passed=${LINT_OK}" >> "$GITHUB_OUTPUT"
+          echo "build_passed=${BUILD_OK}" >> "$GITHUB_OUTPUT"
+          if [ "$LINT_OK" != "true" ] || [ "$BUILD_OK" != "true" ]; then
+            exit 1
+          fi
+
+      - name: Validate ecosystem JSON manifests (INDEX.JSON, vault.json, manifest_*.json)
+        id: manifests
+        run: |
+          MANIFEST_OK=true
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const targets = [];
+            for (const entry of fs.readdirSync(".", { withFileTypes: true })) {
+              if (entry.isFile() && /^(INDEX\.JSON|vault\.json|manifest_.*\.json)$/i.test(entry.name)) {
+                targets.push(entry.name);
+              }
+            }
+            for (const file of targets) {
+              try {
+                JSON.parse(fs.readFileSync(file, "utf8"));
+                console.log("Validated JSON manifest:", file);
+              } catch (err) {
+                console.error("Invalid JSON manifest:", file, err.message);
+                process.exitCode = 1;
+              }
+            }
+          ' || MANIFEST_OK=false
+          echo "manifests_passed=${MANIFEST_OK}" >> "$GITHUB_OUTPUT"
+          if [ "$MANIFEST_OK" != "true" ]; then
+            exit 1
+          fi
+
+      - name: Classify PR diff scope & protected ecosystem boundaries
+        id: classify
+        env:
+          BASE_REF: ${{ github.base_ref || 'main' }}
+        run: |
+          git fetch origin "$BASE_REF" --depth=1 || true
+          CHANGED_FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD" || git diff --name-only HEAD~1..HEAD || echo "")
+
+          LABELS=()
+          PROTECTED="false"
+
+          if echo "$CHANGED_FILES" | grep -qE '^src/core/'; then
+            LABELS+=("scope:core-harmonic")
+          fi
+          if echo "$CHANGED_FILES" | grep -qE '^(src/components/|src/data/|src/App\.tsx|src/index\.css)'; then
+            LABELS+=("scope:portal-ui")
+          fi
+          if echo "$CHANGED_FILES" | grep -qiE '^(DrWelland|Email[-_]?Studio|Fluid[-_]?Motion[-_]?3D|Kimi_Agent_Dragon9|Holocraft-3D|FM[-_]?Storefront|app/|store\.html)'; then
+            LABELS+=("scope:live-apps")
+          fi
+          if echo "$CHANGED_FILES" | grep -qiE '^(Studio[-_]?AI|Harmonic[-_]?Geodetic|Apex-Orchestrator|Aethergl-Studio|Figure-8-Flow|fluid-motion-tv-site)'; then
+            LABELS+=("scope:studios-simulators")
+          fi
+          if echo "$CHANGED_FILES" | grep -qiE '(^manifest_.*\.json$|^INDEX\.JSON$|^vault\.json$|\.mp3$)'; then
+            LABELS+=("scope:manifests-media")
+            PROTECTED="true"
+          fi
+          if echo "$CHANGED_FILES" | grep -qE '^(CNAME|\.nojekyll|index\.html|store\.html)$'; then
+            LABELS+=("scope:gh-pages-deploy")
+            if echo "$CHANGED_FILES" | grep -qE '^(CNAME|\.nojekyll)$'; then
+              PROTECTED="true"
+            fi
+          fi
+          if echo "$CHANGED_FILES" | grep -qE '^\.github/workflows/'; then
+            LABELS+=("scope:workflow-ci")
+            PROTECTED="true"
+          fi
+          if echo "$CHANGED_FILES" | grep -qE '^(AGENTS\.md|\.github/copilot-instructions\.md|.*\.md)$'; then
+            LABELS+=("scope:docs-agents")
+            if echo "$CHANGED_FILES" | grep -qE '^(AGENTS\.md|\.github/copilot-instructions\.md)$'; then
+              PROTECTED="true"
+            fi
+          fi
+          if echo "$CHANGED_FILES" | grep -qE '^package(-lock)?\.json$'; then
+            LABELS+=("scope:dependencies")
+            PROTECTED="true"
+          fi
+
+          JOINED_LABELS=$(IFS=,; echo "${LABELS[*]}")
+          echo "scope_labels=${JOINED_LABELS}" >> "$GITHUB_OUTPUT"
+          echo "protected_touched=${PROTECTED}" >> "$GITHUB_OUTPUT"
+
+      - name: Audit 432 Hz Pythagorean, Dragon 9 Nonary & GH Pages boundaries
+        id: boundary
+        run: |
+          BOUNDARY_OK=true
+
+          # 1. Ensure src/core/ has zero React or DOM imports
+          if [ -d "src/core" ]; then
+            if grep -rnE "from ['\"]react|window\.|document\." src/core/; then
+              echo "Boundary violation: React/DOM reference detected in src/core/"
+              BOUNDARY_OK=false
+            fi
+          fi
+
+          # 2. Ensure 432 Hz reference pitch is preserved and no 440 Hz tuning override exists
+          if [ -f "src/core/harmonicEngine.ts" ]; then
+            if ! grep -q "432" src/core/harmonicEngine.ts; then
+              echo "Boundary violation: Missing 432 Hz reference in harmonicEngine.ts"
+              BOUNDARY_OK=false
+            fi
+            if grep -qE "PYTHAGOREAN_BASE_HZ\s*=\s*440" src/core/harmonicEngine.ts; then
+              echo "Boundary violation: Equal-temperament 440 Hz override detected"
+              BOUNDARY_OK=false
+            fi
+          fi
+
+          # 3. Verify AGENTS.md and repoman-agent.md parity exists
+          if [ ! -f "AGENTS.md" ] || [ ! -f ".github/workflows/repoman-agent.md" ]; then
+            echo "Boundary violation: Missing sovereign agent files"
+            BOUNDARY_OK=false
+          fi
+
+          echo "boundary_passed=${BOUNDARY_OK}" >> "$GITHUB_OUTPUT"
+          if [ "$BOUNDARY_OK" != "true" ]; then
+            exit 1
+          fi
+
+      - name: Compute merge eligibility verdict
+        id: verdict
+        run: |
+          IS_DRAFT="${{ github.event.pull_request.draft || false }}"
+          SAME_REPO="true"
+          if [ "${{ github.event.pull_request.head.repo.full_name }}" != "${{ github.repository }}" ] && [ -n "${{ github.event.pull_request.head.repo.full_name }}" ]; then
+            SAME_REPO="false"
+          fi
+
+          ELIGIBLE="false"
+          if [ "${{ steps.verify.outputs.lint_passed }}" = "true" ] && \
+             [ "${{ steps.verify.outputs.build_passed }}" = "true" ] && \
+             [ "${{ steps.manifests.outputs.manifests_passed }}" = "true" ] && \
+             [ "${{ steps.boundary.outputs.boundary_passed }}" = "true" ] && \
+             [ "${{ steps.classify.outputs.protected_touched }}" = "false" ] && \
+             [ "$IS_DRAFT" = "false" ] && \
+             [ "$SAME_REPO" = "true" ]; then
+            ELIGIBLE="true"
+          fi
+
+          echo "merge_eligible=${ELIGIBLE}" >> "$GITHUB_OUTPUT"
+
+      - name: Apply triage labels & post Repoman verdict comment
+        if: always() && (github.event_name == 'pull_request' || inputs.pr_number != '')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+          SCOPE_LABELS: ${{ steps.classify.outputs.scope_labels }}
+          PROTECTED_TOUCHED: ${{ steps.classify.outputs.protected_touched }}
+          LINT_PASSED: ${{ steps.verify.outputs.lint_passed }}
+          BUILD_PASSED: ${{ steps.verify.outputs.build_passed }}
+          MANIFESTS_PASSED: ${{ steps.manifests.outputs.manifests_passed }}
+          BOUNDARY_PASSED: ${{ steps.boundary.outputs.boundary_passed }}
+          MERGE_ELIGIBLE: ${{ steps.verdict.outputs.merge_eligible }}
+        run: |
+          if [ -z "$PR_NUMBER" ]; then
+            echo "No PR number present; skipping PR comment/label step."
+            exit 0
+          fi
+
+          IFS=',' read -ra LABEL_LIST <<< "$SCOPE_LABELS"
+          for lbl in "${LABEL_LIST[@]}"; do
+            if [ -n "$lbl" ]; then
+              gh pr edit "$PR_NUMBER" --add-label "$lbl" || true
+            fi
+          done
+
+          if [ "$BOUNDARY_PASSED" = "true" ] && [ "$LINT_PASSED" = "true" ] && [ "$BUILD_PASSED" = "true" ] && [ "$MANIFESTS_PASSED" = "true" ]; then
+            gh pr edit "$PR_NUMBER" --add-label "gate:verified" || true
+          else
+            gh pr edit "$PR_NUMBER" --add-label "gate:boundary-violation" || true
+          fi
+
+          if [ "$PROTECTED_TOUCHED" = "true" ]; then
+            gh pr edit "$PR_NUMBER" --add-label "needs-maintainer-review" || true
+          fi
+
+          if [ "$MERGE_ELIGIBLE" = "true" ]; then
+            gh pr edit "$PR_NUMBER" --add-label "repoman:merge-ready" || true
+          fi
+
+          SUMMARY=$(cat <<EOF
+          ### Repoman Agent Triage Report — fluidmotiontv.site
+
+          | Check | Status |
+          | :--- | :--- |
+          | TypeScript Lint (\`npm run lint\`) | \`${LINT_PASSED}\` |
+          | Portal Build (\`npm run build\`) | \`${BUILD_PASSED}\` |
+          | JSON Manifest Validation | \`${MANIFESTS_PASSED}\` |
+          | 432 Hz / Dragon 9 Boundary Audit | \`${BOUNDARY_PASSED}\` |
+          | Protected Files Modified | \`${PROTECTED_TOUCHED}\` |
+          | **Merge Eligible** | \`${MERGE_ELIGIBLE}\` |
+
+          **Detected Scopes:** \`${SCOPE_LABELS:-none}\`
+          EOF
+          )
+
+          gh pr comment "$PR_NUMBER" --body "$SUMMARY" || true
+
+  coordinate-merge:
+    name: Guarded Merge Coordinator
+    needs: preflight-and-boundary-audit
+    if: |
+      github.event_name == 'pull_request' &&
+      needs.preflight-and-boundary-audit.outputs.merge_eligible == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Enable guarded squash auto-merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr merge "$PR_NUMBER" --auto --squash --delete-branch || echo "Auto-merge requires repository setting 'Allow auto-merge' to be enabled."

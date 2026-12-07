@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluid Motion TV &bull; Sovereign Portal &amp; Matrix</title>
+  <style>
+    :root {
+      --bg-deep: #030712;
+      --neon-cyan: #00f5d4;
+      --neon-purple: #9b5de5;
+      --neon-gold: #fee440;
+      --neon-magenta: #f15bb5;
+      --glass: rgba(10, 18, 36, 0.78);
+      --border: rgba(0, 245, 212, 0.3);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-deep);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    #webgl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .hud-wrapper {
+      position: relative;
+      z-index: 2;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2.25rem;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem 1.75rem;
+      box-shadow: 0 0 35px rgba(0, 245, 212, 0.15);
+    }
+    .brand h1 {
+      font-size: clamp(1.4rem, 3vw, 2.2rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-gold), var(--neon-magenta));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand p {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      letter-spacing: 0.06em;
+      margin-top: 0.2rem;
+    }
+    .clock-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(254, 228, 64, 0.4);
+      border-radius: 12px;
+      padding: 0.6rem 1rem;
+    }
+    .clock-pill span.label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--neon-gold);
+    }
+    .clock-pill span.time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .audio-deck {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(155, 93, 229, 0.4);
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .audio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    button {
+      background: rgba(0, 245, 212, 0.14);
+      color: var(--neon-cyan);
+      border: 1px solid var(--neon-cyan);
+      border-radius: 999px;
+      padding: 0.55rem 1.15rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    button:hover {
+      background: var(--neon-cyan);
+      color: #030712;
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.6);
+    }
+    button.active {
+      background: var(--neon-gold);
+      border-color: var(--neon-gold);
+      color: #030712;
+    }
+    .section-title {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--neon-cyan);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.15rem;
+    }
+    @media (max-width: 860px) { .portal-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .portal-grid { grid-template-columns: 1fr; } .clock-pill { align-items: flex-start; } }
+    .node-card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.35rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .node-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--neon-gold);
+      box-shadow: 0 10px 30px rgba(0, 245, 212, 0.2);
+    }
+    .node-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--neon-magenta);
+      font-weight: 700;
+    }
+    .node-card h3 { font-size: 1.15rem; color: #fff; }
+    .node-card p { font-size: 0.86rem; color: #cbd5e1; line-height: 1.45; }
+    .store-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.15rem;
+    }
+    .tier-card {
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.9), rgba(30, 27, 75, 0.7));
+      border: 1px solid rgba(254, 228, 64, 0.4);
+      border-radius: 16px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .tier-price { font-size: 1.85rem; font-weight: 800; color: var(--neon-gold); }
+    .tier-price span { font-size: 0.8rem; font-weight: 400; color: #94a3b8; }
+    .paypal-btn {
+      display: inline-block;
+      text-align: center;
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #0070ba, #1546a0);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: filter 0.2s ease;
+    }
+    .paypal-btn:hover { filter: brightness(1.2); }
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #64748b;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    footer a { color: var(--neon-cyan); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <canvas id="webgl-canvas"></canvas>
+
+  <div class="hud-wrapper">
+    <header>
+      <div class="brand">
+        <h1>Fluid Motion TV</h1>
+        <p>Dragon 9 Sovereign Ecosystem &bull; Multi-Domain Constellation</p>
+      </div>
+      <div class="clock-pill">
+        <span class="label">Harmonic 54-Min Cycle</span>
+        <span class="time" id="harmonic-clock">00:00:00</span>
+      </div>
+    </header>
+
+    <section class="audio-deck">
+      <div>
+        <strong style="color: var(--neon-gold); letter-spacing: 0.05em;">432 Hz Dawn Engine Audio Synthesis</strong>
+        <p style="font-size: 0.82rem; color: #94a3b8; margin-top: 0.2rem;">
+          Zero-telemetry Pythagorean harmonic drone &amp; wave reactive field
+        </p>
+      </div>
+      <div class="audio-controls">
+        <button id="toggle-432" type="button">Engage 432 Hz Drone</button>
+        <button id="shift-harmonic" type="button">Shift D9 Chord</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">3 &times; 3 Sovereign Ecosystem Matrix</div>
+      <div class="portal-grid">
+        <a class="node-card" href="https://fluidmotiontv.tech" target="_blank" rel="noopener">
+          <span class="node-tag">Node 01 &bull; Core Hub</span>
+          <h3>FluidMotionTV.tech</h3>
+          <p>Primary sovereign broadcast terminal, live streams, and ecosystem manifest.</p>
+        </a>
+
+        <a class="node-card" href="https://dragon9.online" target="_blank" rel="noopener">
+          <span class="node-tag">Node 02 &bull; Mesh &amp; OS</span>
+          <h3>Dragon 9 Online</h3>
+          <p>Sovereign ISP mesh architecture, WireGuard nodes, and local-first tools.</p>
+        </a>
+
+        <a class="node-card" href="https://fluidmotiontv.site" target="_blank" rel="noopener">
+          <span class="node-tag">Node 03 &bull; Portal &amp; Store</span>
+          <h3>FluidMotionTV.site</h3>
+          <p>Centralized spatial portal, 3D WebGL engine, and harmonic checkout hub.</p>
+        </a>
+
+        <a class="node-card" href="https://fluidmotiontv-oss.github.io/Fluidmotiontv-clock/" target="_blank" rel="noopener">
+          <span class="node-tag">Node 04 &bull; Chronometry</span>
+          <h3>54-Minute Harmonic Clock</h3>
+          <p>26.66-hour daily cycle timepiece synchronized to natural harmonic intervals.</p>
+        </a>
+
+        <a class="node-card" href="https://github.com/fluidmotiontv-oss" target="_blank" rel="noopener">
+          <span class="node-tag">Node 05 &bull; Open Source</span>
+          <h3>fluidmotiontv-oss</h3>
+          <p>Source repositories, PWA factory modules, and WebGL spatial shaders.</p>
+        </a>
+
+        <a class="node-card" href="#super-puff">
+          <span class="node-tag">Node 06 &bull; Animation</span>
+          <h3>Super Puff &amp; Cyber Dragon</h3>
+          <p>3D animated comedy series, WebGL broadcast anchors, and original characters.</p>
+        </a>
+
+        <a class="node-card" href="#dawn-engine">
+          <span class="node-tag">Node 07 &bull; 432 Hz Audio</span>
+          <h3>Dawn Engine Audio Lab</h3>
+          <p>Pythagorean procedural MIDI scripts, dub rhythms, and West Coast mixes.</p>
+        </a>
+
+        <a class="node-card" href="#dinero-9">
+          <span class="node-tag">Node 08 &bull; Exchange</span>
+          <h3>Dinero 9 &bull; Contra</h3>
+          <p>Creator reward token framework and direct community contra partnerships.</p>
+        </a>
+
+        <a class="node-card" href="#storefront">
+          <span class="node-tag">Node 09 &bull; Direct Support</span>
+          <h3>Harmonic Storefront</h3>
+          <p>Direct digital publications, master mixes, and sovereign production tiers.</p>
+        </a>
+      </div>
+    </section>
+
+    <section id="storefront">
+      <div class="section-title">Harmonic Storefront &amp; Sovereign Tiers</div>
+      <div class="store-grid">
+        <div class="tier-card">
+          <div>
+            <span class="node-tag">Tier I &bull; Seed</span>
+            <div class="tier-price">$3 <span>USD</span></div>
+            <p style="font-size: 0.85rem; color: #cbd5e1; margin-top: 0.5rem;">
+              Supporter pass &amp; 432 Hz digital audio single download.
+            </p>
+          </div>
+          <a class="paypal-btn" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=fluidmotion.tv%40gmail.com&item_name=Fluid+Motion+TV+Tier+1+Seed&amount=3.00&currency_code=USD" target="_blank" rel="noopener">
+            Checkout via PayPal ($3)
+          </a>
+        </div>
+
+        <div class="tier-card">
+          <div>
+            <span class="node-tag">Tier II &bull; Dragon 9</span>
+            <div class="tier-price">$9 <span>USD</span></div>
+            <p style="font-size: 0.85rem; color: #cbd5e1; margin-top: 0.5rem;">
+              Digital publication: The 54-Minute Clock &amp; Sovereign Media Guide.
+            </p>
+          </div>
+          <a class="paypal-btn" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=fluidmotion.tv%40gmail.com&item_name=Fluid+Motion+TV+Tier+2+Dragon+9&amount=9.00&currency_code=USD" target="_blank" rel="noopener">
+            Checkout via PayPal ($9)
+          </a>
+        </div>
+
+        <div class="tier-card">
+          <div>
+            <span class="node-tag">Tier III &bull; Harmonic</span>
+            <div class="tier-price">$27 <span>USD</span></div>
+            <p style="font-size: 0.85rem; color: #cbd5e1; margin-top: 0.5rem;">
+              Full FlowTouch WebGL asset bundle, master audio stems &amp; sacred geometry pack.
+            </p>
+          </div>
+          <a class="paypal-btn" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=fluidmotion.tv%40gmail.com&item_name=Fluid+Motion+TV+Tier+3+Harmonic&amount=27.00&currency_code=USD" target="_blank" rel="noopener">
+            Checkout via PayPal ($27)
+          </a>
+        </div>
+
+        <div class="tier-card">
+          <div>
+            <span class="node-tag">Tier IV &bull; Sovereign Patron</span>
+            <div class="tier-price">$54 <span>USD</span></div>
+            <p style="font-size: 0.85rem; color: #cbd5e1; margin-top: 0.5rem;">
+              Full Dragon 9 archive access, Super Puff pilot masters &amp; producer credit.
+            </p>
+          </div>
+          <a class="paypal-btn" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=fluidmotion.tv%40gmail.com&item_name=Fluid+Motion+TV+Tier+4+Patron&amount=54.00&currency_code=USD" target="_blank" rel="noopener">
+            Checkout via PayPal ($54)
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        Fluid Motion Limited &bull; Pee Dub (Port Waikato), Aotearoa New Zealand &bull;
+        Direct PayPal: <a href="mailto:fluidmotion.tv@gmail.com">fluidmotion.tv@gmail.com</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // Harmonic Clock
+    function updateHarmonicClock() {
+      const now = new Date();
+      const secSinceMidnight = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
+      const hHours = Math.floor(secSinceMidnight / 3240);
+      const rem = secSinceMidnight % 3240;
+      const hMins = Math.floor(rem / 60);
+      const hSecs = Math.floor(rem % 60);
+      const pad = (n) => String(n).padStart(2, "0");
+      document.getElementById("harmonic-clock").textContent = `${pad(hHours)}:${pad(hMins)}:${pad(hSecs)}`;
+      requestAnimationFrame(updateHarmonicClock);
+    }
+    updateHarmonicClock();
+
+    // 432 Hz Dawn Engine Audio
+    let audioCtx = null, isPlaying = false, oscNodes = [], chordIndex = 0;
+    const voicings = [[144, 216, 288, 432], [144, 180, 216, 261.8, 324]];
+    const toggleBtn = document.getElementById("toggle-432");
+    const shiftBtn = document.getElementById("shift-harmonic");
+
+    function startDrone() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      stopDrone();
+      const freqs = voicings[chordIndex];
+      const masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      masterGain.connect(audioCtx.destination);
+      freqs.forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = i === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.25 / (i + 1), audioCtx.currentTime);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start();
+        oscNodes.push(osc);
+      });
+      isPlaying = true;
+      toggleBtn.textContent = "Disengage 432 Hz Drone";
+      toggleBtn.classList.add("active");
+    }
+
+    function stopDrone() {
+      oscNodes.forEach(o => { try { o.stop(); o.disconnect(); } catch(e){} });
+      oscNodes = [];
+      isPlaying = false;
+      toggleBtn.textContent = "Engage 432 Hz Drone";
+      toggleBtn.classList.remove("active");
+    }
+
+    toggleBtn.addEventListener("click", () => isPlaying ? stopDrone() : startDrone());
+    shiftBtn.addEventListener("click", () => { chordIndex = (chordIndex + 1) % voicings.length; if (isPlaying) startDrone(); });
+
+    // WebGL Neon Wave Background
+    const canvas = document.getElementById("webgl-canvas");
+    const gl = canvas.getContext("webgl");
+    if (gl) {
+      const vs = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+      const fs = `precision mediump float;uniform float t;uniform vec2 res;void main(){
+        vec2 uv=(gl_FragCoord.xy*2.-res)/min(res.x,res.y);
+        float r=length(uv), a=atan(uv.y,uv.x);
+        float tunnel=sin(12.0/(r+0.25)-t*1.8+cos(8.0*a)*0.15);
+        vec3 col=mix(vec3(0.61,0.36,0.9)*0.25,vec3(0.,0.96,0.83)*0.35,smoothstep(-0.6,0.8,tunnel));
+        col*=smoothstep(1.8,0.15,r);
+        gl_FragColor=vec4(col,1.0);
+      }`;
+      function comp(type, src) { let s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); return s; }
+      let prog=gl.createProgram(); gl.attachShader(prog,comp(gl.VERTEX_SHADER,vs)); gl.attachShader(prog,comp(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(prog); gl.useProgram(prog);
+      let buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+      let pLoc=gl.getAttribLocation(prog,"p"); gl.enableVertexAttribArray(pLoc); gl.vertexAttribPointer(pLoc,2,gl.FLOAT,false,0,0);
+      let tLoc=gl.getUniformLocation(prog,"t"), rLoc=gl.getUniformLocation(prog,"res");
+      function render(ms) {
+        if(canvas.width!==window.innerWidth||canvas.height!==window.innerHeight){canvas.width=window.innerWidth;canvas.height=window.innerHeight;gl.viewport(0,0,canvas.width,canvas.height);}
+        gl.uniform1f(tLoc,ms*0.001); gl.uniform2f(rLoc,canvas.width,canvas.height); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+        requestAnimationFrame(render);
+      }
+      requestAnimationFrame(render);
+    }
+  </script>
+
+<!-- Constellation Matrix Container -->
+<section id="constellation-matrix" style="font-family: monospace; background: #0a0a0f; color: #e0f7fa; padding: 20px; border: 1px solid #00e5ff33; border-radius: 8px; margin-top: 20px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+    <div>
+      <h2 style="margin: 0; color: #00e5ff; letter-spacing: 1px;">DRAGON 9 // CONSTELLATION MATRIX</h2>
+      <p id="constellation-stats" style="margin: 4px 0 0; font-size: 0.9rem; color: #80deea;">Loading telemetry...</p>
+    </div>
+    <input 
+      type="text" 
+      id="constellation-search" 
+      placeholder="Filter modules..." 
+      style="background: #12121c; border: 1px solid #00e5ff66; color: #fff; padding: 8px 12px; border-radius: 4px; outline: none;"
+    />
+  </div>
+  <div id="constellation-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px;"></div>
+</section>
+<script>
+(async function initConstellationMatrix() {
+  const statsEl = document.getElementById("constellation-stats");
+  const gridEl = document.getElementById("constellation-grid");
+  const searchInput = document.getElementById("constellation-search");
+  const ORG_URL = "https://github.com/fluidmotiontv-oss";
+  const paths = ["./public/sync/master_constellation_index.json", "./master_constellation_index.json"];
+  let data = null;
+  for (const path of paths) {
+    try {
+      const res = await fetch(path, { cache: "no-store" });
+      if (res.ok) { data = await res.json(); break; }
+    } catch (e) {}
+  }
+  if (!data || !Array.isArray(data.modules)) {
+    statsEl.textContent = "⚠️ Offline or manifest unavailable.";
+    return;
+  }
+  const totalModules = data.total_modules || data.modules.length;
+  const totalFiles = data.total_files || data.modules.reduce((acc, m) => acc + (m.files || 0), 0);
+  const updated = data.timestamp ? new Date(data.timestamp).toLocaleString() : "Live";
+  statsEl.textContent = `Modules: ${totalModules} | Total Files: ${totalFiles.toLocaleString()} | Synced: ${updated}`;
+  function renderGrid(filterText = "") {
+    const query = filterText.trim().toLowerCase();
+    const filtered = data.modules.filter(mod => mod.name.toLowerCase().includes(query));
+    gridEl.innerHTML = filtered.map(mod => `
+      <a href="${ORG_URL}/${encodeURIComponent(mod.name)}" target="_blank" rel="noopener noreferrer"
+         style="display: block; text-decoration: none; background: #12121c; border: 1px solid #00e5ff22; border-radius: 6px; padding: 12px; transition: border-color 0.2s;">
+        <div style="color: #00e5ff; font-weight: bold; font-size: 0.95rem; word-break: break-word;">${mod.name}</div>
+        <div style="margin-top: 8px; font-size: 0.8rem; color: #90a4ae; display: flex; justify-content: space-between;">
+          <span>Files: <strong style="color: #fff;">${mod.files}</strong></span>
+          <span>Size: <strong style="color: #fff;">${mod.size}</strong></span>
+        </div>
+      </a>
+    `).join("");
+  }
+  renderGrid();
+  searchInput.addEventListener("input", (e) => renderGrid(e.target.value));
+})();
+</script>
+
+</body>
+</html>

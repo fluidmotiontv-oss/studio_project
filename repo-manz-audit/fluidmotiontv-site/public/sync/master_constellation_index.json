@@ -1,0 +1,347 @@
+{
+  "timestamp": "2026-11-21T13:05:29.513812Z",
+  "total_modules": 68,
+  "total_files": 17427,
+  "modules": [
+    {
+      "name": "-hone-studio",
+      "files": 76,
+      "size": "2.8M"
+    },
+    {
+      "name": "3d-space",
+      "files": 18,
+      "size": "0.0M"
+    },
+    {
+      "name": "Ad",
+      "files": 30,
+      "size": "0.0M"
+    },
+    {
+      "name": "Aether-D9vr",
+      "files": 57,
+      "size": "0.4M"
+    },
+    {
+      "name": "Aether-Horizon-D9",
+      "files": 29,
+      "size": "0.0M"
+    },
+    {
+      "name": "Aether-os",
+      "files": 68,
+      "size": "0.6M"
+    },
+    {
+      "name": "Aether9",
+      "files": 29,
+      "size": "0.0M"
+    },
+    {
+      "name": "Ai",
+      "files": 58,
+      "size": "0.4M"
+    },
+    {
+      "name": "Apex-Orchestrator",
+      "files": 29,
+      "size": "0.0M"
+    },
+    {
+      "name": "C-Dance-pipeline",
+      "files": 50,
+      "size": "1.9M"
+    },
+    {
+      "name": "CONDUCTOR",
+      "files": 29,
+      "size": "0.0M"
+    },
+    {
+      "name": "Cd-walk",
+      "files": 55,
+      "size": "0.3M"
+    },
+    {
+      "name": "D9Enigma",
+      "files": 188,
+      "size": "57.5M"
+    },
+    {
+      "name": "D9core9",
+      "files": 18,
+      "size": "0.0M"
+    },
+    {
+      "name": "D9enigmatic",
+      "files": 29,
+      "size": "0.0M"
+    },
+    {
+      "name": "DrWelland-Strong",
+      "files": 93,
+      "size": "3.1M"
+    },
+    {
+      "name": "Dragon-9-Asset-Architect",
+      "files": 47,
+      "size": "0.2M"
+    },
+    {
+      "name": "Dragon9",
+      "files": 733,
+      "size": "3.5M"
+    },
+    {
+      "name": "Dragon9-Cloud-OS-Sweet",
+      "files": 51,
+      "size": "0.2M"
+    },
+    {
+      "name": "Enigma-Pipe",
+      "files": 58,
+      "size": "0.5M"
+    },
+    {
+      "name": "Fluidmotion-Archive-Protocol",
+      "files": 68,
+      "size": "0.2M"
+    },
+    {
+      "name": "Infinity-Flow",
+      "files": 83,
+      "size": "33.0M"
+    },
+    {
+      "name": "Instruments-",
+      "files": 63,
+      "size": "14.7M"
+    },
+    {
+      "name": "MasterStudioServer",
+      "files": 4083,
+      "size": "137.9M"
+    },
+    {
+      "name": "Maxwell-clinic-Tcm",
+      "files": 72,
+      "size": "7.4M"
+    },
+    {
+      "name": "Puff-book",
+      "files": 62,
+      "size": "0.7M"
+    },
+    {
+      "name": "Reels-scraper",
+      "files": 54,
+      "size": "0.3M"
+    },
+    {
+      "name": "Repoman-site",
+      "files": 50,
+      "size": "0.2M"
+    },
+    {
+      "name": "Repomanz",
+      "files": 42,
+      "size": "0.2M"
+    },
+    {
+      "name": "Roastmaster",
+      "files": 46,
+      "size": "18.6M"
+    },
+    {
+      "name": "Sci-math",
+      "files": 71,
+      "size": "1.1M"
+    },
+    {
+      "name": "Sovereign-Grid-Orchestrator",
+      "files": 29,
+      "size": "0.0M"
+    },
+    {
+      "name": "Sovereign-Network-Orchestration",
+      "files": 29,
+      "size": "0.0M"
+    },
+    {
+      "name": "Sovereign_Bamk_Manager",
+      "files": 46,
+      "size": "0.3M"
+    },
+    {
+      "name": "Spatial-Web-OS-Cadence-Timed-Broadcast-Studio",
+      "files": 29,
+      "size": "0.0M"
+    },
+    {
+      "name": "Webrtc-interactive-studio",
+      "files": 50,
+      "size": "0.3M"
+    },
+    {
+      "name": "WwDWS",
+      "files": 60,
+      "size": "5.4M"
+    },
+    {
+      "name": "aether-dragon",
+      "files": 55,
+      "size": "0.4M"
+    },
+    {
+      "name": "assets",
+      "files": 29,
+      "size": "0.0M"
+    },
+    {
+      "name": "companion-tv",
+      "files": 90,
+      "size": "1.8M"
+    },
+    {
+      "name": "cyberface",
+      "files": 74,
+      "size": "0.4M"
+    },
+    {
+      "name": "d9-Camera-Fluid-Motion",
+      "files": 29,
+      "size": "0.0M"
+    },
+    {
+      "name": "d9-core-9",
+      "files": 32,
+      "size": "0.0M"
+    },
+    {
+      "name": "d9raw-power",
+      "files": 50,
+      "size": "17.5M"
+    },
+    {
+      "name": "deck-master-",
+      "files": 54,
+      "size": "7.9M"
+    },
+    {
+      "name": "dragon9-media-pipeline",
+      "files": 48,
+      "size": "0.2M"
+    },
+    {
+      "name": "dragon9-studio",
+      "files": 41,
+      "size": "3.6M"
+    },
+    {
+      "name": "dragon9-time-anchor",
+      "files": 48,
+      "size": "2.6M"
+    },
+    {
+      "name": "dragon9.online",
+      "files": 33,
+      "size": "23.9M"
+    },
+    {
+      "name": "dunny-cunt",
+      "files": 71,
+      "size": "12.0M"
+    },
+    {
+      "name": "email-gen",
+      "files": 58,
+      "size": "7.4M"
+    },
+    {
+      "name": "flowtouch-3d-storefront",
+      "files": 18,
+      "size": "0.0M"
+    },
+    {
+      "name": "fluidmotion-radio",
+      "files": 18,
+      "size": "0.0M"
+    },
+    {
+      "name": "fluidmotion-tv",
+      "files": 18,
+      "size": "0.0M"
+    },
+    {
+      "name": "fluidmotiontv",
+      "files": 31,
+      "size": "7.3M"
+    },
+    {
+      "name": "fluidmotiontv-oss.github.io",
+      "files": 40,
+      "size": "1.0M"
+    },
+    {
+      "name": "fluidmotiontv-site",
+      "files": 9463,
+      "size": "340.3M"
+    },
+    {
+      "name": "music",
+      "files": 29,
+      "size": "0.0M"
+    },
+    {
+      "name": "pineail",
+      "files": 29,
+      "size": "0.0M"
+    },
+    {
+      "name": "pipeline",
+      "files": 42,
+      "size": "0.2M"
+    },
+    {
+      "name": "reel-flow",
+      "files": 29,
+      "size": "0.0M"
+    },
+    {
+      "name": "repoman",
+      "files": 61,
+      "size": "0.4M"
+    },
+    {
+      "name": "sovereign-apps",
+      "files": 18,
+      "size": "0.0M"
+    },
+    {
+      "name": "studio-radio",
+      "files": 29,
+      "size": "0.0M"
+    },
+    {
+      "name": "trust-accountant",
+      "files": 47,
+      "size": "0.3M"
+    },
+    {
+      "name": "weather-scene-two",
+      "files": 51,
+      "size": "7.7M"
+    },
+    {
+      "name": "west-coast-node",
+      "files": 78,
+      "size": "4.0M"
+    },
+    {
+      "name": "wiDio",
+      "files": 32,
+      "size": "0.1M"
+    }
+  ]
+}

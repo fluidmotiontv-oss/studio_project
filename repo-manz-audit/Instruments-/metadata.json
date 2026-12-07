@@ -1,0 +1,6 @@
+{
+  "name": "Dragon 9 Sovereign Full Production Suite",
+  "description": "Master of ceremonies Super Puff host across fluidmotiontv.site, fluidmotiontv.tech, and dragon9.online. Features multi-track music suite, 35-petal Lotus piano, Bass Dragon sub-808, Drum Monkey groove generator, vocal stem recorder, 3D WebGL shader pipeline, MIDI/video export, and 432Hz/528Hz Solfeggio acoustic oscillators.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluid Motion TV // Master Constellation Portal</title>
+    <style>
+        :root {
+            --bg-base: #050508;
+            --bg-card: #0a0a0f;
+            --border-glow: rgba(0, 229, 255, 0.2);
+            --accent: #00e5ff;
+            --text-main: #e0f7fa;
+            --text-muted: #90a4ae;
+        }
+        body {
+            background: var(--bg-base);
+            color: var(--text-main);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 24px;
+        }
+        header {
+            border-bottom: 1px solid var(--border-glow);
+            padding-bottom: 20px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        h1 {
+            margin: 0;
+            color: var(--accent);
+            letter-spacing: 2px;
+            font-size: 1.8rem;
+        }
+        .nav-links {
+            display: flex;
+            gap: 12px;
+        }
+        .nav-links a {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            color: var(--accent);
+            padding: 8px 14px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+        .nav-links a:hover {
+            background: var(--accent);
+            color: var(--bg-base);
+        }
+        #constellation-matrix {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .matrix-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        #constellation-search {
+            background: #12121c;
+            border: 1px solid rgba(0, 229, 255, 0.4);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 4px;
+            outline: none;
+            width: 240px;
+            font-family: inherit;
+        }
+        #constellation-search:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
+        }
+        #constellation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px;
+        }
+        .module-card {
+            background: #12121c;
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: 6px;
+            padding: 14px;
+            text-decoration: none;
+            display: block;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .module-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+        }
+        .module-title {
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 0.95rem;
+            word-break: break-word;
+        }
+        .module-meta {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+        .module-meta strong {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>FLUID MOTION TV // PORTAL MATRIX</h1>
+            <p style="margin: 4px 0 0; color: var(--text-muted); font-size: 0.9rem;">Sovereign Ecosystem & Constellation Index</p>
+        </div>
+        <div class="nav-links">
+            <a href="https://github.com/fluidmotiontv-oss" target="_blank">GitHub Org</a>
+            <a href="https://dragon9.online" target="_blank">Dragon 9 Online</a>
+        </div>
+    </header>
+
+    <!-- Constellation Matrix Component -->
+    <section id="constellation-matrix">
+        <div class="matrix-header">
+            <div>
+                <h2 style="margin: 0; color: var(--accent); font-size: 1.2rem; letter-spacing: 1px;">CONSTELLATION MODULES</h2>
+                <p id="constellation-stats" style="margin: 4px 0 0; font-size: 0.85rem; color: #80deea;">Synchronizing telemetry...</p>
+            </div>
+            <input type="text" id="constellation-search" placeholder="Filter modules..." />
+        </div>
+        <div id="constellation-grid"></div>
+    </section>
+
+    <script>
+    (async function initConstellationMatrix() {
+        const statsEl = document.getElementById('constellation-stats');
+        const gridEl = document.getElementById('constellation-grid');
+        const searchInput = document.getElementById('constellation-search');
+        const ORG_URL = 'https://github.com/fluidmotiontv-oss';
+
+        const paths = [
+            './master_constellation_index.json',
+            './public/sync/master_constellation_index.json',
+            'https://raw.githubusercontent.com/fluidmotiontv-oss/Fluidmotiontv-clock/master/master_constellation_index.json'
+        ];
+        
+        let data = null;
+        for (const path of paths) {
+            try {
+                const res = await fetch(path, { cache: 'no-store' });
+                if (res.ok) {
+                    data = await res.json();
+                    break;
+                }
+            } catch (e) {}
+        }
+
+        if (!data || !Array.isArray(data.modules)) {
+            statsEl.textContent = '⚠️ Telemetry offline. Check network or manifest sync.';
+            return;
+        }
+
+        const totalModules = data.total_modules || data.modules.length;
+        const totalFiles = data.total_files || data.modules.reduce((acc, m) => acc + (m.files || 0), 0);
+        const updated = data.timestamp ? new Date(data.timestamp).toLocaleDateString() : 'Live';
+
+        statsEl.textContent = `Modules: ${totalModules} | Files: ${totalFiles.toLocaleString()} | Updated: ${updated}`;
+
+        function renderGrid(filterText = '') {
+            const query = filterText.trim().toLowerCase();
+            const filtered = data.modules.filter(mod => mod.name.toLowerCase().includes(query));
+
+            if (filtered.length === 0) {
+                gridEl.innerHTML = '<div style="color: #90a4ae; padding: 20px; grid-column: 1 / -1; text-align: center;">No matching modules found.</div>';
+                return;
+            }
+
+            gridEl.innerHTML = filtered.map(mod => `
+                <a class="module-card" href="${ORG_URL}/${encodeURIComponent(mod.name)}" target="_blank" rel="noopener noreferrer">
+                    <div class="module-title">${mod.name}</div>
+                    <div class="module-meta">
+                        <span>Files: <strong>${mod.files}</strong></span>
+                        <span>Size: <strong>${mod.size}</strong></span>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        renderGrid();
+        searchInput.addEventListener('input', (e) => renderGrid(e.target.value));
+    })();
+    </script>
+</body>
+</html>

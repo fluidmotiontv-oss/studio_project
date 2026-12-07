@@ -1,0 +1,6 @@
+{
+  "name": "Super Puff: Dragon 9 Coloring Book & Sovereign 3D Ecosystem",
+  "description": "Generate unique 5-page printable children's coloring books with custom covers, 3D interactive book rooms, free-speech humor, verifiable ledger assets, and Gemini AI chatbot companion.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

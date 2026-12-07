@@ -1,0 +1,6 @@
+{
+  "name": "Studio AI & Fluid Motion Unified Studio",
+  "description": "Dragon 9 sovereign creator studio for the Port Waikato node (Pee Dub), Aotearoa. The Fluid Motion of the Future.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

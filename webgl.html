@@ -107,6 +107,13 @@
       <div class="muted">Click node or bar · Drag to orbit · Scroll/pinch to zoom · <span id="d9Clock" class="gold-text">SYNC 432Hz</span></div>
     </div>
     <div class="panel" style="display:flex;gap:8px;align-items:center;">
+      <!-- FMTV_LOCAL_AUDIO_SHADER_BUS -->
+      <div id="fmtvAudioStrip" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;">
+        <span class="muted">Raw Power:</span>
+        <audio id="rawPowerAudio" controls preload="none" src="./audio/raw-power.mp3" style="height:26px;max-width:175px;"></audio>
+        <span class="muted">Dawn:</span>
+        <audio id="dawnAudio" controls preload="none" src="./audio/dawn1music.mp3" style="height:26px;max-width:175px;"></audio>
+      </div>
       <button type="button" class="btn" id="pulseBtn">Pulse Field</button>
       <a class="btn gold" href="index.html">14-Zone Storefront</a>
     </div>
@@ -151,6 +158,9 @@
   </div>
 
   <script type="module">
+    import { LocalAudioShaderBus } from "./js/audio-shader-bus.js";
+    const audioBus = new LocalAudioShaderBus(256);
+    audioBus.attachByIds(["rawPowerAudio", "dawnAudio"]);
     const ZONES = [
       { id: 1, name: "Entrance", desc: "Outer arrival threshold · West Coast, NZ · Zero tracking", color: 0x38bdf8 },
       { id: 2, name: "Foyer", desc: "Central lobby · Bilingual EN/JP & 26x54m Dragon 9 clock", color: 0x38bdf8 },

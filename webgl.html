@@ -113,6 +113,31 @@
   </div>
 
   <div class="dock">
+    <!-- FMTV_PEDESTAL_SELECTOR_ABOVE_DOCK -->
+    <div class="ped-bar" id="pedestalBar" aria-label="Holographic Book Pedestals ($3 to $5,400)">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <span class="gold-text">Holo Pedestal:</span>
+        <select id="pedTierSelect" class="ped-select" aria-label="Harmonic Book Tier">
+          <option value="3|Spark Note Edition (Dr. Agonine)">$3 — Spark Note Edition</option>
+          <option value="9|Harmonic Codex I (432Hz / 528Hz)">$9 — Harmonic Codex I</option>
+          <option value="18|Distinguished Thoughts Pocket Folio">$18 — Distinguished Thoughts</option>
+          <option value="27|Coastal & Swell Almanac">$27 — Coastal &amp; Swell Almanac</option>
+          <option value="54|Dragon 9 54m Chronos & Spatial Pack">$54 — 54m Chronos Pack</option>
+          <option value="270|Fluid Media Studio Pack">$270 — Fluid Media Studio Pack</option>
+          <option value="540|FlowTouch Spatial Studio Suite">$540 — FlowTouch Studio Suite</option>
+          <option value="810|Multi-Zone Production Suite">$810 — Multi-Zone Suite</option>
+          <option value="1800|Regional Node & Archive Kit">$1,800 — Regional Node Kit</option>
+          <option value="2700|Enterprise Sovereign Suite">$2,700 — Enterprise Suite</option>
+          <option value="5400|Sovereign Master Compendium">$5,400 — Sovereign Master</option>
+        </select>
+        <span id="pedMeta" class="muted">Holographic pedestal · Direct checkout via fluidmotion.tv@gmail.com</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" class="btn" id="pedPrevBtn">Prev</button>
+        <button type="button" class="btn" id="pedNextBtn">Next</button>
+        <a id="pedBuyLink" class="btn gold" target="_blank" rel="noopener" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=fluidmotion.tv@gmail.com&item_name=Harmonic+Codex+I+%28432Hz+%2F+528Hz%29&amount=9.00&currency_code=USD">PayPal $9</a>
+      </div>
+    </div>
     <div class="dock-inner">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
         <div>

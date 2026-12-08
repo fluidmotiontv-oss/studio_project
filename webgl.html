@@ -392,6 +392,10 @@
         pulse = Math.max(0, pulse - 0.015);
         hub.rotation.y = s * 0.4;
         hub.scale.setScalar(1 + Math.sin(s * 2) * 0.05 + pulse * 0.2);
+        if (typeof holoGroup !== "undefined" && typeof holoCard !== "undefined") {
+          holoGroup.position.y = 1.9 + Math.sin(s * 1.6) * 0.08;
+          holoCard.rotation.y += 0.012;
+        }
 
         nodeMeshes.forEach((m, i) => {
           const active = i === selectedIdx;

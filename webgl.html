@@ -115,7 +115,8 @@
         <audio id="dawnAudio" controls preload="none" src="./audio/dawn1music.mp3" style="height:26px;max-width:175px;"></audio>
       </div>
       <button type="button" class="btn" id="pulseBtn">Pulse Field</button>
-      <a class="btn gold" href="index.html">14-Zone Storefront</a>
+      <button type="button" class="btn" id="langToggleBtn">JP / EN</button>
+      <a class="btn gold" href="index.html" data-en="14-Zone Storefront" data-jp="14ゾーン・ストアフロント">14-Zone Storefront</a>
     </div>
   </div>
 
@@ -387,5 +388,25 @@
       requestAnimationFrame(draw2d);
     }
   </script>
-</body>
+
+    <script>
+      (() => {
+        let lang = localStorage.getItem("fmtv_lang") || "en";
+        const applyLang = () => {
+          document.querySelectorAll("[data-en][data-jp]").forEach((el) => {
+            el.textContent = lang === "jp" ? el.dataset.jp : el.dataset.en;
+          });
+        };
+        const btn = document.getElementById("langToggleBtn");
+        if (btn) {
+          btn.addEventListener("click", () => {
+            lang = lang === "en" ? "jp" : "en";
+            localStorage.setItem("fmtv_lang", lang);
+            applyLang();
+          });
+        }
+        applyLang();
+      })();
+    </script>
+    </body>
 </html>

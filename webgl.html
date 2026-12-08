@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fluid Motion TV // WebGL Hub</title>
+<style>
+    body { margin: 0; background: #05050a; font-family: system-ui, sans-serif; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 100vh; padding: 40px 20px; box-sizing: border-box; }
+    header { text-align: center; margin-bottom: 40px; }
+    h1 { font-size: 2rem; color: #00ffcc; text-transform: uppercase; letter-spacing: 2px; margin: 0 0 10px; text-shadow: 0 0 15px rgba(0,255,204,0.4); }
+    p { color: #aaa; margin: 0; font-size: 0.95rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; width: 100%; max-width: 900px; margin-bottom: 40px; }
+    .card { background: rgba(17, 17, 34, 0.8); border: 1px solid #222244; border-radius: 8px; padding: 25px; transition: all 0.3s; backdrop-filter: blur(10px); display: flex; flex-direction: column; justify-content: space-between; }
+    .card:hover { border-color: #00ffcc; box-shadow: 0 0 20px rgba(0,255,204,0.2); transform: translateY(-3px); }
+    .card h3 { margin: 0 0 10px; color: #fff; font-size: 1.2rem; }
+    .card p { font-size: 0.85rem; color: #8888aa; margin-bottom: 20px; }
+    .btn { display: inline-block; background: rgba(0, 255, 204, 0.1); border: 1px solid #00ffcc; color: #00ffcc; padding: 10px 15px; border-radius: 4px; text-decoration: none; font-weight: bold; text-align: center; transition: all 0.3s; }
+    .btn:hover { background: #00ffcc; color: #000; box-shadow: 0 0 10px #00ffcc; }
+    .audio-player { background: rgba(10, 10, 20, 0.9); border: 1px solid #333355; padding: 15px 25px; border-radius: 8px; display: flex; align-items: center; gap: 20px; width: 100%; max-width: 900px; box-sizing: border-box; }
+    .audio-player audio { width: 100%; filter: invert(1); }
+    .back-link { margin-top: 30px; color: #00ffcc; text-decoration: none; font-weight: bold; font-size: 0.9rem; }
+    .back-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<header>
+    <h1>WebGL Hub // 統合ハブ</h1>
+    <p>West Coast, New Zealand (beach: Tauranganui) // FlowTouch Ecosystem</p>
+</header>
+
+<div class="grid">
+    <div class="card">
+        <div>
+            <h3>3D Beachfront Storefront</h3>
+            <p>Explore Dr. Agonine's Distinguished Thoughts ebooks and digital works on holographic display pedestals.</p>
+        </div>
+        <a href="index.html" class="btn">Launch Storefront</a>
+    </div>
+    <div class="card">
+        <div>
+            <h3>Secure PayPal Checkout</h3>
+            <p>Harmonic pricing tiers from $3 to $5,400 linked directly to fluidmotion.tv@gmail.com.</p>
+        </div>
+        <a href="https://www.paypal.com/paypalme/fluidmotiontv" target="_blank" class="btn">Open PayPal</a>
+    </div>
+    <div class="card">
+        <div>
+            <h3>Dragon 9 Clock & Modules</h3>
+            <p>26-hour Nonary solar cycles tuned to 432 Hz harmonics and sovereign PWA tools.</p>
+        </div>
+        <a href="https://dragon9.online" target="_blank" class="btn">Open Dragon 9</a>
+    </div>
+</div>
+
+<div class="audio-player">
+    <div>
+        <strong style="font-size: 0.85rem; color: #00ffcc; display: block; margin-bottom: 5px;">HARMONIC AUDIO PIPELINE</strong>
+        <span style="font-size: 0.75rem; color: #aaa;">Raw Power // Dawn's Mix (432 Hz)</span>
+    </div>
+    <audio controls src="public/audio/raw-power.mp3"></audio>
+</div>
+
+<a href="index.html" class="back-link">← Return to 3D Storefront</a>
+</body>
+</html>

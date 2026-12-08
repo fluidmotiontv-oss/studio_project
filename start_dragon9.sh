@@ -2,7 +2,7 @@
 # Fluid Motion TV / Dragon 9 Unified Studio Auto-Start Script
 # Target: dragon9 (antiX Linux)
 
-PROJECT_DIR="/home/tim/studio_project"
+PROJECT_DIR="$HOME/studio_project"
 LOG_FILE="$PROJECT_DIR/dragon9.log"
 VITE_PORT=4173
 

@@ -164,8 +164,6 @@
     import { buildObservatoryAndArmillary, computeStarTelemetry } from "./js/observatory-armillary.js";
     const audioBus = new LocalAudioShaderBus(256);
     audioBus.attachByIds(["rawPowerAudio", "dawnAudio"]);
-    const fmtvWorldEnv = buildWorldEnvironment(scene, audioBus.uniforms);
-    const fmtvObservatory = buildObservatoryAndArmillary(scene, audioBus.uniforms);
 
     const ZONES = [
       { id: 1, room: "portal", name: "Entrance", desc: "Outer arrival threshold · West Coast, NZ · Zero tracking", color: 0x38bdf8 },
@@ -323,6 +321,62 @@
       const grid = new THREE.GridHelper(18, 14, 0x38bdf8, 0x1e293b);
       grid.position.y = -2.2;
       scene.add(grid);
+
+      try {
+        buildWorldEnvironment(scene, audioBus.uniforms);
+        buildObservatoryAndArmillary(scene, audioBus.uniforms);
+      } catch (_) {}
+
+      const holoGroup = new THREE.Group();
+      holoGroup.position.set(0, 1.9, 0);
+      const pedBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.65, 0.8, 0.22, 24),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.4, roughness: 0.3 })
+      );
+      pedBase.position.y = -0.35;
+      const holoCard = new THREE.Mesh(
+        new THREE.BoxGeometry(0.95, 1.32, 0.08),
+        new THREE.MeshStandardMaterial({
+          color: 0x38bdf8,
+          emissive: 0x22d3ee,
+          emissiveIntensity: 0.45,
+          transparent: true,
+          opacity: 0.85
+        })
+      );
+      holoGroup.add(pedBase, holoCard);
+      scene.add(holoGroup);
+
+      const tierSelectEl = document.getElementById("pedTierSelect");
+      const pedBuyEl = document.getElementById("pedBuyLink");
+      const pedMetaEl = document.getElementById("pedMeta");
+      const syncPedestal = () => {
+        if (!tierSelectEl) return;
+        const [amt, title] = tierSelectEl.value.split("|");
+        const numAmt = Number(amt || 9);
+        if (pedBuyEl) {
+          pedBuyEl.textContent = `PayPal $${numAmt.toLocaleString()}`;
+          pedBuyEl.href = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=fluidmotion.tv@gmail.com&item_name=${encodeURIComponent(title || "Harmonic Edition")}&amount=${numAmt.toFixed(2)}&currency_code=USD`;
+        }
+        if (pedMetaEl) {
+          pedMetaEl.textContent = `${title} · $${numAmt.toLocaleString()} · fluidmotion.tv@gmail.com`;
+        }
+        const hueScale = Math.min(1, Math.log10(Math.max(3, numAmt)) / 3.8);
+        holoCard.material.emissive.setHSL(0.52 - hueScale * 0.38, 0.9, 0.55);
+        holoCard.rotation.y += 0.35;
+      };
+      tierSelectEl?.addEventListener("change", syncPedestal);
+      document.getElementById("pedPrevBtn")?.addEventListener("click", () => {
+        if (!tierSelectEl) return;
+        tierSelectEl.selectedIndex = (tierSelectEl.selectedIndex - 1 + tierSelectEl.options.length) % tierSelectEl.options.length;
+        syncPedestal();
+      });
+      document.getElementById("pedNextBtn")?.addEventListener("click", () => {
+        if (!tierSelectEl) return;
+        tierSelectEl.selectedIndex = (tierSelectEl.selectedIndex + 1) % tierSelectEl.options.length;
+        syncPedestal();
+      });
+      syncPedestal();
 
       function resize() {
         renderer.setSize(window.innerWidth, window.innerHeight);

@@ -159,8 +159,13 @@
 
   <script type="module">
     import { LocalAudioShaderBus } from "./js/audio-shader-bus.js";
+    import { buildWorldEnvironment, makeProceduralSurfaceTexture } from "./js/world-environment-engine.js";
+    import { buildObservatoryAndArmillary, computeStarTelemetry } from "./js/observatory-armillary.js";
     const audioBus = new LocalAudioShaderBus(256);
     audioBus.attachByIds(["rawPowerAudio", "dawnAudio"]);
+    const fmtvWorldEnv = buildWorldEnvironment(scene, audioBus.uniforms);
+    const fmtvObservatory = buildObservatoryAndArmillary(scene, audioBus.uniforms);
+
     const ZONES = [
       { id: 1, name: "Entrance", desc: "Outer arrival threshold · West Coast, NZ · Zero tracking", color: 0x38bdf8 },
       { id: 2, name: "Foyer", desc: "Central lobby · Bilingual EN/JP & 26x54m Dragon 9 clock", color: 0x38bdf8 },

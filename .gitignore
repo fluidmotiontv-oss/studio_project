@@ -11,3 +11,6 @@ api.log
 server.log
 server.pid
 dist/
+dragon9.log
+server.log
+server.pid

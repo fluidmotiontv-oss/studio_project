@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FluidMotion TV | FlowTouch Sovereign Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: monospace; color: #00ffcc; }
+        #webgl-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; cursor: pointer; }
+        
+        .hud {
+            position: absolute;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 100%;
+            height: 100%;
+            padding: 30px;
+            pointer-events: none;
+        }
+
+        .top-bar, .bottom-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            pointer-events: auto;
+        }
+
+        h1 {
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(0,255,204,0.7);
+        }
+
+        .portal-btn, .action-btn {
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #00ffcc;
+            color: #00ffcc;
+            padding: 12px 24px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0,255,204,0.2);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .portal-btn:hover, .action-btn:hover {
+            background: #00ffcc;
+            color: #000;
+            box-shadow: 0 0 25px rgba(0,255,204,0.8);
+        }
+
+        .center-card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            text-align: center;
+            pointer-events: auto;
+            background: rgba(0, 5, 10, 0.85);
+            border: 1px solid rgba(0, 255, 204, 0.4);
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 40px rgba(0,255,204,0.15);
+            max-width: 480px;
+            width: 90%;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .center-card.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -60%);
+        }
+
+        .center-card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .center-card p {
+            font-size: 0.85rem;
+            color: #88ffcc;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .audio-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 20;
+            background: rgba(0,0,0,0.8);
+            border: 1px solid #00ffcc;
+            padding: 8px 14px;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        /* Modal Overlay for Private Module Portal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            pointer-events: auto;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: #02080f;
+            border: 1px solid #ff0055;
+            padding: 40px;
+            max-width: 450px;
+            width: 90%;
+            text-align: left;
+            position: relative;
+            box-shadow: 0 0 50px rgba(255,0,85,0.3);
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px; right: 20px;
+            color: #ff0055;
+            font-size: 1.5rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+        .modal-content h3 { color: #ff0055; margin-bottom: 15px; font-size: 1.2rem; letter-spacing: 2px; }
+        .modal-content p { font-size: 0.85rem; color: #ff88aa; margin-bottom: 20px; line-height: 1.5; }
+        .modal-input {
+            width: 100%;
+            background: #000;
+            border: 1px solid #ff0055;
+            color: #ff88aa;
+            padding: 12px;
+            font-family: monospace;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+    </style>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+    <div id="webgl-container"></div>
+
+    <div class="hud">
+        <div class="top-bar">
+            <h1>FluidMotion TV</h1>
+            <a class="portal-btn" href="https://fluidmotiontv-oss.github.io/DrWelland-Strong/" target="_blank" rel="noopener" style="margin-right: 12px;">Dr. Welland &#10010;</a>
+            <button class="portal-btn" onclick="toggleModal(true)">Private Module Portal</button>
+        </div>
+        
+        <!-- Page 1: Welcome & Audio Activation -->
+        <div class="center-card" id="welcomeCard">
+            <h2>FluidMotion Sovereign</h2>
+            <p>Harmonic liquid dynamics & 432 Hz Pythagorean frequency. Step into the chromatic ripple experience.</p>
+            <button class="action-btn" onclick="goToSecondPage()">Enter Experience</button>
+        </div>
+
+        <!-- Page 2: Colorful 3D Store / Archive Access (Hidden initially) -->
+        <div class="center-card hidden" id="storeCard">
+            <h2>FlowTouch e-Book Archive</h2>
+            <p>Select your sovereign tier via PayPal (<a href="mailto:fluidmotion.tv@gmail.com">fluidmotion.tv@gmail.com</a>).</p>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px;">
+                <a href="https://www.paypal.com/ncp/payment/fluidmotion.tv@gmail.com" target="_blank" class="action-btn" style="text-align: center; font-size: 0.8rem; padding: 10px;">Tier 1 ($9)</a>
+                <a href="https://www.paypal.com/ncp/payment/fluidmotion.tv@gmail.com" target="_blank" class="action-btn" style="text-align: center; font-size: 0.8rem; padding: 10px;">Tier 2 ($18)</a>
+                <a href="https://www.paypal.com/ncp/payment/fluidmotion.tv@gmail.com" target="_blank" class="action-btn" style="text-align: center; font-size: 0.8rem; padding: 10px;">Tier 3 ($27)</a>
+                <a href="https://www.paypal.com/ncp/payment/fluidmotion.tv@gmail.com" target="_blank" class="action-btn" style="text-align: center; font-size: 0.8rem; padding: 10px; background: #ff0055; border-color: #ff0055; color: #fff;">Master ($54)</a>
+            </div>
+            <button class="action-btn" style="font-size: 0.75rem; padding: 6px 12px; background: transparent; border-color: #555; color: #aaa;" onclick="goToFirstPage()">Back</button>
+        </div>
+
+        <div class="bottom-bar">
+            <span style="font-size: 0.75rem; opacity: 0.7;">DRAGON 9 PROTOCOL // SYNCHRONISE TIME</span>
+            <span style="font-size: 0.75rem; opacity: 0.7;">EST. 2026</span>
+        </div>
+    </div>
+
+    <div class="audio-indicator" id="audioToggle" onclick="toggleAudio()">
+        ANTHEM: OFF (CLICK TO PLAY)
+    </div>
+
+    <!-- Private Module Portal Modal (Password Protected or Restricted) -->
+    <div class="modal" id="portalModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="toggleModal(false)">&times;</button>
+            <h3>Restricted Node Access</h3>
+            <p>Enter Sovereign Passkey to unlock internal mesh network routing and developer feeds.</p>
+            <input type="password" class="modal-input" id="passkeyInput" placeholder="Enter passkey...">
+            <button class="action-btn" style="width: 100%; text-align: center; border-color: #ff0055; color: #ff0055;" onclick="verifyPasskey()">Authorize Node</button>
+        </div>
+    </div>
+
+    <script>
+        function toggleModal(show) {
+            const modal = document.getElementById('portalModal');
+            if(show) {
+                modal.classList.add('active');
+            } else {
+                modal.classList.remove('active');
+            }
+        }
+
+        function verifyPasskey() {
+            const val = document.getElementById('passkeyInput').value;
+            if(val === 'dragon9' || val === 'fluidmotion') {
+                alert('Access Granted: Sovereign Node Online.');
+                toggleModal(false);
+            } else {
+                alert('Access Denied.');
+            }
+        }
+
+        function goToSecondPage() {
+            document.getElementById('welcomeCard').classList.add('hidden');
+            document.getElementById('storeCard').classList.remove('hidden');
+            isColorfulMode = true; // Switch to vibrant chromatic waves
+        }
+
+        function goToFirstPage() {
+            document.getElementById('storeCard').classList.add('hidden');
+            document.getElementById('welcomeCard').classList.remove('hidden');
+            isColorfulMode = false;
+        }
+
+        // Dragon 9 anthem player — "Beneath The Iron Tooth" (drone removed).
+        // Toggle loads + loops the anthem; the analyser feeds the wave grid.
+        let audioCtx = null;
+        let masterGain = null;
+        let anthemSource = null;
+        let isPlaying = false;
+        let anthemLoading = false;
+        let analyser = null;
+        let freqData = null;
+
+        function ensureCtx() {
+            if (audioCtx) return;
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.setValueAtTime(0, audioCtx.currentTime);
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            analyser.smoothingTimeConstant = 0.8;
+            freqData = new Uint8Array(analyser.frequencyBinCount);
+            masterGain.connect(analyser);
+            analyser.connect(audioCtx.destination);
+        }
+
+        async function startAnthem() {
+            if (anthemSource || anthemLoading) return;
+            anthemLoading = true;
+            document.getElementById('audioToggle').innerText = 'ANTHEM: LOADING…';
+            try {
+                const res = await fetch('assets/Beneath_The_Iron_Tooth.mp3');
+                const buf = await audioCtx.decodeAudioData(await res.arrayBuffer());
+                anthemSource = audioCtx.createBufferSource();
+                anthemSource.buffer = buf;
+                anthemSource.loop = true;
+                anthemSource.connect(masterGain);
+                anthemSource.start();
+            } catch (e) {
+                document.getElementById('audioToggle').innerText = 'AUDIO: N/A';
+                anthemLoading = false;
+                return;
+            }
+            anthemLoading = false;
+        }
+
+        function toggleAudio() {
+            ensureCtx();
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            isPlaying = !isPlaying;
+            if (isPlaying) {
+                startAnthem();
+                masterGain.gain.setTargetAtTime(0.3, audioCtx.currentTime, 0.5);
+                document.getElementById('audioToggle').innerText = 'ANTHEM: PLAYING';
+                document.getElementById('audioToggle').style.background = 'rgba(0,255,204,0.2)';
+            } else {
+                masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.5);
+                document.getElementById('audioToggle').innerText = 'ANTHEM: OFF';
+                document.getElementById('audioToggle').style.background = 'rgba(0,0,0,0.8)';
+            }
+        }
+
+        // Three.js Interactive Wave Grid + Chromatic Ripples
+        const container = document.getElementById('webgl-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 30, 50);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        const planeSizeX = 90;
+        const planeSizeY = 90;
+        const segments = 60;
+        const geometry = new THREE.PlaneGeometry(planeSizeX, planeSizeY, segments, segments);
+        geometry.rotateX(-Math.PI / 2);
+
+        const material = new THREE.MeshBasicMaterial({
+            color: 0x00ffcc,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.3
+        });
+
+        const plane = new THREE.Mesh(geometry, material);
+        scene.add(plane);
+
+        const posAttribute = geometry.attributes.position;
+        let isColorfulMode = false;
+        let mouse = new THREE.Vector2(-999, -999);
+        let raycaster = new THREE.Raycaster();
+        let rippleIntensity = 0;
+
+        window.addEventListener('pointermove', (e) => {
+            mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            rippleIntensity = 5.0;
+        });
+
+        let clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime() * 1.5;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObject(plane);
+
+            // anthem energy drives the mesh
+            let audioLevel = 0;
+            if (analyser && freqData) {
+                analyser.getByteFrequencyData(freqData);
+                let sum = 0;
+                for (let i = 0; i < freqData.length; i++) sum += freqData[i];
+                audioLevel = sum / freqData.length / 255;
+            }
+
+            // Dynamic color shifting when on the second page
+            if (isColorfulMode) {
+                const hue = (time * 15) % 360;
+                material.color.setHSL(hue / 360, 0.9, 0.6);
+                material.opacity = 0.45 + audioLevel * 0.3;
+            } else {
+                material.color.setHex(0x00ffcc);
+                material.opacity = 0.3 + audioLevel * 0.4;
+            }
+
+            for (let i = 0; i < posAttribute.count; i++) {
+                const x = posAttribute.getX(i);
+                const z = posAttribute.getZ(i);
+
+                let wave = Math.sin(x * 0.1 + time) * Math.cos(z * 0.1 + time * 0.8) * (2.5 + audioLevel * 8);
+
+                // per-vertex frequency energy — the mesh dances to the anthem
+                if (audioLevel > 0.01) {
+                    wave += (freqData[i % freqData.length] / 255) * audioLevel * 6;
+                }
+
+                if (intersects.length > 0) {
+                    const dist = Math.sqrt(Math.pow(x - intersects[0].point.x, 2) + Math.pow(z - intersects[0].point.z, 2));
+                    if (dist < 18) {
+                        wave += Math.sin(dist * 0.4 - time * 6) * rippleIntensity * (1 - dist / 18);
+                    }
+                }
+
+                posAttribute.setY(i, wave);
+            }
+            posAttribute.needsUpdate = true;
+            if (rippleIntensity > 0) rippleIntensity *= 0.94;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Liefting Trust Forensic Auditor",
+  "description": "Forensic trust accounting and New Zealand Trusts Act 2019 fiduciary compliance auditor for the Frank and Lorna Liefting Family Trust.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

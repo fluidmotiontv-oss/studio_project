@@ -1,0 +1,6 @@
+{
+  "name": "FluidMotionTV Media Extraction Agent & Dragon 9 Manifest Engine",
+  "description": "Autonomous browser extraction pipeline, master token compilation, and treatment sheet manager for Tim Dwen (#fluidmotiontv) under the Dragon 9 temporal framework.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

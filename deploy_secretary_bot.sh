@@ -46,6 +46,7 @@ cat << 'JSON_EOF' > "$CONFIG_FILE"
       "type": "sync",
       "source_dir": "${HOME}/studio_project",
       "target_dir": "${HOME}/FluidMotion_Sovereign_Node/sovereign_core/studio_snapshot",
+      "max_file_bytes": 2097152,
       "description": "Snapshots active studio_project scripts and HTML modules"
     }
   ]
@@ -120,12 +121,21 @@ def task_sync(task: dict) -> None:
         log_event(f"Sync source missing: {src}")
         return
     dst.mkdir(parents=True, exist_ok=True)
+    max_bytes = int(task.get("max_file_bytes", 2 * 1024 * 1024))
+    skip_suffixes = (".pem", ".key", ".pid", ".log")
     copied = 0
+    skipped = 0
     for item in src.iterdir():
-        if item.is_file():
-            shutil.copy2(item, dst / item.name)
-            copied += 1
-    log_event(f"Synced {copied} top-level files from {src.name} -> {dst.name}")
+        if not item.is_file():
+            continue
+        name = item.name
+        size = item.stat().st_size
+        if name == ".env" or name.startswith(".env.") or name.endswith(skip_suffixes) or size > max_bytes:
+            skipped += 1
+            continue
+        shutil.copy2(item, dst / name)
+        copied += 1
+    log_event(f"Synced {copied} top-level files (skipped {skipped}) from {src.name} -> {dst.name}")
 
 def main() -> None:
     if not CONFIG_FILE.exists():
@@ -159,9 +169,9 @@ PY_EOF
 chmod +x "$RUNNER_SCRIPT"
 
 # 3. Install Idempotent Cron Job (runs every 54 minutes / hourly harmonic offset)
-CRON_CMD="/usr/bin/python3 $RUNNER_SCRIPT >> $LOG_FILE 2>&1"
+CRON_CMD="/data/data/com.termux/files/usr/bin/python3 $RUNNER_SCRIPT >> $LOG_FILE 2>&1"
 (crontab -l 2>/dev/null | grep -v "secretary_runner.py" || true; echo "9 * * * * $CRON_CMD") | crontab -
 
 # 4. Execute an immediate verification run
-python3 "$RUNNER_SCRIPT"
+/data/data/com.termux/files/usr/bin/python3 "$RUNNER_SCRIPT"
 echo "=== SecretaryBot Deployed & Cron Scheduled (00:09 Hourly Offset) ==="

@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fluid Motion TV | Aetheria 3D Books &amp; StrataMesh Holographic Library</title>
+  <style>
+    :root {
+      --bg: #030712;
+      --panel: rgba(8, 15, 30, 0.84);
+      --border: rgba(56, 189, 248, 0.34);
+      --cyan: #38bdf8;
+      --violet: #a855f7;
+      --gold: #fbbf24;
+      --emerald: #34d399;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #0c1730 0%, #030712 72%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+    .topbar {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 30;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      pointer-events: none;
+    }
+    .glass {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 14px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-title {
+      font-size: 14px; font-weight: 800; letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #fbbf24);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700;
+      border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; background: rgba(14, 116, 144, 0.22);
+    }
+    .pill.gold { border-color: rgba(251, 191, 36, 0.55); color: #fde68a; background: rgba(245, 158, 11, 0.16); }
+    .pill.violet { border-color: rgba(168, 85, 247, 0.55); color: #e9d5ff; background: rgba(147, 51, 234, 0.2); }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .btn {
+      cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 700;
+      color: var(--text); text-decoration: none;
+      background: rgba(14, 116, 144, 0.3);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 9px; padding: 6px 11px;
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: #7dd3fc; box-shadow: 0 0 14px rgba(56, 189, 248, 0.35); }
+    .btn.gold { background: rgba(245, 158, 11, 0.22); border-color: var(--gold); color: #fef3c7; }
+    .btn.violet { background: rgba(147, 51, 234, 0.26); border-color: #c084fc; color: #f3e8ff; }
+
+    .audio-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+    .audio-strip audio { height: 26px; max-width: 155px; filter: hue-rotate(175deg) saturate(1.2); }
+
+    .inspector {
+      position: fixed; left: 14px; bottom: 14px; z-index: 30;
+      width: min(440px, calc(100vw - 28px));
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .book-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .book-title { font-size: 16px; font-weight: 800; color: #f8fafc; line-height: 1.25; }
+    .book-author { font-size: 11px; color: #7dd3fc; margin-top: 2px; }
+    .book-tier { font-size: 18px; font-weight: 900; color: var(--gold); white-space: nowrap; }
+    .book-desc { font-size: 12px; color: #cbd5e1; line-height: 1.45; }
+    .book-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .tier-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+    .tchip {
+      cursor: pointer; font-size: 11px; font-weight: 700; padding: 4px 7px; border-radius: 7px;
+      background: rgba(15, 23, 42, 0.85); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.24);
+    }
+    .tchip.active { background: rgba(56, 189, 248, 0.25); color: #e0f2fe; border-color: var(--cyan); }
+
+    .drawer {
+      position: fixed; top: 76px; right: 14px; bottom: 14px; z-index: 35;
+      width: min(430px, calc(100vw - 28px));
+      display: flex; flex-direction: column; gap: 10px;
+      transform: translateX(calc(100% + 24px));
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer.open { transform: translateX(0); }
+    .tabs { display: flex; gap: 6px; }
+    .tab {
+      flex: 1; cursor: pointer; text-align: center; padding: 7px 8px; border-radius: 9px;
+      font-size: 11px; font-weight: 800; color: var(--muted);
+      background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .tab.active { color: #e0f2fe; border-color: var(--cyan); background: rgba(14, 116, 144, 0.35); }
+    .drawer-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+    .search-row { display: flex; gap: 6px; }
+    .input {
+      flex: 1; background: rgba(15, 23, 42, 0.9); color: var(--text);
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 9px;
+      padding: 7px 10px; font-size: 12px; outline: none;
+    }
+    .input:focus { border-color: var(--cyan); box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .stat {
+      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px; padding: 8px; text-align: center;
+    }
+    .stat b { display: block; font-size: 14px; color: var(--gold); }
+    .stat span { font-size: 10px; color: var(--muted); }
+    .item-card {
+      background: rgba(15, 23, 42, 0.74); border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px; padding: 9px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .item-card:hover { border-color: rgba(56, 189, 248, 0.55); }
+    .item-name { font-size: 12px; font-weight: 700; color: #f8fafc; word-break: break-word; }
+    .item-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .chat-log { display: flex; flex-direction: column; gap: 8px; flex: 1; overflow-y: auto; }
+    .msg {
+      font-size: 12px; line-height: 1.45; padding: 9px 11px; border-radius: 11px; white-space: pre-wrap;
+    }
+    .msg.user { background: rgba(14, 116, 144, 0.35); border: 1px solid rgba(56, 189, 248, 0.45); align-self: flex-end; max-width: 90%; }
+    .msg.ai { background: rgba(30, 27, 75, 0.65); border: 1px solid rgba(168, 85, 247, 0.4); align-self: flex-start; max-width: 96%; }
+    .toast {
+      position: fixed; top: 82px; left: 50%; transform: translateX(-50%) translateY(-16px);
+      z-index: 60; opacity: 0; pointer-events: none; transition: all 0.25s ease;
+      background: rgba(120, 53, 15, 0.94); border: 1px solid #fbbf24; color: #fef3c7;
+      padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.45);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 720px) {
+      .inspector { bottom: 10px; left: 10px; width: calc(100vw - 20px); }
+      .audio-strip audio { max-width: 120px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div id="toast" class="toast">Kombucha Resonance Unlocked — 432Hz / 528Hz Probiotic Shimmer!</div>
+
+  <header class="topbar">
+    <div class="glass brand">
+      <div class="brand-title">Fluid Motion TV · Aetheria 3D Books &amp; StrataMesh</div>
+      <div class="brand-sub">
+        West Coast, New Zealand (Tauranganui) ·
+        <span id="d9Clock" class="pill gold">D9 SYNC 432Hz</span>
+        <span id="audioMeter" class="pill violet">Reactive Field Idle</span>
+      </div>
+    </div>
+
+    <div class="glass controls">
+      <div class="audio-strip" title="Zone 11 Credits: Dawn Rainstar Milazzo &amp; Raw Proof">
+        <span>Raw Power (35%):</span>
+        <audio id="rawPowerAudio" controls preload="none" src="/flowtouch/audio/raw-power.mp3"></audio>
+        <span>Dawn:</span>
+        <audio id="dawnAudio" controls preload="none" src="/flowtouch/audio/dawn1music.mp3"></audio>
+      </div>
+      <button type="button" class="btn" id="pulseBtn">432Hz Pulse</button>
+      <button type="button" class="btn violet" id="drawerToggleBtn">StrataMesh &amp; AI</button>
+      <a class="btn" href="/flowtouch/webgl.html">FlowTouch 3D Mall</a>
+      <a class="btn gold" href="/">Dragon 9 Hub</a>
+    </div>
+  </header>
+
+  <section class="glass inspector" aria-label="Aetheria 3D Book Inspector">
+    <div class="book-head">
+      <div>
+        <div id="bookTitle" class="book-title">Distinguished Thoughts</div>
+        <div id="bookAuthor" class="book-author">Dr. Agonine · Aetheria Holographic Folio</div>
+      </div>
+      <div id="bookPrice" class="book-tier">$18</div>
+    </div>
+    <div id="bookDesc" class="book-desc">Loading harmonic catalog from StrataMesh...</div>
+    <div class="book-actions">
+      <button type="button" class="btn" id="prevBookBtn">&larr; Prev</button>
+      <button type="button" class="btn" id="nextBookBtn">Next &rarr;</button>
+      <a id="paypalBtn" class="btn gold" target="_blank" rel="noopener" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=fluidmotion.tv@gmail.com&item_name=Distinguished+Thoughts&amount=18.00&currency_code=USD">PayPal $18</a>
+      <a id="previewBtn" class="btn" target="_blank" rel="noopener" style="display:none;" href="#">Read Sample PDF</a>
+      <span style="font-size:10px;color:#94a3b8;">Checkout: fluidmotion.tv@gmail.com</span>
+    </div>
+    <div id="tierRow" class="tier-row"></div>
+  </section>
+
+  <aside id="strataDrawer" class="glass drawer" aria-label="StrataMesh Engine Catalogue and AI Studio Curator">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <strong style="font-size:13px;color:#7dd3fc;">StrataMesh Engine Catalogue</strong>
+        <div id="aiEngineBadge" style="font-size:10px;color:#c084fc;">Checking AI Studio &amp; Ollama...</div>
+      </div>
+      <button type="button" class="btn" id="closeDrawerBtn">Close</button>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat"><b id="statBooks">11</b><span>Aetheria Tiers</span></div>
+      <div class="stat"><b id="statPwas">33</b><span>Studio PWAs</span></div>
+      <div class="stat"><b id="statAssets">32,031</b><span>Indexed Assets</span></div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab active" data-tab="assets">Asset Library</button>
+      <button type="button" class="tab" data-tab="pwas">33 PWAs</button>
+      <button type="button" class="tab" data-tab="ai">AI Studio Curator</button>
+    </div>
+
+    <div id="tab-assets" class="drawer-body">
+      <div class="search-row">
+        <input id="assetSearch" class="input" type="text" placeholder="Search 32,031 StrataMesh assets (audio, 3D, video, docs)..." />
+        <button type="button" class="btn" id="assetSearchBtn">Find</button>
+      </div>
+      <div id="categoryChips" class="tier-row"></div>
+      <div id="assetList" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+
+    <div id="tab-pwas" class="drawer-body" style="display:none;">
+      <div id="pwaList" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+
+    <div id="tab-ai" class="drawer-body" style="display:none;">
+      <div id="chatLog" class="chat-log">
+        <div class="msg ai">Welcome to the Fluid Motion TV Aetheria &amp; StrataMesh Curator. Ask about Dr. Agonine's Distinguished Thoughts, the $3–$5,400 harmonic tiers, Dragon 9 54-minute time, or search the StrataMesh library.</div>
+      </div>
+      <form id="aiForm" class="search-row">
+        <input id="aiPrompt" class="input" type="text" placeholder="Ask Gemini AI Studio / StrataMesh Curator..." required />
+        <button type="submit" class="btn violet">Send</button>
+      </form>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from '/flowtouch/js/three.module.js';
+
+    const DEFAULT_BOOKS = [
+      { id: 'tier-3', price: 3, title: 'Spark Note Edition', author: 'Dr. Agonine', subtitle: '432Hz Micro-Folio', desc: 'Entry-tier digital monograph introducing Pythagorean harmonics and sovereign digital publishing.', accent: '#38bdf8', previewUrl: null },
+      { id: 'tier-9', price: 9, title: 'The Fluid Motion of the Future', author: 'Fluid Motion TV Press', subtitle: 'Digital eBook · Starter Asset', desc: 'Foundational digital edition exploring liquid publishing, West Coast NZ creative flow, and independent media.', accent: '#22d3ee', previewUrl: '/ebooks/The_Fluid_Motion_of_the_Future.pdf' },
+      { id: 'tier-18', price: 18, title: 'Distinguished Thoughts', author: 'Dr. Agonine', subtitle: 'Aetheria Holographic Folio', desc: 'Philosophical essays, aphorisms, and luminous writings by Dr. Agonine presented on reactive holographic pedestals.', accent: '#a855f7', previewUrl: null },
+      { id: 'tier-27', price: 27, title: 'Angles & Daemons', author: 'Dr. Agonine', subtitle: 'Sacred Geometry & Lore', desc: 'Collected harmonic diagrams, symbolic narratives, and coastal reflections in digital collector format.', accent: '#818cf8', previewUrl: '/ebooks/Angles_and_Daemons.pdf' },
+      { id: 'tier-54', price: 54, title: 'Dragon 9 Temporal Clock Handbook', author: 'Fluid Motion TV Press', subtitle: '26×54m + 18m Apex Edition', desc: 'Complete guide to the 1,440-minute solar day divided into twenty-six 54-minute hours and dual 18-minute Apex windows.', accent: '#fbbf24', previewUrl: '/ebooks/Dragon9_Temporal_Clock_Handbook.pdf' },
+      { id: 'tier-270', price: 270, title: 'The Augmentum Collector Vault', author: 'Dr. Agonine & Studio', subtitle: 'Curated eBook & Visual Pack', desc: 'Expanded multi-volume digital anthology paired with curated high-resolution visual plates and audio guides.', accent: '#34d399', previewUrl: '/ebooks/The_Augmentum.pdf' },
+      { id: 'tier-540', price: 540, title: 'Aetheria Masterclass Edition', author: 'Fluid Motion TV', subtitle: 'Interactive Spatial Anthology', desc: 'Complete Aetheria digital collection plus creative direction workshop materials for 3D visual storytelling.', accent: '#f472b6', previewUrl: null },
+      { id: 'tier-810', price: 810, title: 'Dragon 9 Style Accelerator Folio', author: 'Fluid Motion TV', subtitle: 'Curated Design Vault', desc: 'Curated brand aesthetics, holographic cover presets, and harmonic publishing templates.', accent: '#fb923c', previewUrl: null },
+      { id: 'tier-1800', price: 1800, title: 'Sovereign VIP Publishing Suite', author: 'Fluid Motion TV', subtitle: 'Executive Media Blueprint', desc: 'Turnkey sovereign publishing guides, curated asset collections, and commercial distribution manuals.', accent: '#38bdf8', previewUrl: null },
+      { id: 'tier-2700', price: 2700, title: 'Fluid Motion Agency Pass', author: 'Fluid Motion TV', subtitle: 'Extended Commercial Rights', desc: 'Commercial presentation rights for Aetheria 3D showcase formats and curated media collections.', accent: '#c084fc', previewUrl: null },
+      { id: 'tier-5400', price: 5400, title: 'Sovereign Master Compendium', author: 'Fluid Motion TV', subtitle: 'Flagship Bespoke Edition', desc: 'Flagship patron edition featuring custom holographic 3D book curation and bespoke brand direction.', accent: '#f59e0b', previewUrl: null }
+    ];
+
+    let books = [...DEFAULT_BOOKS];
+    let activeIdx = 2; // Start on Distinguished Thoughts ($18)
+    let pulseEnergy = 0;
+    let kombuchaBurst = 0;
+    let selectedCategory = '';
+
+    // ── Local MP3 Audio-Reactive Bus (Raw Power defaults to 35% volume) ──
+    const rawPowerAudio = document.getElementById('rawPowerAudio');
+    const dawnAudio = document.getElementById('dawnAudio');
+    rawPowerAudio.volume = 0.35;
+    dawnAudio.volume = 0.65;
+
+    let audioCtx = null, analyser = null, freqData = null;
+    const connectedAudio = new WeakSet();
+    function bindAudioElement(el) {
+      el.addEventListener('play', () => {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 128;
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+          analyser.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!connectedAudio.has(el)) {
+          const src = audioCtx.createMediaElementSource(el);
+          src.connect(analyser);
+          connectedAudio.add(el);
+        }
+      });
+    }
+    bindAudioElement(rawPowerAudio);
+    bindAudioElement(dawnAudio);
+
+    function playHarmonicChime(freq = 432) {
+      try {
+        const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') ctx.resume();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq === 432 ? 528 : 432, ctx.currentTime + 0.65);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.85);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.9);
+      } catch (_) {}
+    }
+
+    // ── Procedural High-Res Holographic Book Cover Generator ──
+    function makeBookCoverTexture(book) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 720;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 512, 720);
+      grad.addColorStop(0, '#060c1f');
+      grad.addColorStop(0.5, '#0f172a');
+      grad.addColorStop(1, '#020617');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 720);
+
+      // Subtle holographic grid & concentric harmonic rings
+      ctx.strokeStyle = book.accent + '44';
+      ctx.lineWidth = 2;
+      for (let r = 45; r <= 260; r += 36) {
+        ctx.beginPath(); ctx.arc(256, 330, r, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.strokeStyle = '#fbbf2466';
+      ctx.strokeRect(26, 26, 460, 668);
+      ctx.strokeStyle = book.accent + 'aa';
+      ctx.strokeRect(38, 38, 436, 644);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 20px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('FLUID MOTION TV · AETHERIA', 256, 92);
+
+      // Title wrap
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 40px system-ui, sans-serif';
+      const words = book.title.split(' ');
+      let line = '', y = 270;
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > 390) {
+          ctx.fillText(line, 256, y); line = w; y += 50;
+        } else { line = test; }
+      }
+      if (line) ctx.fillText(line, 256, y);
+
+      ctx.fillStyle = book.accent;
+      ctx.font = '600 22px system-ui, sans-serif';
+      ctx.fillText(book.subtitle || 'Harmonic Digital Edition', 256, y + 54);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 24px system-ui, sans-serif';
+      ctx.fillText(book.author, 256, 560);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 34px system-ui, sans-serif';
+      ctx.fillText(`USD $${book.price}`, 256, 626);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '16px system-ui, sans-serif';
+      ctx.fillText('432Hz / 528Hz · West Coast, NZ', 256, 662);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // ── Three.js Holographic Reactive Scene ──
+    const canvas = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x030712, 0.042);
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(0, 3.2, 11.5);
+
+    const uniforms = {
+      uTime: { value: 0 },
+      uBass: { value: 0 },
+      uMid: { value: 0 },
+      uPulse: { value: 0 },
+      uKombucha: { value: 0 }
+    };
+
+    scene.add(new THREE.AmbientLight(0x94a3b8, 0.9));
+    const keyLight = new THREE.PointLight(0x38bdf8, 2.8, 40);
+    keyLight.position.set(6, 9, 8);
+    scene.add(keyLight);
+    const rimLight = new THREE.PointLight(0xc084fc, 2.4, 40);
+    rimLight.position.set(-7, 6, -6);
+    scene.add(rimLight);
+    const goldLight = new THREE.PointLight(0xfbbf24, 2.0, 30);
+    goldLight.position.set(0, 5, 0);
+    scene.add(goldLight);
+
+    // Holographic reactive floor plane
+    const floorMat = new THREE.ShaderMaterial({
+      uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+      fragmentShader: `
+        uniform float uTime, uBass, uPulse, uKombucha;
+        varying vec2 vUv;
+        void main() {
+          vec2 p = (vUv - 0.5) * 2.0;
+          float d = length(p);
+          float rings = abs(sin(d * 24.0 - uTime * 2.4 - uBass * 4.0));
+          float ringLine = smoothstep(0.92, 1.0, rings);
+          float angle = atan(p.y, p.x);
+          float spokes = smoothstep(0.96, 1.0, abs(cos(angle * 9.0 + uTime * 0.2)));
+          vec3 baseCol = mix(vec3(0.05, 0.72, 0.96), vec3(0.66, 0.33, 0.97), 0.5 + 0.5 * sin(d * 6.0 - uTime));
+          baseCol = mix(baseCol, vec3(0.98, 0.75, 0.14), clamp(uKombucha + uPulse * 0.7, 0.0, 1.0));
+          float fade = smoothstep(1.0, 0.12, d);
+          float alpha = (ringLine * 0.55 + spokes * 0.25 + uBass * 0.18) * fade;
+          gl_FragColor = vec4(baseCol * (1.2 + uBass * 1.4 + uPulse), alpha);
+        }
+      `
+    });
+    const floorMesh = new THREE.Mesh(new THREE.CircleGeometry(14, 72), floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.position.y = -1.2;
+    scene.add(floorMesh);
+
+    // Central Aetheria Core Armillary + Iridescent Prism
+    const coreGroup = new THREE.Group();
+    coreGroup.position.set(0, 1.9, 0);
+    const coreMat = new THREE.ShaderMaterial({
+      uniforms, transparent: true, blending: THREE.AdditiveBlending,
+      vertexShader: `
+        varying vec3 vNormal, vViewPos;
+        uniform float uTime, uBass;
+        void main() {
+          vec3 pos = position * (1.0 + 0.06 * sin(uTime * 3.0 + position.y * 4.0) + uBass * 0.22);
+          vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+          vNormal = normalize(normalMatrix * normal);
+          vViewPos = -mv.xyz;
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vNormal, vViewPos;
+        uniform float uTime, uBass, uPulse, uKombucha;
+        void main() {
+          float fresnel = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPos))), 2.2);
+          float scan = 0.75 + 0.25 * sin(vViewPos.y * 28.0 - uTime * 7.0);
+          vec3 c1 = vec3(0.18, 0.86, 1.0);
+          vec3 c2 = vec3(0.75, 0.42, 1.0);
+          vec3 c3 = vec3(0.99, 0.78, 0.22);
+          vec3 col = mix(c1, c2, 0.5 + 0.5 * sin(uTime + fresnel * 4.0));
+          col = mix(col, c3, clamp(uKombucha + uBass * 0.65 + uPulse * 0.5, 0.0, 1.0));
+          gl_FragColor = vec4(col * (1.35 + uBass), (0.28 + fresnel * 0.72) * scan);
+        }
+      `
+    });
+    const coreOcta = new THREE.Mesh(new THREE.OctahedronGeometry(0.85, 1), coreMat);
+    const armRing1 = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.025, 14, 96), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 }));
+    const armRing2 = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.02, 14, 96), new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.65 }));
+    armRing2.rotation.x = Math.PI / 3;
+    coreGroup.add(coreOcta, armRing1, armRing2);
+    scene.add(coreGroup);
+
+    // Preserved Kombucha Easter Egg Orb (click or press K!)
+    const kombuchaOrb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.28, 24, 24),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.9, metalness: 0.4, roughness: 0.15 })
+    );
+    kombuchaOrb.position.set(0, 3.85, 0);
+    kombuchaOrb.userData = { type: 'kombucha' };
+    scene.add(kombuchaOrb);
+
+    // Floating holographic starfield particles
+    const starCount = 720;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const r = 6 + Math.random() * 24;
+      const th = Math.random() * Math.PI * 2;
+      starPos[i * 3] = Math.cos(th) * r;
+      starPos[i * 3 + 1] = (Math.random() - 0.25) * 14;
+      starPos[i * 3 + 2] = Math.sin(th) * r;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.08, transparent: true, opacity: 0.78 }));
+    scene.add(stars);
+
+    // ── Orbital Ring of Aetheria 3D Books on Holographic Pedestals ──
+    const bookGroup = new THREE.Group();
+    scene.add(bookGroup);
+    let bookStations = [];
+    let clickableMeshes = [kombuchaOrb];
+
+    const holoPedMat = new THREE.ShaderMaterial({
+      uniforms, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+      vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+      fragmentShader: `
+        uniform float uTime, uBass, uKombucha;
+        varying vec2 vUv;
+        void main() {
+          float scan = 0.6 + 0.4 * sin(vUv.y * 36.0 - uTime * 5.0);
+          vec3 col = mix(vec3(0.15, 0.85, 1.0), vec3(0.98, 0.76, 0.18), clamp(uBass + uKombucha, 0.0, 1.0));
+          gl_FragColor = vec4(col * 1.35, (1.0 - vUv.y) * 0.72 * scan);
+        }
+      `
+    });
+
+    function rebuildBooks3D() {
+      while (bookGroup.children.length) bookGroup.remove(bookGroup.children[0]);
+      bookStations = [];
+      clickableMeshes = [kombuchaOrb];
+      const radius = 6.2;
+
+      books.forEach((book, idx) => {
+        const ang = (idx / books.length) * Math.PI * 2;
+        const grp = new THREE.Group();
+        grp.position.set(Math.sin(ang) * radius, 0, Math.cos(ang) * radius);
+        grp.lookAt(0, 0, 0);
+
+        const base = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.55, 0.7, 0.28, 28),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.2 })
+        );
+        base.position.y = -1.04;
+        grp.add(base);
+
+        const holoBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.56, 1.4, 24, 1, true), holoPedMat);
+        holoBeam.position.y = -0.22;
+        grp.add(holoBeam);
+
+        const auraRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.68, 0.022, 12, 48),
+          new THREE.MeshBasicMaterial({ color: new THREE.Color(book.accent || '#38bdf8'), transparent: true, opacity: 0.8 })
+        );
+        auraRing.rotation.x = Math.PI / 2;
+        auraRing.position.y = -0.88;
+        grp.add(auraRing);
+
+        const coverTex = makeBookCoverTexture(book);
+        const pageMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6, metalness: 0.05 });
+        const spineMat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(book.accent || '#38bdf8'),
+          emissive: new THREE.Color(book.accent || '#38bdf8'),
+          emissiveIntensity: 0.35, metalness: 0.55, roughness: 0.25
+        });
+        const faceMat = new THREE.MeshStandardMaterial({
+          map: coverTex, emissiveMap: coverTex, emissive: 0xffffff, emissiveIntensity: 0.34,
+          roughness: 0.22, metalness: 0.18
+        });
+
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(1.12, 1.56, 0.2),
+          [pageMat, spineMat, pageMat, pageMat, faceMat, faceMat]
+        );
+        mesh.position.y = 0.62;
+        mesh.userData = { type: 'book', index: idx };
+        grp.add(mesh);
+
+        bookGroup.add(grp);
+        clickableMeshes.push(mesh);
+        bookStations.push({ grp, mesh, auraRing, angle: ang, book });
+      });
+    }
+
+    // ── Camera Orbit + Focus Interpolation ──
+    let orbitYaw = 0, targetYaw = 0, orbitPitch = 0.26, zoomDist = 10.6;
+    let dragging = false, lastX = 0, lastY = 0;
+
+    function focusBook(idx) {
+      activeIdx = (idx + books.length) % books.length;
+      const st = bookStations[activeIdx];
+      if (st) targetYaw = st.angle;
+      const b = books[activeIdx];
+      document.getElementById('bookTitle').textContent = b.title;
+      document.getElementById('bookAuthor').textContent = `${b.author} · ${b.subtitle || 'Aetheria Digital Edition'}`;
+      document.getElementById('bookPrice').textContent = `$${b.price}`;
+      document.getElementById('bookDesc').textContent = b.desc;
+
+      const pp = document.getElementById('paypalBtn');
+      pp.textContent = `PayPal $${b.price}`;
+      pp.href = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=fluidmotion.tv@gmail.com&item_name=${encodeURIComponent(b.title)}&amount=${Number(b.price).toFixed(2)}&currency_code=USD`;
+
+      const prev = document.getElementById('previewBtn');
+      if (b.previewUrl) {
+        prev.style.display = 'inline-block';
+        prev.href = b.previewUrl;
+      } else {
+        prev.style.display = 'none';
+      }
+      renderTierChips();
+    }
+
+    function renderTierChips() {
+      const row = document.getElementById('tierRow');
+      row.innerHTML = '';
+      books.forEach((b, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tchip' + (i === activeIdx ? ' active' : '');
+        btn.textContent = `$${b.price}`;
+        btn.onclick = () => { focusBook(i); pulseEnergy = Math.max(pulseEnergy, 0.55); };
+        row.appendChild(btn);
+      });
+    }
+
+    function triggerKombuchaEasterEgg() {
+      kombuchaBurst = 1.0;
+      playHarmonicChime(528);
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3600);
+    }
+
+    // Pointer orbit & raycast click
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downX = 0, downY = 0;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true; downX = lastX = e.clientX; downY = lastY = e.clientY;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      targetYaw -= dx * 0.0065;
+      orbitPitch = Math.max(0.06, Math.min(0.85, orbitPitch + dy * 0.004));
+    });
+    window.addEventListener('pointerup', (e) => {
+      if (!dragging) return;
+      dragging = false;
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(clickableMeshes, false);
+        if (hits.length) {
+          const ud = hits[0].object.userData;
+          if (ud.type === 'kombucha') triggerKombuchaEasterEgg();
+          else if (ud.type === 'book') { focusBook(ud.index); playHarmonicChime(432); }
+        }
+      }
+    });
+    canvas.addEventListener('wheel', (e) => {
+      zoomDist = Math.max(6.8, Math.min(16.5, zoomDist + e.deltaY * 0.005));
+    }, { passive: true });
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key.toLowerCase() === 'k') triggerKombuchaEasterEgg();
+      if (e.key === 'ArrowRight') focusBook(activeIdx + 1);
+      if (e.key === 'ArrowLeft') focusBook(activeIdx - 1);
+    });
+
+    document.getElementById('prevBookBtn').onclick = () => focusBook(activeIdx - 1);
+    document.getElementById('nextBookBtn').onclick = () => focusBook(activeIdx + 1);
+    document.getElementById('pulseBtn').onclick = () => { pulseEnergy = 1.0; playHarmonicChime(432); };
+
+    // ── StrataMesh Drawer + AI Studio Curator ──
+    const drawer = document.getElementById('strataDrawer');
+    document.getElementById('drawerToggleBtn').onclick = () => drawer.classList.toggle('open');
+    document.getElementById('closeDrawerBtn').onclick = () => drawer.classList.remove('open');
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        ['assets', 'pwas', 'ai'].forEach(id => {
+          document.getElementById(`tab-${id}`).style.display = btn.dataset.tab === id ? 'flex' : 'none';
+        });
+      };
+    });
+
+    async function loadStrataMesh(q = '', category = '') {
+      const qs = new URLSearchParams();
+      if (q) qs.set('q', q);
+      if (category) qs.set('category', category);
+      qs.set('limit', '36');
+      try {
+        const res = await fetch(`/api/v1/stratamesh/catalog?${qs.toString()}`);
+        const data = await res.json();
+        if (Array.isArray(data.books) && data.books.length && books === DEFAULT_BOOKS) {
+          books = data.books;
+          rebuildBooks3D();
+          focusBook(activeIdx);
+        }
+        document.getElementById('statBooks').textContent = (data.books || books).length;
+        document.getElementById('statPwas').textContent = (data.pwas || []).length;
+        document.getElementById('statAssets').textContent = Number(data.stratamesh?.totalAssets || 0).toLocaleString();
+        if (data.dragon9Time) {
+          document.getElementById('d9Clock').textContent = `${data.dragon9Time.formatted} · ${data.dragon9Time.phase}`;
+        }
+
+        // Category chips
+        const catBox = document.getElementById('categoryChips');
+        const cats = data.stratamesh?.categories || {};
+        catBox.innerHTML = '';
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'tchip' + (!selectedCategory ? ' active' : '');
+        allBtn.textContent = 'All';
+        allBtn.onclick = () => { selectedCategory = ''; loadStrataMesh(document.getElementById('assetSearch').value, ''); };
+        catBox.appendChild(allBtn);
+        Object.entries(cats).forEach(([cat, count]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'tchip' + (selectedCategory === cat ? ' active' : '');
+          b.textContent = `${cat} (${Number(count).toLocaleString()})`;
+          b.onclick = () => { selectedCategory = cat; loadStrataMesh(document.getElementById('assetSearch').value, cat); };
+          catBox.appendChild(b);
+        });
+
+        // Asset rows
+        const list = document.getElementById('assetList');
+        list.innerHTML = '';
+        (data.stratamesh?.items || []).forEach(item => {
+          const kb = item.size_bytes > 1048576 ? `${(item.size_bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(item.size_bytes / 1024))} KB`;
+          const div = document.createElement('div');
+          div.className = 'item-card';
+          div.innerHTML = `<div><div class="item-name"></div><div class="item-meta"></div></div><span class="pill"></span>`;
+          div.querySelector('.item-name').textContent = item.name;
+          div.querySelector('.item-meta').textContent = `${kb} · SHA ${item.sha256_short || ''}`;
+          div.querySelector('.pill').textContent = item.category;
+          list.appendChild(div);
+        });
+
+        // PWAs
+        const pwaList = document.getElementById('pwaList');
+        if (!pwaList.children.length && Array.isArray(data.pwas)) {
+          data.pwas.forEach(p => {
+            const div = document.createElement('div');
+            div.className = 'item-card';
+            div.innerHTML = `<div><div class="item-name"></div><div class="item-meta">Fluid Motion TV Sovereign PWA</div></div><a class="btn" target="_blank" rel="noopener">Launch</a>`;
+            div.querySelector('.item-name').textContent = p.title;
+            div.querySelector('a').href = p.url;
+            pwaList.appendChild(div);
+          });
+        }
+      } catch (err) {
+        console.warn('StrataMesh fetch fallback:', err);
+      }
+    }
+
+    async function loadAiStatus() {
+      try {
+        const r = await fetch('/api/v1/ai/status');
+        const st = await r.json();
+        const badge = document.getElementById('aiEngineBadge');
+        if (st.geminiConfigured) badge.textContent = `Google AI Studio Active (${st.geminiModel})`;
+        else if (st.ollamaOnline) badge.textContent = `Local Ollama Active (${st.ollamaModels[0] || 'ready'})`;
+        else badge.textContent = 'StrataMesh Curator Active · Add GEMINI_API_KEY for AI Studio';
+      } catch (_) {}
+    }
+
+    document.getElementById('assetSearchBtn').onclick = () => loadStrataMesh(document.getElementById('assetSearch').value.trim(), selectedCategory);
+    document.getElementById('assetSearch').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') loadStrataMesh(e.target.value.trim(), selectedCategory);
+    });
+
+    document.getElementById('aiForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('aiPrompt');
+      const prompt = inp.value.trim();
+      if (!prompt) return;
+      inp.value = '';
+      const log = document.getElementById('chatLog');
+      const uMsg = document.createElement('div'); uMsg.className = 'msg user'; uMsg.textContent = prompt;
+      log.appendChild(uMsg);
+      const aMsg = document.createElement('div'); aMsg.className = 'msg ai'; aMsg.textContent = 'Tuning into StrataMesh...';
+      log.appendChild(aMsg);
+      log.scrollTop = log.scrollHeight;
+      try {
+        const res = await fetch('/api/v1/ai/ask', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, context: 'aetheria-stratamesh' })
+        });
+        const data = await res.json();
+        aMsg.textContent = `[${data.provider || 'StrataMesh'}]\n${data.reply || data.error || 'No response.'}`;
+      } catch (err) {
+        aMsg.textContent = 'Unable to reach /api/v1/ai/ask right now.';
+      }
+      log.scrollTop = log.scrollHeight;
+    });
+
+    // ── Render Loop ──
+    rebuildBooks3D();
+    focusBook(activeIdx);
+    loadStrataMesh();
+    loadAiStatus();
+    setInterval(() => loadStrataMesh(document.getElementById('assetSearch').value.trim(), selectedCategory), 60000);
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      uniforms.uTime.value = t;
+
+      let bass = 0, mid = 0;
+      if (analyser && freqData && (!rawPowerAudio.paused || !dawnAudio.paused)) {
+        analyser.getByteFrequencyData(freqData);
+        for (let i = 0; i < 10; i++) bass += freqData[i];
+        for (let i = 10; i < 32; i++) mid += freqData[i];
+        bass = (bass / (10 * 255));
+        mid = (mid / (22 * 255));
+        document.getElementById('audioMeter').textContent = `432Hz Reactive · ${Math.round(bass * 100)}%`;
+      } else {
+        bass = 0.08 + 0.05 * Math.sin(t * 2.2);
+        mid = 0.06 + 0.04 * Math.cos(t * 1.7);
+      }
+
+      pulseEnergy *= 0.94;
+      kombuchaBurst *= 0.97;
+      uniforms.uBass.value = bass;
+      uniforms.uMid.value = mid;
+      uniforms.uPulse.value = pulseEnergy;
+      uniforms.uKombucha.value = kombuchaBurst;
+
+      // Shortest angular interpolation for smooth book glide
+      let diff = targetYaw - orbitYaw;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      orbitYaw += diff * 0.075;
+
+      camera.position.x = Math.sin(orbitYaw) * zoomDist;
+      camera.position.z = Math.cos(orbitYaw) * zoomDist;
+      camera.position.y = 1.6 + orbitPitch * 6.5;
+      camera.lookAt(0, 0.85, 0);
+
+      coreOcta.rotation.y = t * 0.55;
+      coreOcta.rotation.x = Math.sin(t * 0.4) * 0.3;
+      armRing1.rotation.z = t * 0.35;
+      armRing2.rotation.y = -t * 0.45;
+      kombuchaOrb.position.y = 3.85 + Math.sin(t * 2.1) * 0.16;
+      kombuchaOrb.scale.setScalar(1 + kombuchaBurst * 0.75 + bass * 0.25);
+      stars.rotation.y = t * 0.025;
+
+      bookStations.forEach((st, idx) => {
+        const isSel = idx === activeIdx;
+        const bob = Math.sin(t * 1.9 + idx * 0.8) * 0.11;
+        st.mesh.position.y = (isSel ? 0.95 : 0.62) + bob + bass * (isSel ? 0.42 : 0.16);
+        st.mesh.rotation.y = isSel ? Math.sin(t * 1.2) * 0.32 : t * 0.35 + idx;
+        const sc = isSel ? 1.22 + pulseEnergy * 0.12 : 0.96;
+        st.mesh.scale.lerp(new THREE.Vector3(sc, sc, sc), 0.1);
+        st.auraRing.scale.setScalar((isSel ? 1.22 : 0.95) + bass * 0.35);
+      });
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

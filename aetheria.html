@@ -162,14 +162,14 @@
     <div class="glass controls">
       <div class="audio-strip" title="Zone 11 Credits: Dawn Rainstar Milazzo &amp; Raw Proof">
         <span>Raw Power (35%):</span>
-        <audio id="rawPowerAudio" controls preload="none" src="/flowtouch/audio/raw-power.mp3"></audio>
+        <audio id="rawPowerAudio" controls preload="none" src="./audio/raw-power.mp3"></audio>
         <span>Dawn:</span>
-        <audio id="dawnAudio" controls preload="none" src="/flowtouch/audio/dawn1music.mp3"></audio>
+        <audio id="dawnAudio" controls preload="none" src="./audio/dawn1music.mp3"></audio>
       </div>
       <button type="button" class="btn" id="pulseBtn">432Hz Pulse</button>
       <button type="button" class="btn violet" id="drawerToggleBtn">StrataMesh &amp; AI</button>
-      <a class="btn" href="/flowtouch/webgl.html">FlowTouch 3D Mall</a>
-      <a class="btn gold" href="/">Dragon 9 Hub</a>
+      <a class="btn" href="./webgl.html">FlowTouch 3D Mall</a>
+      <a class="btn gold" href="./index.html">14-Zone Storefront</a>
     </div>
   </header>
 
@@ -238,15 +238,18 @@
   </aside>
 
   <script type="module">
-    import * as THREE from '/flowtouch/js/three.module.js';
+    import * as THREE from './js/three.module.js';
+
+    const IS_STATIC_HOST = /(^|\.)fluidmotiontv\.(site|tech)$|github\.io$/i.test(window.location.hostname);
+    const API_BASE = IS_STATIC_HOST ? 'https://dragon9.online' : '';
 
     const DEFAULT_BOOKS = [
       { id: 'tier-3', price: 3, title: 'Spark Note Edition', author: 'Dr. Agonine', subtitle: '432Hz Micro-Folio', desc: 'Entry-tier digital monograph introducing Pythagorean harmonics and sovereign digital publishing.', accent: '#38bdf8', previewUrl: null },
-      { id: 'tier-9', price: 9, title: 'The Fluid Motion of the Future', author: 'Fluid Motion TV Press', subtitle: 'Digital eBook · Starter Asset', desc: 'Foundational digital edition exploring liquid publishing, West Coast NZ creative flow, and independent media.', accent: '#22d3ee', previewUrl: '/ebooks/The_Fluid_Motion_of_the_Future.pdf' },
+      { id: 'tier-9', price: 9, title: 'The Fluid Motion of the Future', author: 'Fluid Motion TV Press', subtitle: 'Digital eBook · Starter Asset', desc: 'Foundational digital edition exploring liquid publishing, West Coast NZ creative flow, and independent media.', accent: '#22d3ee', previewUrl: './ebooks/The_Fluid_Motion_of_the_Future.pdf' },
       { id: 'tier-18', price: 18, title: 'Distinguished Thoughts', author: 'Dr. Agonine', subtitle: 'Aetheria Holographic Folio', desc: 'Philosophical essays, aphorisms, and luminous writings by Dr. Agonine presented on reactive holographic pedestals.', accent: '#a855f7', previewUrl: null },
-      { id: 'tier-27', price: 27, title: 'Angles & Daemons', author: 'Dr. Agonine', subtitle: 'Sacred Geometry & Lore', desc: 'Collected harmonic diagrams, symbolic narratives, and coastal reflections in digital collector format.', accent: '#818cf8', previewUrl: '/ebooks/Angles_and_Daemons.pdf' },
-      { id: 'tier-54', price: 54, title: 'Dragon 9 Temporal Clock Handbook', author: 'Fluid Motion TV Press', subtitle: '26×54m + 18m Apex Edition', desc: 'Complete guide to the 1,440-minute solar day divided into twenty-six 54-minute hours and dual 18-minute Apex windows.', accent: '#fbbf24', previewUrl: '/ebooks/Dragon9_Temporal_Clock_Handbook.pdf' },
-      { id: 'tier-270', price: 270, title: 'The Augmentum Collector Vault', author: 'Dr. Agonine & Studio', subtitle: 'Curated eBook & Visual Pack', desc: 'Expanded multi-volume digital anthology paired with curated high-resolution visual plates and audio guides.', accent: '#34d399', previewUrl: '/ebooks/The_Augmentum.pdf' },
+      { id: 'tier-27', price: 27, title: 'Angles & Daemons', author: 'Dr. Agonine', subtitle: 'Sacred Geometry & Lore', desc: 'Collected harmonic diagrams, symbolic narratives, and coastal reflections in digital collector format.', accent: '#818cf8', previewUrl: './ebooks/Angles_and_Daemons.pdf' },
+      { id: 'tier-54', price: 54, title: 'Dragon 9 Temporal Clock Handbook', author: 'Fluid Motion TV Press', subtitle: '26×54m + 18m Apex Edition', desc: 'Complete guide to the 1,440-minute solar day divided into twenty-six 54-minute hours and dual 18-minute Apex windows.', accent: '#fbbf24', previewUrl: './ebooks/Dragon9_Temporal_Clock_Handbook.pdf' },
+      { id: 'tier-270', price: 270, title: 'The Augmentum Collector Vault', author: 'Dr. Agonine & Studio', subtitle: 'Curated eBook & Visual Pack', desc: 'Expanded multi-volume digital anthology paired with curated high-resolution visual plates and audio guides.', accent: '#34d399', previewUrl: './ebooks/The_Augmentum.pdf' },
       { id: 'tier-540', price: 540, title: 'Aetheria Masterclass Edition', author: 'Fluid Motion TV', subtitle: 'Interactive Spatial Anthology', desc: 'Complete Aetheria digital collection plus creative direction workshop materials for 3D visual storytelling.', accent: '#f472b6', previewUrl: null },
       { id: 'tier-810', price: 810, title: 'Dragon 9 Style Accelerator Folio', author: 'Fluid Motion TV', subtitle: 'Curated Design Vault', desc: 'Curated brand aesthetics, holographic cover presets, and harmonic publishing templates.', accent: '#fb923c', previewUrl: null },
       { id: 'tier-1800', price: 1800, title: 'Sovereign VIP Publishing Suite', author: 'Fluid Motion TV', subtitle: 'Executive Media Blueprint', desc: 'Turnkey sovereign publishing guides, curated asset collections, and commercial distribution manuals.', accent: '#38bdf8', previewUrl: null },
@@ -585,7 +588,7 @@
       const prev = document.getElementById('previewBtn');
       if (b.previewUrl) {
         prev.style.display = 'inline-block';
-        prev.href = b.previewUrl;
+        prev.href = b.previewUrl.startsWith('/ebooks/') ? '.' + b.previewUrl : b.previewUrl;
       } else {
         prev.style.display = 'none';
       }
@@ -677,8 +680,16 @@
       if (category) qs.set('category', category);
       qs.set('limit', '36');
       try {
-        const res = await fetch(`/api/v1/stratamesh/catalog?${qs.toString()}`);
-        const data = await res.json();
+        let data = null;
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/stratamesh/catalog?${qs.toString()}`);
+          if (res.ok) data = await res.json();
+        } catch (_) {}
+        if (!data) {
+          const snapRes = await fetch('./stratamesh-snapshot.json');
+          if (snapRes.ok) data = await snapRes.json();
+        }
+        if (!data) return;
         if (Array.isArray(data.books) && data.books.length && books === DEFAULT_BOOKS) {
           books = data.books;
           rebuildBooks3D();
@@ -732,7 +743,7 @@
             div.className = 'item-card';
             div.innerHTML = `<div><div class="item-name"></div><div class="item-meta">Fluid Motion TV Sovereign PWA</div></div><a class="btn" target="_blank" rel="noopener">Launch</a>`;
             div.querySelector('.item-name').textContent = p.title;
-            div.querySelector('a').href = p.url;
+            div.querySelector('a').href = IS_STATIC_HOST && p.url.startsWith('/') ? `https://dragon9.online${p.url}` : p.url;
             pwaList.appendChild(div);
           });
         }
@@ -743,13 +754,15 @@
 
     async function loadAiStatus() {
       try {
-        const r = await fetch('/api/v1/ai/status');
+        const r = await fetch(`${API_BASE}/api/v1/ai/status`);
         const st = await r.json();
         const badge = document.getElementById('aiEngineBadge');
         if (st.geminiConfigured) badge.textContent = `Google AI Studio Active (${st.geminiModel})`;
-        else if (st.ollamaOnline) badge.textContent = `Local Ollama Active (${st.ollamaModels[0] || 'ready'})`;
-        else badge.textContent = 'StrataMesh Curator Active · Add GEMINI_API_KEY for AI Studio';
-      } catch (_) {}
+        else if (st.ollamaOnline) badge.textContent = `Live Dragon 9 GPU AI (${st.ollamaModels[0] || 'ready'})`;
+        else badge.textContent = 'StrataMesh Curator Active · Dragon 9 Edge';
+      } catch (_) {
+        document.getElementById('aiEngineBadge').textContent = 'Static Snapshot Mode · Dragon 9 Edge';
+      }
     }
 
     document.getElementById('assetSearchBtn').onclick = () => loadStrataMesh(document.getElementById('assetSearch').value.trim(), selectedCategory);
@@ -770,14 +783,14 @@
       log.appendChild(aMsg);
       log.scrollTop = log.scrollHeight;
       try {
-        const res = await fetch('/api/v1/ai/ask', {
+        const res = await fetch(`${API_BASE}/api/v1/ai/ask`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ prompt, context: 'aetheria-stratamesh' })
         });
         const data = await res.json();
         aMsg.textContent = `[${data.provider || 'StrataMesh'}]\n${data.reply || data.error || 'No response.'}`;
       } catch (err) {
-        aMsg.textContent = 'Unable to reach /api/v1/ai/ask right now.';
+        aMsg.textContent = 'Dragon 9 live AI node is unreachable right now — browse all 11 Aetheria harmonic editions and StrataMesh snapshot locally above.';
       }
       log.scrollTop = log.scrollHeight;
     });

@@ -95,6 +95,13 @@ def execute_task(task: dict) -> tuple[str, str]:
             "-c",
             "import json, importlib; m = importlib.import_module('3way_media_auditor'); print(json.dumps(m.run_audit(), indent=2)[:1500])",
         ], cwd=str(Path.home() / "studio_project"))
+    if t_type == "ai_studio_finish":
+        return run_subprocess_task([
+            "/usr/bin/python3",
+            str(Path.home() / "studio_project/d9_aistudio_finisher.py"),
+            "--wire",
+            "--build",
+        ])
     raise ValueError(f"Unsupported offline task type: {t_type}")
 
 
@@ -172,7 +179,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Dragon 9 Offline Task Queue & Local GPU Worker")
     sub = parser.add_subparsers(dest="cmd", required=True)
     p_add = sub.add_parser("add", help="Queue an offline task")
-    p_add.add_argument("type", choices=["ai_prompt", "manifest_verify", "secretary_sweep", "media_audit"])
+    p_add.add_argument("type", choices=["ai_prompt", "manifest_verify", "secretary_sweep", "media_audit", "ai_studio_finish"])
     p_add.add_argument("payload", nargs="?", default="")
     p_run = sub.add_parser("run", help="Process all pending offline tasks locally")
     p_run.add_argument("--quiet", action="store_true")

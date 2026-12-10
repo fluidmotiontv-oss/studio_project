@@ -241,7 +241,7 @@
     import * as THREE from './js/three.module.js';
 
     const IS_STATIC_HOST = /(^|\.)fluidmotiontv\.(site|tech)$|github\.io$/i.test(window.location.hostname);
-    const API_BASE = IS_STATIC_HOST ? 'https://dragon9.online' : '';
+    const API_BASE = IS_STATIC_HOST && !/^(api|dragon9)\./i.test(window.location.hostname) ? 'https://api.fluidmotiontv.tech' : '';
 
     const DEFAULT_BOOKS = [
       { id: 'tier-3', price: 3, title: 'Spark Note Edition', author: 'Dr. Agonine', subtitle: '432Hz Micro-Folio', desc: 'Entry-tier digital monograph introducing Pythagorean harmonics and sovereign digital publishing.', accent: '#38bdf8', previewUrl: null },
@@ -743,7 +743,7 @@
             div.className = 'item-card';
             div.innerHTML = `<div><div class="item-name"></div><div class="item-meta">Fluid Motion TV Sovereign PWA</div></div><a class="btn" target="_blank" rel="noopener">Launch</a>`;
             div.querySelector('.item-name').textContent = p.title;
-            div.querySelector('a').href = IS_STATIC_HOST && p.url.startsWith('/') ? `https://dragon9.online${p.url}` : p.url;
+            div.querySelector('a').href = API_BASE && p.url.startsWith('/') ? `${API_BASE}${p.url}` : p.url;
             pwaList.appendChild(div);
           });
         }

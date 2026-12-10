@@ -23,3 +23,13 @@
 ## 4. Temporal & Harmonic Framework
 - Dragon 9 Cycle: 1,440-minute solar day divided into twenty-six 54-minute hours starting at 00:09 after midnight, separated by two 18-minute Apex periods centered at midday (11:51-12:09) and midnight (23:51-00:09).
 - Harmonic Anchors: 432 Hz and 528 Hz Pythagorean tuning.
+
+## 5. Current Architecture & Operational State (Updated 2026-12-11)
+- **3x3 Domain Matrix**:
+  - `fluidmotiontv.tech` — FlowTouch 3D interactive viewer (preserve Kombucha easter egg), Infinity Flow, Armillary Globe, Motion Canvas Web.
+  - `fluidmotiontv.site` — Unisounds 432Hz/528Hz audio deck, Symphony modular remix PWA, Ice-plant seasonal shop showcase.
+  - `dragon9.online` (plus `lights.dragon9.online`, `argon.dragon9.online`) — routed via Cloudflare Tunnel (`fluidmotiontv`, `~/.cloudflared/config.yml`) to `http://127.0.0.1:5000`.
+- **Storefront Scope**: Public storefront sells digital ebooks (*Distinguished Thoughts* by Dr. Agonine, *The Fluid Motion of the Future*) and curated assets; never expose raw software code or backend automation scripts for public sale. Latest storefront (`studio_project/webgl.html`) includes 14-zone bilingual WebGL layout with holographic pedestals and Zone 11 credits (Dawn Rainstar Milazzo & Raw Proof).
+- **Local Nodes & Archive**: `dragon9` (desktop server), `dragon9top` (laptop), Android/Termux node; ocean/surf archive on `/media/single_terror_bite/D9_Archives`.
+- **Supervision & Services**: `~/studio_project/d9_stack_guard.sh` manages Express (:5000), Flask (:5001), and `cloudflared` on antiX via cron — avoid running duplicate port-5000 supervisors (`~/run_server.sh`, `~/start-unified-studio.sh`) alongside it.
+- **Storage Guardrail**: `/dev/sda2` (`/home/tim`) is a 53 GiB partition; monitor disk headroom and keep logs rotated.

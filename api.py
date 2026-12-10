@@ -125,7 +125,7 @@ def root_redirect():
 
 if __name__ == '__main__':
     host = str(os.environ.get('HOST', '0.0.0.0')).strip('"\'')
-    port = int(str(os.environ.get('PORT', 5000)).strip('"\''))
+    port = int(str(os.environ.get('PORT', 5001)).strip('"\''))
     print(f"🚀 Fluid Motion Studio Production Server: http://{host}:{port}")
     print(f"   Dashboard: http://localhost:{port}/unified-studio/")
     print(f"   Health Check: http://localhost:{port}/health")

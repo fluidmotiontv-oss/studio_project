@@ -121,6 +121,7 @@
       <a class="btn" href="d9-claim.html" style="border-color:#34d399;color:#d1fae5;">✍️ 9,054 D9</a>
       <button type="button" class="btn" id="pulseBtn">Pulse Field</button>
       <button type="button" class="btn" id="langToggleBtn">JP / EN</button>
+      <a class="btn" href="hub/" data-en="🐉 3D Mall &amp; Xmas Party" data-jp="🐉 3Dモール＆クリスマス" style="border-color:#f43f5e;background:rgba(244,63,94,0.28);color:#ffe4e6;">🐉 3D Mall &amp; Xmas Party</a>
       <a class="btn" href="aetheria.html" data-en="Aetheria 3D Books" data-jp="Aetheria 3D書籍">Aetheria 3D Books</a>
       <a class="btn gold" href="index.html" data-en="14-Zone Storefront" data-jp="14ゾーン・ストアフロント">14-Zone Storefront</a>
     </div>
@@ -715,8 +716,10 @@
         const s = (t || 0) * 0.001;
         pulse = Math.max(0, pulse - 0.015);
         audioBus.update(s, 0.016);
-        if (worldEnv && typeof worldEnv.update === "function") worldEnv.update(s, audioBus.uniforms);
-        if (obsEnv && typeof obsEnv.update === "function") obsEnv.update(s, audioBus.uniforms);
+        try {
+          if (worldEnv && typeof worldEnv.update === "function") worldEnv.update(s, audioBus.uniforms);
+          if (obsEnv && typeof obsEnv.update === "function") obsEnv.update(new Date(), -37.38, 174.72, audioBus.uniforms);
+        } catch (_) {}
         if (!manuPlayingVideo && (s - lastSlateRedraw) > 0.08) {
           drawStandbySlate(s, manuStatusText);
           lastSlateRedraw = s;

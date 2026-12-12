@@ -405,33 +405,34 @@ export default function ScienceWaveDragonPartyRoom() {
       dragonSegments.push({ pivot: segPivot, frac });
     }
 
-    // 5. Real Curated 3D Art Gallery Rotunda (13 Real Fluid Motion TV Plates!)
+    // 5. Real Curated 3D Art Gallery Amphitheater (13 Real Fluid Motion TV Plates in an Open 250° Arc!)
     const texLoader = new THREE.TextureLoader();
     const artEntries = [];
     const clickableMeshes = [];
-    const galleryRadius = 11.4;
+    const galleryRadius = 11.8;
 
     GALLERY_PLATES.forEach((plate, idx) => {
-      const angle = (idx / GALLERY_PLATES.length) * Math.PI * 2;
+      const frac = GALLERY_PLATES.length > 1 ? idx / (GALLERY_PLATES.length - 1) : 0.5;
+      const angle = (frac - 0.5) * Math.PI * 1.38; // Open front entrance facing camera (+Z), no backs blocking view!
       const px = Math.sin(angle) * galleryRadius;
       const pz = -Math.cos(angle) * galleryRadius;
 
       const artGroup = new THREE.Group();
-      artGroup.position.set(px, 3.1, pz);
-      artGroup.lookAt(0, 3.1, 0);
+      artGroup.position.set(px, 3.15, pz);
+      artGroup.lookAt(0, 3.15, 2.2);
 
-      const frameH = 2.65;
-      const frameW = Math.min(3.55, Math.max(1.85, frameH * plate.aspect));
+      const frameH = 2.55;
+      const frameW = Math.min(3.35, Math.max(1.75, frameH * plate.aspect));
 
       // Glowing Neon Frame Backing
       const accentInt = parseInt(plate.accent.replace('#', ''), 16) || 0x00f0ff;
-      const frameGeo = track(new THREE.BoxGeometry(frameW + 0.22, frameH + 0.22, 0.14));
+      const frameGeo = track(new THREE.BoxGeometry(frameW + 0.24, frameH + 0.24, 0.14));
       const frameMat = track(
         new THREE.MeshStandardMaterial({
-          color: 0x091626,
+          color: 0x0b1c30,
           emissive: accentInt,
-          emissiveIntensity: 0.45,
-          metalness: 0.75,
+          emissiveIntensity: 0.72,
+          metalness: 0.65,
           roughness: 0.22
         })
       );
@@ -439,15 +440,14 @@ export default function ScienceWaveDragonPartyRoom() {
       frameMesh.userData = { plateId: plate.id };
       artGroup.add(frameMesh);
 
-      // Artwork Canvas Face (loaded from /gallery/plates/fmtv-plate-XX.webp)
+      // Self-Lit Backlit Gallery Lightbox Canvas Face (always vibrant from every angle!)
       const tex = track(texLoader.load(plate.img));
       tex.colorSpace = THREE.SRGBColorSpace;
       const artGeo = track(new THREE.PlaneGeometry(frameW, frameH));
       const artMat = track(
-        new THREE.MeshStandardMaterial({
+        new THREE.MeshBasicMaterial({
           map: tex,
-          roughness: 0.35,
-          metalness: 0.1
+          color: 0xffffff
         })
       );
       const artMesh = new THREE.Mesh(artGeo, artMat);

@@ -1,11 +1,13 @@
 import * as THREE from './three.module.js';
 
-export function computeLocalSiderealTimeDeg(dateObj, lonDeg) {
-  const jd = dateObj.getTime() / 86400000 + 2440587.5;
+export function computeLocalSiderealTimeDeg(dateObj, lonDeg = 174.72) {
+  const safeDate = dateObj instanceof Date ? dateObj : new Date();
+  const safeLon = Number.isFinite(lonDeg) ? lonDeg : 174.72;
+  const jd = safeDate.getTime() / 86400000 + 2440587.5;
   const d = jd - 2451545.0;
   let gmst = 280.46061837 + 360.98564736629 * d;
   gmst = ((gmst % 360) + 360) % 360;
-  return (((gmst + lonDeg) % 360) + 360) % 360;
+  return (((gmst + safeLon) % 360) + 360) % 360;
 }
 
 export function formatDegToHMS(deg) {
@@ -158,12 +160,16 @@ export function buildObservatoryAndArmillary(scene, audioUniforms) {
     observatoryStar,
     starField,
     update(nowDate, latDeg, lonDeg, u) {
-      const telem = computeStarTelemetry(nowDate, latDeg, lonDeg);
+      const safeDate = nowDate instanceof Date ? nowDate : new Date();
+      const safeLat = Number.isFinite(latDeg) ? latDeg : -37.38;
+      const safeLon = Number.isFinite(lonDeg) ? lonDeg : 174.72;
+      const uniforms = u || (latDeg && latDeg.uTime ? latDeg : null);
+      const telem = computeStarTelemetry(safeDate, safeLat, safeLon);
       const lstRad = THREE.MathUtils.degToRad(telem.lstDeg);
-      const bass = u ? u.uBass.value : 0;
-      const mid = u ? u.uMid.value : 0;
+      const bass = uniforms && uniforms.uBass ? uniforms.uBass.value : 0;
+      const mid = uniforms && uniforms.uMid ? uniforms.uMid.value : 0;
 
-      armillaryGroup.rotation.y = lstRad * 0.25 + (u ? u.uTime.value * 0.12 : 0);
+      armillaryGroup.rotation.y = lstRad * 0.25 + (uniforms && uniforms.uTime ? uniforms.uTime.value * 0.12 : 0);
       eclipticRing.rotation.z = 0.15 + mid * 0.25;
       innerDeclination.rotation.x = bass * 0.45;
       observatoryStar.scale.setScalar(1.0 + bass * 0.35);

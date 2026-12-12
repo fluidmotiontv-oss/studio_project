@@ -356,16 +356,29 @@ export default function BeachfrontHologramStore() {
     }
     const oceanMat = track(
       new THREE.MeshStandardMaterial({
-        color: 0x05283d,
-        emissive: 0x021728,
-        roughness: 0.25,
-        metalness: 0.72,
+        color: 0x09456b,
+        emissive: 0x062c47,
+        emissiveIntensity: 0.75,
+        roughness: 0.22,
+        metalness: 0.65,
         flatShading: true
       })
     );
     const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
     oceanMesh.position.y = -0.55;
     scene.add(oceanMesh);
+
+    const oceanWireMat = track(
+      new THREE.MeshBasicMaterial({
+        color: 0x00d9ff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.14
+      })
+    );
+    const oceanWire = new THREE.Mesh(oceanGeo, oceanWireMat);
+    oceanWire.position.y = -0.52;
+    scene.add(oceanWire);
 
     // 2. Curved Beachfront Obsidian Mall Plaza Deck
     const plazaGeo = track(new THREE.CylinderGeometry(8.8, 9.4, 0.5, 48));
@@ -544,12 +557,9 @@ export default function BeachfrontHologramStore() {
         })
       );
       const frontMat = track(
-        new THREE.MeshStandardMaterial({
+        new THREE.MeshBasicMaterial({
           map: coverTex,
-          emissive: book.hexInt,
-          emissiveIntensity: 0.14,
-          roughness: 0.35,
-          metalness: 0.25
+          color: 0xffffff
         })
       );
 

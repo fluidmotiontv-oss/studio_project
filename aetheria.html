@@ -140,13 +140,43 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media (max-width: 720px) {
-      .inspector { bottom: 10px; left: 10px; width: calc(100vw - 20px); }
+      .topbar { top: 48px; max-height: 40vh; overflow-y: auto; }
+      .inspector { bottom: 10px; left: 10px; width: calc(100vw - 20px); max-height: 44vh; overflow-y: auto; }
       .audio-strip audio { max-width: 120px; }
+    }
+    .clean-bar {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 40;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .clean-pill {
+      cursor: pointer;
+      background: rgba(4, 10, 22, 0.72);
+      color: #f1f5f9;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+    }
+    body.clean-ui .topbar,
+    body.clean-ui .inspector {
+      display: none !important;
     }
   </style>
 </head>
-<body>
+<body class="clean-ui">
   <canvas id="stage"></canvas>
+  <div class="clean-bar">
+    <a class="clean-pill" href="./index.html">Fluid Motion TV ↗</a>
+    <button type="button" class="clean-pill" id="toggleAetheriaUi" onclick="document.body.classList.toggle('clean-ui'); this.textContent = document.body.classList.contains('clean-ui') ? '☰ Books' : '✕ Hide';">☰ Books</button>
+  </div>
   <div id="toast" class="toast">Kombucha Resonance Unlocked — 432Hz / 528Hz Probiotic Shimmer!</div>
 
   <header class="topbar">

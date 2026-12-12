@@ -291,6 +291,38 @@
     .capture-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
 
     footer { text-align: center; font-size: 11.5px; color: #94a3b8; margin-top: 12px; padding-bottom: 12px; }
+  
+    /* FMTV_MINIMAL_MOBILE_POLISH */
+    html, body { overflow-x: hidden; }
+    .topbar, .bar {
+      background: transparent !important;
+      border: none !important;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.18) !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 8px 0 10px !important;
+      margin-bottom: 14px !important;
+    }
+    .topbar nav, .bar .nav, .nav, .actions {
+      display: flex;
+      flex-wrap: nowrap !important;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 6px;
+      max-width: 100%;
+    }
+    .topbar nav::-webkit-scrollbar, .bar .nav::-webkit-scrollbar, .nav::-webkit-scrollbar { display: none; }
+    .topbar a, .bar .nav a, .nav a { white-space: nowrap; flex-shrink: 0; border-radius: 999px !important; }
+    @media (max-width: 720px) {
+      body { padding: 10px !important; }
+      .panel, .card, .hero, .scard {
+        border-radius: 10px !important;
+        padding: 12px !important;
+        border-color: rgba(148, 163, 184, 0.16) !important;
+      }
+    }
+
   </style>
 </head>
 <body>

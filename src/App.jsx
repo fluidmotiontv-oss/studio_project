@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import BeachfrontHologramStore from './components/BeachfrontHologramStore';
+import ScienceWaveDragonPartyRoom from './components/ScienceWaveDragonPartyRoom';
 import PwawaApp from './components/PwawaApp';
 import BobbyTyremaxConfigurator from './components/BobbyTyremaxConfigurator';
 
 const TABS = [
-  { id: 'storefront', label: 'fluidmotiontv.site (3D Beachfront Shop)' },
+  { id: 'storefront', label: 'fluidmotiontv.site (3D Beachfront Mall)' },
+  { id: 'party', label: '🐉 Science & Wave Dragon Gallery • Xmas Bounce Party' },
   { id: 'pwawa', label: 'PWAWA (Awa & Wai)' },
   { id: 'bobby', label: 'BobbyTyremax (3D Wheels)' }
 ];
@@ -73,6 +75,7 @@ export default function App() {
 
       <main>
         {activeTab === 'storefront' && <BeachfrontHologramStore />}
+        {activeTab === 'party' && <ScienceWaveDragonPartyRoom />}
         {activeTab === 'pwawa' && <PwawaApp />}
         {activeTab === 'bobby' && <BobbyTyremaxConfigurator />}
       </main>

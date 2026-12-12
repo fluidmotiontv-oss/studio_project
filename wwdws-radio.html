@@ -154,10 +154,10 @@
   </div>
 
   <script type="module">
+    import * as THREE from './js/three.module.js';
+
     const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     const API_BASE = IS_LOCAL ? '' : 'https://api.fluidmotiontv.tech';
-    const THREE_URL = IS_LOCAL ? '/flowtouch/js/three.module.js' : './js/three.module.js';
-    const THREE = await import(THREE_URL);
 
     if (IS_LOCAL) {
       document.getElementById('fmtvHome').href = '/';
@@ -325,7 +325,11 @@
     });
 
     async function loadAllAudio() {
-      const merged = [...FALLBACK_TRACKS];
+      // Start instant playback immediately on hosted MP3s — zero loading wait!
+      playlist = [...FALLBACK_TRACKS];
+      playIndex(0, false);
+
+      // Merge any additional live library tracks in the background without interrupting playback
       try {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 3500);
@@ -340,19 +344,17 @@
             streamUrl: t.streamUrl && t.streamUrl.startsWith('/') ? `${API_BASE}${t.streamUrl}` : t.streamUrl
           })).filter((t) => t.streamUrl);
           if (apiTracks.length) {
-            // Put hosted instant-load tracks + all live library tracks into one seamless loop
-            const seen = new Set(merged.map((x) => x.title.toLowerCase()));
+            const seen = new Set(playlist.map((x) => x.title.toLowerCase()));
             apiTracks.forEach((t) => {
               if (!seen.has(t.title.toLowerCase())) {
                 seen.add(t.title.toLowerCase());
-                merged.push(t);
+                playlist.push(t);
               }
             });
+            updateNowPlayingUI(playlist[currentIndex], !audioEl.paused);
           }
         }
       } catch (_) {}
-      playlist = merged;
-      playIndex(0, false);
     }
 
     // === Full-Screen Audio-Reactive 3D Visualizer (Cyber Dragons + Horizon + Rings) ===

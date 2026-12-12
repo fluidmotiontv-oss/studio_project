@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fluid Motion TV — Viva La Resolution | 3D Welcome World</title>
+  <meta name="description" content="Fluid Motion TV — Viva La Resolution. Full-screen 3D beachfront welcome world from West Coast, New Zealand (Tauranganui). Zero tracking, 432Hz/528Hz harmonic architecture." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #020812;
+      color: #eef8ff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      touch-action: none;
+    }
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #stage:active { cursor: grabbing; }
+
+    /* Minimal floating typography — NO heavy boxes blocking the 3D scene */
+    .brand-overlay {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      z-index: 20;
+      pointer-events: none;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+    }
+    .brand-title {
+      font-size: clamp(15px, 3.6vw, 22px);
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: #00f0ff;
+    }
+    .brand-motto {
+      font-size: clamp(11px, 2.8vw, 14px);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: #ffd166;
+      margin-top: 2px;
+    }
+    .brand-meta {
+      font-size: 11px;
+      color: rgba(226, 244, 255, 0.78);
+      margin-top: 3px;
+    }
+    .brand-meta span { color: #39ff14; font-weight: 700; }
+
+    /* Top-right ultra-compact pills */
+    .top-actions {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .pill {
+      cursor: pointer;
+      background: rgba(4, 12, 26, 0.62);
+      color: #f1f5f9;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .pill:hover { background: rgba(0, 240, 255, 0.2); border-color: #00f0ff; }
+    .pill.hot { border-color: rgba(244, 63, 94, 0.78); background: rgba(244, 63, 94, 0.24); color: #ffe4e6; }
+    .pill.gold { border-color: rgba(251, 191, 36, 0.72); color: #fde68a; }
+    .pill.active { background: rgba(57, 255, 20, 0.22); border-color: #39ff14; color: #bbf7d0; }
+
+    /* Bottom single-row swipeable portal dock — slim & unobtrusive */
+    .portal-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 10px;
+      right: 10px;
+      z-index: 25;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .portal-scroll {
+      pointer-events: auto;
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      max-width: 100%;
+      padding: 2px 4px;
+    }
+    .portal-scroll::-webkit-scrollbar { display: none; }
+
+    /* Slide-over Explore Drawer (hidden by default so 3D is 100% unobstructed) */
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(360px, 92vw);
+      z-index: 50;
+      background: rgba(4, 12, 24, 0.96);
+      border-left: 1px solid rgba(0, 240, 255, 0.32);
+      backdrop-filter: blur(16px);
+      padding: 16px;
+      overflow-y: auto;
+      transform: translateX(105%);
+      transition: transform 0.24s ease;
+      touch-action: pan-y;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+      margin-bottom: 14px;
+    }
+    .drawer h3 { font-size: 13px; letter-spacing: 0.1em; color: #00f0ff; margin: 14px 0 8px; text-transform: uppercase; }
+    .drawer-links { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .dlink {
+      display: block;
+      text-align: center;
+      padding: 9px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #e2f4ff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .dlink:hover { border-color: #00f0ff; background: rgba(0, 240, 255, 0.14); }
+    .tier-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tbtn {
+      cursor: pointer;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: transparent;
+      color: #e2f4ff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .tbtn.active { border-color: #00f0ff; background: rgba(0, 240, 255, 0.2); color: #00f0ff; }
+    .pay-btn {
+      display: block;
+      text-align: center;
+      padding: 11px 14px;
+      border-radius: 9px;
+      background: #00f0ff;
+      color: #020812;
+      font-weight: 800;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .drawer-note { font-size: 11px; color: #94a3b8; line-height: 1.45; margin-top: 8px; }
+    .hover-toast {
+      position: fixed;
+      bottom: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 24;
+      pointer-events: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffd166;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+    .hover-toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <!-- Minimal floating brand header (no box!) -->
+  <div class="brand-overlay">
+    <div class="brand-title">FLUID MOTION TV</div>
+    <div class="brand-motto" id="mottoText">VIVA LA RESOLUTION</div>
+    <div class="brand-meta">
+      West Coast, New Zealand (Tauranganui) · <span id="d9Clock">D9 SYNC 432Hz</span>
+    </div>
+  </div>
+
+  <!-- Top-right minimal pills -->
+  <div class="top-actions">
+    <button type="button" class="pill" id="audioToggleBtn" title="Play Raw Power by Raw Proof (35% volume)">🔊 Audio</button>
+    <button type="button" class="pill" id="menuBtn">☰ Explore</button>
+  </div>
+
+  <!-- Hover / tap portal hint (text only, no box) -->
+  <div class="hover-toast" id="hoverToast"></div>
+
+  <!-- Single-row swipeable bottom portal pills -->
+  <nav class="portal-bar" aria-label="Fluid Motion TV Portals">
+    <div class="portal-scroll">
+      <a class="pill hot" href="hub/" data-en="🐉 3D Mall &amp; Xmas Party" data-jp="🐉 3Dモール＆パーティー">🐉 3D Mall &amp; Xmas Party</a>
+      <a class="pill gold" href="webgl.html" data-en="🌊 14-Zone 3D World" data-jp="🌊 14ゾーン3D">🌊 14-Zone 3D World</a>
+      <a class="pill" href="aetheria.html" data-en="📚 Aetheria 3D Books" data-jp="📚 Aetheria 3D書籍">📚 Aetheria 3D Books</a>
+      <a class="pill" href="xmas-packs.html" data-en="🎄 Xmas Packs" data-jp="🎄 クリスマス">🎄 Xmas Packs</a>
+      <a class="pill" href="manu-live.html" data-en="💦 Manu Live" data-jp="💦 マヌ生放送">💦 Manu Live</a>
+      <a class="pill" href="gallery.html" data-en="🎨 Art Gallery" data-jp="🎨 ギャラリー">🎨 Art Gallery</a>
+    </div>
+  </nav>
+
+  <!-- Hidden local MP3 player (35% default volume; Zone 11: Raw Power by Raw Proof) -->
+  <audio id="rawPowerAudio" preload="none" src="./audio/raw-power.mp3"></audio>
+
+  <!-- Slide-over Explore & Sovereign Checkout Drawer -->
+  <aside class="drawer" id="exploreDrawer" aria-label="Fluid Motion TV Directory and Storefront">
+    <div class="drawer-head">
+      <div>
+        <strong style="color:#00f0ff;letter-spacing:0.08em;">FLUID MOTION TV</strong>
+        <div style="font-size:11px;color:#ffd166;">VIVA LA RESOLUTION · 432Hz / 528Hz</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="pill" id="langBtn">日本語</button>
+        <button type="button" class="pill" id="closeDrawerBtn">✕</button>
+      </div>
+    </div>
+
+    <h3>3D Worlds &amp; Spaces</h3>
+    <div class="drawer-links">
+      <a class="dlink" href="hub/" style="border-color:#f43f5e;">🐉 3D Mall &amp; Xmas Party</a>
+      <a class="dlink" href="webgl.html" style="border-color:#fbbf24;">🌊 FlowTouch 14-Zone 3D</a>
+      <a class="dlink" href="aetheria.html">📚 Aetheria 3D Books</a>
+      <a class="dlink" href="gallery.html">🎨 Visual Art Library</a>
+      <a class="dlink" href="xmas-packs.html">🎄 Xmas Creator Packs</a>
+      <a class="dlink" href="manu-live.html">💦 Manu Bomb Live</a>
+      <a class="dlink" href="wwdws-radio.html">📻 WwDWS 3D Radio</a>
+      <a class="dlink" href="deniro9.html">🪙 Deniro 9 Vault</a>
+      <a class="dlink" href="flowtouch-14-zone.html" style="grid-column:span 2;">🗺️ 14-Zone Storefront Directory</a>
+    </div>
+
+    <h3>Sovereign Digital Editions (Dr. Agonine)</h3>
+    <div class="drawer-note" style="margin-top:0;margin-bottom:8px;">
+      <em>Distinguished Thoughts</em> · <em>The Fluid Motion of the Future</em> · <em>Angles &amp; Daemons</em> · <em>The Augmentum</em>
+    </div>
+    <div class="tier-grid" id="tierGrid"></div>
+    <a class="pay-btn" id="paypalBtn" target="_blank" rel="noopener noreferrer" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=fluidmotion.tv@gmail.com&item_name=Distinguished+Thoughts+by+Dr.+Agonine+%28Tier+%249%29&amount=9&currency_code=USD&no_shipping=1">
+      Acquire Digital Edition via PayPal ($9 USD)
+    </a>
+    <div class="drawer-note">
+      Verified Business PayPal: <strong>fluidmotion.tv@gmail.com</strong> · Digital publications &amp; curated media only · Zero third-party tracking.
+    </div>
+
+    <h3>Zone 11 Local Audio &amp; Credits</h3>
+    <div class="drawer-note" style="margin-top:0;">
+      Track: <strong>Raw Power</strong> by <strong>Raw Proof</strong> (default 35% volume)<br />
+      Zone 11 Credits: <strong>Dawn Rainstar Milazzo &amp; Raw Proof</strong>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;align-items:center;">
+      <button type="button" class="pill" id="chime432Btn">432 Hz Chime</button>
+      <button type="button" class="pill gold" id="chime528Btn">528 Hz Apex</button>
+      <span id="kombuchaGlyph" title="FlowTouch 3D Easter Egg" style="margin-left:auto;cursor:pointer;font-size:16px;opacity:0.75;">◈</span>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from "./js/three.module.js";
+
+    // === 1. Live Dragon 9 Temporal Clock (26 x 54m hours starting 00:09 + twin 18m Apex windows) ===
+    const clockEl = document.getElementById("d9Clock");
+    function updateD9Clock() {
+      const now = new Date();
+      const m = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+      let txt = "D9 SYNC 432Hz";
+      if (m >= 1431 || m < 9) {
+        const into = Math.floor(m >= 1431 ? m - 1431 : m + 9);
+        txt = `MIDNIGHT APEX ${String(into).padStart(2, "0")}:18 · 528Hz`;
+      } else if (m >= 711 && m < 729) {
+        const into = Math.floor(m - 711);
+        txt = `MIDDAY APEX ${String(into).padStart(2, "0")}:18 · 528Hz`;
+      } else if (m < 711) {
+        const e = m - 9;
+        txt = `D9-H${String(Math.floor(e / 54) + 1).padStart(2, "0")}:${String(Math.floor(e % 54)).padStart(2, "0")} · 432Hz`;
+      } else {
+        const e = m - 729;
+        txt = `D9-H${String(Math.floor(e / 54) + 14).padStart(2, "0")}:${String(Math.floor(e % 54)).padStart(2, "0")} · 432Hz`;
+      }
+      if (clockEl) clockEl.textContent = txt;
+    }
+    updateD9Clock();
+    setInterval(updateD9Clock, 1000);
+
+    // === 2. Audio (Raw Power @ 35% default) & Clean 432Hz/528Hz Impulse Chime ===
+    const rawAudio = document.getElementById("rawPowerAudio");
+    const audioBtn = document.getElementById("audioToggleBtn");
+    if (rawAudio) rawAudio.volume = 0.35;
+    let audioCtx = null;
+
+    function playChime(freq = 432) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [freq, freq === 528 ? 792 : 528].forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + idx * 0.12);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.12 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 1.0);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.12);
+          osc.stop(now + idx * 0.12 + 1.05);
+        });
+      } catch (_) {}
+    }
+
+    audioBtn?.addEventListener("click", () => {
+      if (!rawAudio) return;
+      if (rawAudio.paused) {
+        rawAudio.volume = 0.35;
+        rawAudio.play().then(() => {
+          audioBtn.textContent = "🔊 Playing";
+          audioBtn.classList.add("active");
+        }).catch(() => {});
+      } else {
+        rawAudio.pause();
+        audioBtn.textContent = "🔊 Audio";
+        audioBtn.classList.remove("active");
+      }
+    });
+    document.getElementById("chime432Btn")?.addEventListener("click", () => playChime(432));
+    document.getElementById("chime528Btn")?.addEventListener("click", () => playChime(528));
+
+    // === 3. Drawer, Bilingual EN/JA Toggle, and Harmonic 3/9 PayPal Tiers ===
+    const drawer = document.getElementById("exploreDrawer");
+    document.getElementById("menuBtn")?.addEventListener("click", () => drawer?.classList.toggle("open"));
+    document.getElementById("closeDrawerBtn")?.addEventListener("click", () => drawer?.classList.remove("open"));
+
+    const TIERS = [3, 9, 18, 27, 54, 270, 540, 810, 1800, 2700, 5400];
+    const tierGrid = document.getElementById("tierGrid");
+    const paypalBtn = document.getElementById("paypalBtn");
+    let activeTier = 9;
+    function renderTiers() {
+      if (!tierGrid) return;
+      tierGrid.innerHTML = "";
+      TIERS.forEach((amt) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tbtn" + (amt === activeTier ? " active" : "");
+        b.textContent = "$" + amt.toLocaleString();
+        b.onclick = () => {
+          activeTier = amt;
+          renderTiers();
+          if (paypalBtn) {
+            paypalBtn.textContent = `Acquire Digital Edition via PayPal ($${amt.toLocaleString()} USD)`;
+            paypalBtn.href = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=fluidmotion.tv%40gmail.com&item_name=${encodeURIComponent(`Fluid Motion TV Digital Edition by Dr. Agonine (Tier $${amt})`)}&amount=${amt}&currency_code=USD&no_shipping=1`;
+          }
+        };
+        tierGrid.appendChild(b);
+      });
+    }
+    renderTiers();
+
+    let lang = "en";
+    const langBtn = document.getElementById("langBtn");
+    langBtn?.addEventListener("click", () => {
+      lang = lang === "en" ? "jp" : "en";
+      langBtn.textContent = lang === "en" ? "日本語" : "EN";
+      document.querySelectorAll("[data-en][data-jp]").forEach((el) => {
+        el.textContent = lang === "jp" ? el.dataset.jp : el.dataset.en;
+      });
+    });
+
+    // === 4. Full-Screen 3D Welcome World ("VIVA LA RESOLUTION") ===
+    const canvas = document.getElementById("stage");
+    const hoverToast = document.getElementById("hoverToast");
+    let kombuchaMode = false;
+    let kombuchaClicks = 0;
+
+    function toggleKombucha() {
+      kombuchaMode = !kombuchaMode;
+      playChime(kombuchaMode ? 528 : 432);
+      const motto = document.getElementById("mottoText");
+      if (motto) {
+        motto.textContent = kombuchaMode ? "🍹 VIVA LA RESOLUTION · 528Hz KOMBUCHA" : "VIVA LA RESOLUTION";
+      }
+    }
+    document.getElementById("kombuchaGlyph")?.addEventListener("click", () => {
+      kombuchaClicks++;
+      if (kombuchaClicks >= 3) toggleKombucha();
+    });
+
+    function makeBannerTexture(line1, line2, accent = "#00f0ff") {
+      const c = document.createElement("canvas");
+      c.width = 1024;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, 1024, 256);
+
+      ctx.textAlign = "center";
+      ctx.shadowColor = accent;
+      ctx.shadowBlur = 26;
+      ctx.fillStyle = "#f0fbff";
+      ctx.font = "900 72px system-ui, sans-serif";
+      ctx.fillText(line1, 512, 118);
+
+      ctx.shadowColor = "#ffaa00";
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "#ffd166";
+      ctx.font = "800 38px system-ui, sans-serif";
+      ctx.fillText(line2, 512, 186);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeBeaconTexture(icon, label, color) {
+      const c = document.createElement("canvas");
+      c.width = 384;
+      c.height = 192;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "rgba(4, 14, 28, 0.86)";
+      ctx.fillRect(6, 6, 372, 180);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(8, 8, 368, 176);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 46px system-ui, sans-serif";
+      ctx.fillText(icon, 192, 76);
+      ctx.fillStyle = color;
+      ctx.font = "800 30px system-ui, sans-serif";
+      ctx.fillText(label, 192, 138);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x030b1a);
+    scene.fog = new THREE.FogExp2(0x030b1a, 0.014);
+
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 220);
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0x7cc8ff, 0.65));
+    const hemi = new THREE.HemisphereLight(0x38bdf8, 0x061424, 0.75);
+    scene.add(hemi);
+    const keyLight = new THREE.DirectionalLight(0xa5e8ff, 1.5);
+    keyLight.position.set(10, 14, 12);
+    scene.add(keyLight);
+    const sunLight = new THREE.PointLight(0xffb347, 4.5, 80, 1.4);
+    sunLight.position.set(0, 8, -32);
+    scene.add(sunLight);
+    const coreLight = new THREE.PointLight(0x00f0ff, 3.6, 28, 1.4);
+    coreLight.position.set(0, 3.2, 0);
+    scene.add(coreLight);
+
+    // 1. Animated Bioluminescent Tauranganui Ocean Waves
+    const oceanGeo = new THREE.PlaneGeometry(140, 140, 52, 52);
+    oceanGeo.rotateX(-Math.PI / 2);
+    const oceanMat = new THREE.MeshStandardMaterial({
+      color: 0x074166,
+      emissive: 0x04263f,
+      emissiveIntensity: 0.72,
+      roughness: 0.2,
+      metalness: 0.68,
+      flatShading: true
+    });
+    const ocean = new THREE.Mesh(oceanGeo, oceanMat);
+    ocean.position.y = -1.2;
+    scene.add(ocean);
+
+    const oceanWire = new THREE.Mesh(
+      oceanGeo,
+      new THREE.MeshBasicMaterial({ color: 0x00d9ff, wireframe: true, transparent: true, opacity: 0.16 })
+    );
+    oceanWire.position.y = -1.16;
+    scene.add(oceanWire);
+
+    // 2. Radiant Sunset/Moon Disc over the Tasman Horizon + Hidden 3D Kombucha Orb
+    const sunDisc = new THREE.Mesh(
+      new THREE.SphereGeometry(4.2, 32, 32),
+      new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: 0.9 })
+    );
+    sunDisc.position.set(0, 8.2, -48);
+    scene.add(sunDisc);
+
+    const kombuchaOrb = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.55, 0),
+      new THREE.MeshStandardMaterial({ color: 0x39ff14, emissive: 0xffaa00, emissiveIntensity: 0.95, metalness: 0.4, roughness: 0.2 })
+    );
+    kombuchaOrb.position.set(0, 7.6, -12.5);
+    kombuchaOrb.userData = { isKombucha: true, label: "🍹 Kombucha Frequency (528 Hz)" };
+    scene.add(kombuchaOrb);
+
+    // 3. Central Welcome Sanctuary Platform + Sacred Armillary Core
+    const platform = new THREE.Mesh(
+      new THREE.CylinderGeometry(5.6, 6.4, 0.55, 48),
+      new THREE.MeshStandardMaterial({ color: 0x061424, metalness: 0.75, roughness: 0.25 })
+    );
+    platform.position.y = -0.35;
+    scene.add(platform);
+
+    const platRing = new THREE.Mesh(
+      new THREE.TorusGeometry(5.65, 0.08, 12, 64),
+      new THREE.MeshBasicMaterial({ color: 0x00f0ff })
+    );
+    platRing.rotation.x = Math.PI / 2;
+    platRing.position.y = -0.05;
+    scene.add(platRing);
+
+    const coreGroup = new THREE.Group();
+    coreGroup.position.set(0, 2.5, 0);
+    scene.add(coreGroup);
+
+    const coreCrystal = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.15, 0),
+      new THREE.MeshStandardMaterial({
+        color: 0x00f0ff,
+        emissive: 0x00a8e8,
+        emissiveIntensity: 0.85,
+        metalness: 0.65,
+        roughness: 0.15,
+        flatShading: true
+      })
+    );
+    coreGroup.add(coreCrystal);
+
+    const coreWire = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.48, 0),
+      new THREE.MeshBasicMaterial({ color: 0xffd166, wireframe: true, transparent: true, opacity: 0.65 })
+    );
+    coreGroup.add(coreWire);
+
+    const armRings = [
+      { r: 2.25, col: 0x00f0ff, rx: 0.5, ry: 0.2 },
+      { r: 2.75, col: 0xffaa00, rx: 1.2, ry: 0.8 },
+      { r: 3.25, col: 0x39ff14, rx: -0.7, ry: 0.4 }
+    ].map((cfg) => {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(cfg.r, 0.036, 12, 64),
+        new THREE.MeshBasicMaterial({ color: cfg.col, transparent: true, opacity: 0.82 })
+      );
+      ring.rotation.set(cfg.rx, cfg.ry, 0);
+      coreGroup.add(ring);
+      return ring;
+    });
+
+    // 4. Floating Holographic "VIVA LA RESOLUTION" 3D Welcome Crest
+    const bannerTex = makeBannerTexture("VIVA LA RESOLUTION", "WELCOME TO FLUID MOTION TV");
+    const bannerMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(11.2, 2.8),
+      new THREE.MeshBasicMaterial({ map: bannerTex, transparent: true, side: THREE.DoubleSide })
+    );
+    bannerMesh.position.set(0, 6.2, -3.5);
+    scene.add(bannerMesh);
+
+    // 5. Soaring 24-Segment Bioluminescent Wave Dragon Orbiting the Welcome Sanctuary
+    const dragonSegs = [];
+    const dHeadGeo = new THREE.ConeGeometry(0.48, 1.15, 6);
+    dHeadGeo.rotateX(Math.PI / 2);
+    const dBodyGeo = new THREE.OctahedronGeometry(0.38, 1);
+    for (let i = 0; i < 24; i++) {
+      const frac = i / 23;
+      const col = i % 3 === 0 ? 0xffd166 : i % 2 === 0 ? 0x00f0ff : 0x39ff14;
+      const mat = new THREE.MeshStandardMaterial({
+        color: col,
+        emissive: col,
+        emissiveIntensity: i === 0 ? 1.2 : 0.72 - frac * 0.3,
+        flatShading: true
+      });
+      const m = new THREE.Mesh(i === 0 ? dHeadGeo : dBodyGeo, mat);
+      const s = i === 0 ? 1.1 : Math.max(0.24, 1.0 - frac * 0.76);
+      m.scale.setScalar(s);
+      scene.add(m);
+      dragonSegs.push(m);
+    }
+
+    // 6. Clickable 3D Portal Beacons Floating Around the Sanctuary Arc
+    const PORTALS = [
+      { icon: "🐉", label: "3D Mall & Party", href: "hub/", color: "#f43f5e", hex: 0xf43f5e },
+      { icon: "🌊", label: "14-Zone 3D", href: "webgl.html", color: "#fbbf24", hex: 0xfbbf24 },
+      { icon: "📚", label: "Aetheria Books", href: "aetheria.html", color: "#00f0ff", hex: 0x00f0ff },
+      { icon: "🎄", label: "Xmas Packs", href: "xmas-packs.html", color: "#39ff14", hex: 0x39ff14 },
+      { icon: "🎨", label: "Art Gallery", href: "gallery.html", color: "#a855f7", hex: 0xa855f7 }
+    ];
+
+    const clickables = [kombuchaOrb];
+    const beaconGroups = [];
+    PORTALS.forEach((p, i) => {
+      const frac = i / (PORTALS.length - 1);
+      const a = (frac - 0.5) * Math.PI * 0.92;
+      const rad = 8.4;
+      const bx = Math.sin(a) * rad;
+      const bz = -Math.cos(a) * rad + 2.2;
+
+      const g = new THREE.Group();
+      g.position.set(bx, 1.3, bz);
+      g.lookAt(0, 1.3, 6.5);
+
+      const card = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.5, 1.25),
+        new THREE.MeshBasicMaterial({ map: makeBeaconTexture(p.icon, p.label, p.color), side: THREE.DoubleSide })
+      );
+      card.userData = { href: p.href, label: `${p.icon} Enter ${p.label}` };
+      g.add(card);
+
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.55, 0.03, 10, 32),
+        new THREE.MeshBasicMaterial({ color: p.hex })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = -1.1;
+      g.add(ring);
+
+      scene.add(g);
+      clickables.push(card);
+      beaconGroups.push({ group: g, baseY: 1.3, phase: i * 1.1 });
+    });
+
+    // 7. Starfield & Coastal Harmonic Motes
+    const starCount = 460;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 90;
+      starPos[i * 3 + 1] = Math.random() * 34 + 1;
+      starPos[i * 3 + 2] = (Math.random() - 0.5) * 90 - 8;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xd8f3ff, size: 0.2, transparent: true, opacity: 0.85 });
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
+
+    // === 5. Smooth Mobile Touch + Mouse Orbit & Raycast Navigation ===
+    let yaw = 0;
+    let pitch = 0.22;
+    let dist = window.innerWidth < 640 ? 19.5 : 15.2;
+    let dragging = false;
+    let moved = false;
+    let lastX = 0, lastY = 0;
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    function setPointer(ev) {
+      pointer.x = (ev.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(ev.clientY / window.innerHeight) * 2 + 1;
+    }
+
+    canvas.addEventListener("pointerdown", (ev) => {
+      dragging = true;
+      moved = false;
+      lastX = ev.clientX;
+      lastY = ev.clientY;
+    });
+
+    window.addEventListener("pointermove", (ev) => {
+      if (dragging) {
+        const dx = ev.clientX - lastX;
+        const dy = ev.clientY - lastY;
+        if (Math.hypot(dx, dy) > 4) moved = true;
+        yaw -= dx * 0.0055;
+        pitch = Math.max(0.06, Math.min(1.05, pitch + dy * 0.0045));
+        lastX = ev.clientX;
+        lastY = ev.clientY;
+        return;
+      }
+      setPointer(ev);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickables, false);
+      if (hits.length > 0) {
+        canvas.style.cursor = "pointer";
+        if (hoverToast) {
+          hoverToast.textContent = hits[0].object.userData.label || "";
+          hoverToast.classList.add("show");
+        }
+      } else {
+        canvas.style.cursor = "grab";
+        hoverToast?.classList.remove("show");
+      }
+    });
+
+    window.addEventListener("pointerup", (ev) => {
+      const wasDragging = dragging;
+      dragging = false;
+      if (!wasDragging || moved) return;
+      setPointer(ev);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickables, false);
+      if (hits.length > 0) {
+        const d = hits[0].object.userData;
+        if (d.isKombucha) toggleKombucha();
+        else if (d.href) window.location.href = d.href;
+      }
+    });
+
+    canvas.addEventListener("wheel", (ev) => {
+      ev.preventDefault();
+      dist = Math.max(8, Math.min(30, dist + ev.deltaY * 0.01));
+    }, { passive: false });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const dPos = (t, out) => {
+      const r = 10.2 + Math.sin(t * 0.7) * 2.1;
+      return out.set(Math.cos(t) * r, 5.2 + Math.sin(t * 2.2) * 1.9, Math.sin(t) * r - 1.5);
+    };
+    const vA = new THREE.Vector3();
+    const vB = new THREE.Vector3();
+    const lookTarget = new THREE.Vector3(0, 2.7, -1.2);
+    let t0 = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const s = (now - t0) * 0.001;
+
+      if (!dragging) yaw += 0.0009;
+
+      // Animate Tauranganui Ocean Waves
+      const pAttr = oceanGeo.attributes.position;
+      for (let i = 0; i < pAttr.count; i++) {
+        const x = pAttr.getX(i);
+        const z = pAttr.getZ(i);
+        pAttr.setY(i, Math.sin(x * 0.14 + s * 1.15) * 0.34 + Math.cos(z * 0.12 - s * 0.9) * 0.28);
+      }
+      pAttr.needsUpdate = true;
+
+      // Central Crystal & Armillary Rings
+      coreCrystal.rotation.y = s * 0.55;
+      coreCrystal.rotation.x = s * 0.28;
+      coreWire.rotation.y = -s * 0.38;
+      armRings[0].rotation.z = s * 0.5;
+      armRings[1].rotation.y = -s * 0.42;
+      armRings[2].rotation.x = s * 0.35;
+      coreGroup.position.y = 2.45 + Math.sin(s * 1.4) * 0.2;
+
+      // Banner float & gentle wave
+      bannerMesh.position.y = 6.2 + Math.sin(s * 1.1) * 0.16;
+
+      // Kombucha Orb & 528Hz Aura Shift
+      kombuchaOrb.rotation.y = s * (kombuchaMode ? 2.6 : 1.0);
+      kombuchaOrb.position.y = 7.6 + Math.sin(s * 2.0) * 0.25;
+      if (kombuchaMode) {
+        coreLight.color.setHex(0xffc94d);
+        platRing.material.color.setHex(0xffc94d);
+        starMat.color.setHex(0xffe066);
+      } else {
+        coreLight.color.setHex(0x00f0ff);
+        platRing.material.color.setHex(0x00f0ff);
+        starMat.color.setHex(0xd8f3ff);
+      }
+
+      // Soaring Wave Dragon
+      const headT = s * 0.55;
+      dragonSegs.forEach((seg, idx) => {
+        const st = headT - idx * 0.14;
+        dPos(st, vA);
+        dPos(st + 0.08, vB);
+        vA.y += Math.sin(s * 4.0 - idx * 0.5) * 0.16;
+        seg.position.copy(vA);
+        seg.lookAt(vB);
+      });
+
+      // Portal Beacons bob gently
+      beaconGroups.forEach((b) => {
+        b.group.position.y = b.baseY + Math.sin(s * 1.5 + b.phase) * 0.16;
+      });
+
+      stars.rotation.y = s * 0.025;
+
+      // Update camera
+      camera.position.x = Math.sin(yaw) * Math.cos(pitch) * dist;
+      camera.position.y = 2.4 + Math.sin(pitch) * dist;
+      camera.position.z = Math.cos(yaw) * Math.cos(pitch) * dist;
+      camera.lookAt(lookTarget);
+
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

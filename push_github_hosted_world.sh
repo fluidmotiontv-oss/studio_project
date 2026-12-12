@@ -16,15 +16,17 @@ if [ ! -s "$SITE_DIR/js/three.module.js" ]; then
   fi
 fi
 
-# Homepage safeguard: studio_project/index.html is the Vite dev entry; use the standalone FlowTouch 14-zone HTML
-if [ -f "$SRC_DIR/public/flowtouch-14-zone.html" ]; then
-  if grep -q "/src/main.jsx" "$SRC_DIR/public/flowtouch-14-zone.html"; then
+# Homepage safeguard: studio_project/index.html is the Vite dev entry; use site-index.html (Full 3D Welcome World)
+if [ -f "$SRC_DIR/site-index.html" ]; then
+  if grep -q "/src/main.jsx" "$SRC_DIR/site-index.html"; then
     echo "[ERROR] Refusing to deploy Vite dev stub as index.html!" >&2
     exit 1
   fi
+  cp -f "$SRC_DIR/site-index.html" "$SITE_DIR/index.html"
+elif [ -f "$SRC_DIR/public/flowtouch-14-zone.html" ]; then
   cp -f "$SRC_DIR/public/flowtouch-14-zone.html" "$SITE_DIR/index.html"
 else
-  echo "[WARN] $SRC_DIR/public/flowtouch-14-zone.html not found; keeping existing $SITE_DIR/index.html"
+  echo "[WARN] Neither site-index.html nor flowtouch-14-zone.html found; keeping existing $SITE_DIR/index.html"
 fi
 
 for f in webgl.html aetheria.html gallery.html xmas-packs.html manu-live.html manu-poster.html d9-claim.html wwdws-radio.html deniro9.html stratamesh-snapshot.json; do

@@ -5,33 +5,35 @@ import PwawaApp from './components/PwawaApp';
 import BobbyTyremaxConfigurator from './components/BobbyTyremaxConfigurator';
 
 const TABS = [
-  { id: 'storefront', label: 'fluidmotiontv.site (3D Beachfront Mall)' },
-  { id: 'party', label: '🐉 Science & Wave Dragon Gallery • Xmas Bounce Party' },
-  { id: 'pwawa', label: 'PWAWA (Awa & Wai)' },
-  { id: 'bobby', label: 'BobbyTyremax (3D Wheels)' }
+  { id: 'storefront', label: '3D Mall' },
+  { id: 'party', label: '🐉 Xmas Party' },
+  { id: 'pwawa', label: 'PWAWA' },
+  { id: 'bobby', label: '3D Wheels' }
 ];
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('storefront');
 
   return (
-    <div style={{ minHeight: '100vh', background: '#020810', color: '#e6f7ff' }}>
+    <div style={{ minHeight: '100vh', background: '#020810', color: '#e6f7ff', overflowX: 'hidden' }}>
       <nav
         style={{
           display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
           alignItems: 'center',
-          gap: '8px',
-          padding: '10px 20px',
-          background: 'rgba(4, 18, 32, 0.95)',
-          borderBottom: '1px solid rgba(0, 240, 255, 0.25)',
+          justifyContent: 'space-between',
+          gap: '6px',
+          padding: '6px 10px',
+          background: 'rgba(2, 8, 16, 0.92)',
+          borderBottom: '1px solid rgba(0, 240, 255, 0.18)',
           position: 'sticky',
           top: 0,
-          zIndex: 50
+          zIndex: 50,
+          overflowX: 'auto',
+          WebkitOverflowScrolling: 'touch',
+          scrollbarWidth: 'none'
         }}
       >
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
           {TABS.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -39,14 +41,15 @@ export default function App() {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 style={{
-                  padding: '7px 14px',
-                  borderRadius: '6px',
-                  border: active ? '1px solid #00f0ff' : '1px solid rgba(255, 255, 255, 0.15)',
-                  background: active ? 'rgba(0, 240, 255, 0.18)' : 'transparent',
-                  color: active ? '#00f0ff' : '#cde6f5',
+                  padding: '6px 11px',
+                  borderRadius: '999px',
+                  border: active ? '1px solid #00f0ff' : '1px solid transparent',
+                  background: active ? 'rgba(0, 240, 255, 0.16)' : 'rgba(255,255,255,0.04)',
+                  color: active ? '#00f0ff' : '#cbd5e1',
                   fontWeight: active ? 700 : 500,
                   cursor: 'pointer',
-                  fontSize: '0.85rem'
+                  fontSize: '0.78rem',
+                  whiteSpace: 'nowrap'
                 }}
               >
                 {tab.label}
@@ -56,20 +59,20 @@ export default function App() {
         </div>
 
         <a
-          href="/flowtouch-14-zone.html"
-          target="_blank"
-          rel="noopener noreferrer"
+          href="/webgl.html"
           style={{
-            padding: '7px 14px',
-            borderRadius: '6px',
-            border: '1px solid rgba(255, 170, 0, 0.5)',
-            color: '#ffaa00',
+            padding: '5px 10px',
+            borderRadius: '999px',
+            border: '1px solid rgba(255, 170, 0, 0.45)',
+            color: '#fbbf24',
             textDecoration: 'none',
-            fontSize: '0.82rem',
-            fontWeight: 600
+            fontSize: '0.75rem',
+            fontWeight: 600,
+            whiteSpace: 'nowrap',
+            flexShrink: 0
           }}
         >
-          FlowTouch 3D 14-Zone World ↗
+          14-Zone 3D ↗
         </a>
       </nav>
 

@@ -812,195 +812,130 @@ export default function BeachfrontHologramStore() {
     <div
       style={{
         minHeight: '100vh',
-        background: 'radial-gradient(circle at top, #071b2e 0%, #020810 100%)',
+        background: '#020810',
         color: '#e6f7ff',
         fontFamily: 'system-ui, -apple-system, sans-serif',
-        padding: '18px 20px 36px'
+        paddingBottom: '32px'
       }}
     >
-      {/* Mall Top Header */}
-      <header
+      {/* Full-Bleed Unobstructed 3D WebGL Beachfront Mall Viewport (zero overlay boxes!) */}
+      <section style={{ position: 'relative', width: '100%' }}>
+        <div
+          ref={mountRef}
+          style={{
+            width: '100%',
+            height: 'clamp(420px, 74vh, 680px)',
+            display: 'block',
+            cursor: 'grab',
+            touchAction: 'none'
+          }}
+        />
+      </section>
+
+      {/* Compact Single-Row Action Bar (No Boxes Blocking the 3D Scene) */}
+      <div
         style={{
           display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
           alignItems: 'center',
-          gap: '12px',
-          borderBottom: '1px solid rgba(0,240,255,0.25)',
-          paddingBottom: '14px'
+          justifyContent: 'space-between',
+          gap: '8px',
+          padding: '10px 14px',
+          borderBottom: '1px solid rgba(0,240,255,0.14)',
+          overflowX: 'auto',
+          WebkitOverflowScrolling: 'touch',
+          scrollbarWidth: 'none'
         }}
       >
-        <div>
-          <h1 style={{ margin: 0, letterSpacing: '1.6px', fontSize: '1.45rem', color: '#00f0ff' }}>
-            FLUID MOTION TV —{' '}
-            {isJa ? '3D没入型ビーチフロント・ホログラムモール' : '3D IMMERSIVE BEACHFRONT HOLOGRAM MALL'}
-          </h1>
-          <p style={{ margin: '4px 0 0', opacity: 0.78, fontSize: '0.86rem' }}>
-            {isJa
-              ? 'ニュージーランド西海岸（Tauranganui）• ゼロトラッキング主権ストアフロント'
-              : 'West Coast, New Zealand (Tauranganui) • Zero-Tracking Sovereign Storefront'}
-            {' • '}
-            <span style={{ color: d9Clock.isApex ? '#ffaa00' : '#39ff14', fontWeight: 700 }}>
-              {d9Clock.label} ({d9Clock.phase})
-            </span>
-          </p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap', fontSize: '0.78rem' }}>
+          <strong style={{ color: '#00f0ff', letterSpacing: '0.6px' }}>
+            {hoveredBook ? (isJa ? hoveredBook.titleJa : hoveredBook.titleEn) : 'FLUID MOTION TV 3D MALL'}
+          </strong>
+          <span style={{ opacity: 0.65 }}>·</span>
+          <span style={{ color: d9Clock.isApex ? '#ffaa00' : '#39ff14', fontWeight: 700 }}>
+            {d9Clock.label}
+          </span>
+          {kombuchaActive && <span style={{ color: '#ffd166', fontWeight: 700 }}>· 🍹 528Hz</span>}
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
           <button
             onClick={() => {
               cameraModeRef.current = 'overview_snap';
               setCameraMode('overview');
             }}
             style={{
-              background: cameraMode === 'overview' ? 'rgba(0,240,255,0.22)' : 'rgba(255,255,255,0.05)',
-              border: '1px solid rgba(0,240,255,0.5)',
+              background: cameraMode === 'overview' ? 'rgba(0,240,255,0.2)' : 'transparent',
+              border: '1px solid rgba(0,240,255,0.35)',
               color: '#e6f7ff',
-              padding: '7px 12px',
-              borderRadius: '6px',
+              padding: '5px 10px',
+              borderRadius: '999px',
               cursor: 'pointer',
-              fontSize: '0.8rem',
-              fontWeight: 600
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              whiteSpace: 'nowrap'
             }}
           >
-            {isJa ? '全体表示' : 'Mall Overview'}
+            {isJa ? '全体' : 'Overview'}
           </button>
           <button
             onClick={() => setCameraMode('focus')}
             style={{
-              background: cameraMode === 'focus' ? 'rgba(0,240,255,0.22)' : 'rgba(255,255,255,0.05)',
-              border: '1px solid rgba(0,240,255,0.5)',
+              background: cameraMode === 'focus' ? 'rgba(0,240,255,0.2)' : 'transparent',
+              border: '1px solid rgba(0,240,255,0.35)',
               color: '#e6f7ff',
-              padding: '7px 12px',
-              borderRadius: '6px',
+              padding: '5px 10px',
+              borderRadius: '999px',
               cursor: 'pointer',
-              fontSize: '0.8rem',
-              fontWeight: 600
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              whiteSpace: 'nowrap'
             }}
           >
-            {isJa ? '選択台座フォーカス' : 'Focus Pedestal'}
+            {isJa ? 'フォーカス' : 'Focus'}
           </button>
           <button
             onClick={() => setCameraMode((m) => (m === 'tour' ? 'overview' : 'tour'))}
             style={{
-              background: cameraMode === 'tour' ? 'rgba(255,170,0,0.25)' : 'rgba(255,255,255,0.05)',
-              border: '1px solid rgba(255,170,0,0.6)',
+              background: cameraMode === 'tour' ? 'rgba(255,170,0,0.24)' : 'transparent',
+              border: '1px solid rgba(255,170,0,0.5)',
               color: '#fde68a',
-              padding: '7px 12px',
-              borderRadius: '6px',
+              padding: '5px 10px',
+              borderRadius: '999px',
               cursor: 'pointer',
-              fontSize: '0.8rem',
-              fontWeight: 600
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              whiteSpace: 'nowrap'
             }}
           >
-            {cameraMode === 'tour'
-              ? isJa
-                ? 'ツアー停止'
-                : 'Stop Tour'
-              : isJa
-              ? '3D自動ツアー'
-              : '3D Auto-Tour'}
+            {cameraMode === 'tour' ? (isJa ? '停止' : 'Stop') : isJa ? 'ツアー' : 'Auto-Tour'}
           </button>
           <button
             onClick={() => setLang(isJa ? 'en' : 'ja')}
             style={{
-              background: 'rgba(0,240,255,0.14)',
-              border: '1px solid #00f0ff',
+              background: 'transparent',
+              border: '1px solid rgba(0,240,255,0.45)',
               color: '#00f0ff',
-              padding: '7px 14px',
-              borderRadius: '6px',
+              padding: '5px 10px',
+              borderRadius: '999px',
               cursor: 'pointer',
-              fontSize: '0.8rem',
-              fontWeight: 700
+              fontSize: '0.75rem',
+              fontWeight: 700,
+              whiteSpace: 'nowrap'
             }}
           >
-            {isJa ? 'ENGLISH' : '日本語 (JA)'}
+            {isJa ? 'EN' : '日本語'}
           </button>
         </div>
-      </header>
+      </div>
 
-      {/* Interactive 3D WebGL Beachfront Mall Viewport */}
-      <section
-        style={{
-          position: 'relative',
-          marginTop: '16px',
-          borderRadius: '16px',
-          overflow: 'hidden',
-          border: `1px solid ${kombuchaActive ? 'rgba(255, 200, 77, 0.7)' : 'rgba(0, 240, 255, 0.35)'}`,
-          boxShadow: kombuchaActive
-            ? '0 0 36px rgba(255, 190, 60, 0.25)'
-            : '0 0 32px rgba(0, 240, 255, 0.16)'
-        }}
-      >
-        <div
-          ref={mountRef}
-          style={{ width: '100%', height: '500px', display: 'block', cursor: 'grab' }}
-        />
-
-        {/* Floating Top-Left Interactive Hint / Hover Badge */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '12px',
-            left: '12px',
-            pointerEvents: 'none',
-            background: 'rgba(4, 15, 28, 0.82)',
-            backdropFilter: 'blur(8px)',
-            border: '1px solid rgba(0,240,255,0.3)',
-            borderRadius: '10px',
-            padding: '8px 12px',
-            fontSize: '0.78rem',
-            maxWidth: '340px'
-          }}
-        >
-          <div style={{ fontWeight: 700, color: hoveredBook ? '#ffaa00' : '#00f0ff' }}>
-            {hoveredBook
-              ? isJa
-                ? hoveredBook.titleJa
-                : hoveredBook.titleEn
-              : isJa
-              ? '3D台座をクリックして選択 • ドラッグで回転 • スクロールで拡大'
-              : 'Click any 3D Pedestal to Inspect • Drag to Orbit • Scroll to Zoom'}
-          </div>
-          {kombuchaActive && (
-            <div style={{ marginTop: '4px', color: '#ffd166', fontWeight: 700 }}>
-              🍹 528 Hz Kombucha Frequency Active
-            </div>
-          )}
-        </div>
-
-        {/* Floating Bottom-Right Active Pedestal Quick Summary */}
-        <div
-          style={{
-            position: 'absolute',
-            bottom: '12px',
-            right: '12px',
-            background: 'rgba(4, 15, 28, 0.86)',
-            backdropFilter: 'blur(10px)',
-            border: `1px solid ${selectedBook.pedestalColor}`,
-            borderRadius: '12px',
-            padding: '10px 14px',
-            maxWidth: '300px',
-            fontSize: '0.8rem'
-          }}
-        >
-          <div style={{ color: selectedBook.pedestalColor, fontWeight: 700, fontSize: '0.72rem', letterSpacing: '1px' }}>
-            {selectedBook.zone} • ${selectedBook.tier} DEFAULT
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '0.96rem', marginTop: '2px' }}>
-            {isJa ? selectedBook.titleJa : selectedBook.titleEn}
-          </div>
-          <div style={{ opacity: 0.78, marginTop: '2px' }}>{selectedBook.author}</div>
-        </div>
-      </section>
-
-      {/* 5-Pedestal Holographic Showcase Cards (2-Way Synced with 3D Scene) */}
+      {/* Storefront Content Container */}
+      <div style={{ padding: '14px', maxWidth: '1200px', margin: '0 auto' }}>
+      {/* 5-Pedestal Holographic Showcase Strip (Horizontal Swipe on Mobile) */}
       <section
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: '14px',
-          marginTop: '20px'
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          gap: '10px'
         }}
       >
         {BOOKS.map((book) => {
@@ -1242,6 +1177,7 @@ export default function BeachfrontHologramStore() {
             : '◈'}
         </span>
       </footer>
+      </div>
     </div>
   );
 }

@@ -96,10 +96,45 @@
     }
     .gold-text { color: #fbbf24; font-weight: 800; }
     .muted { color: #94a3b8; font-size: 12px; }
+    .clean-bar {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 40;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .clean-pill {
+      cursor: pointer;
+      background: rgba(4, 10, 22, 0.72);
+      color: #f1f5f9;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+    }
+    body.clean-ui .hud,
+    body.clean-ui .dock {
+      display: none !important;
+    }
+    @media (max-width: 768px) {
+      .hud { top: 48px; max-height: 42vh; overflow-y: auto; }
+      .hud .panel { width: 100%; flex-wrap: wrap; }
+      .dock { max-height: 44vh; overflow-y: auto; }
+    }
   </style>
 </head>
-<body>
+<body class="clean-ui">
   <canvas id="stage"></canvas>
+
+  <div class="clean-bar">
+    <a class="clean-pill" href="hub/" style="border-color:#f43f5e;color:#ffe4e6;">🐉 3D Mall</a>
+    <button type="button" class="clean-pill" id="toggleHudBtn" onclick="document.body.classList.toggle('clean-ui'); this.textContent = document.body.classList.contains('clean-ui') ? '☰ Menu' : '✕ Hide';">☰ Menu</button>
+  </div>
 
   <div class="hud">
     <div class="panel">

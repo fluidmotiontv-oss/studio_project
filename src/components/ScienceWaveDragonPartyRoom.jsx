@@ -792,91 +792,78 @@ export default function ScienceWaveDragonPartyRoom() {
     <div
       style={{
         minHeight: '100vh',
-        background: 'radial-gradient(circle at top, #0c1430 0%, #030712 100%)',
+        background: '#030712',
         color: '#e6f7ff',
         fontFamily: 'system-ui, -apple-system, sans-serif',
-        padding: '18px 20px 36px'
+        paddingBottom: '32px'
       }}
     >
-      {/* Header */}
-      <header
+      {/* Full-Bleed Unobstructed 3D Science & Wave Dragon Xmas Party Viewport (zero overlay boxes!) */}
+      <section style={{ position: 'relative', width: '100%' }}>
+        <div
+          ref={mountRef}
+          style={{
+            width: '100%',
+            height: 'clamp(420px, 74vh, 680px)',
+            display: 'block',
+            cursor: 'grab',
+            touchAction: 'none'
+          }}
+        />
+      </section>
+
+      {/* Compact Single-Row Party & Camera Controls Strip (No Boxes Blocking 3D Scene) */}
+      <div
         style={{
           display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
           alignItems: 'center',
-          gap: '12px',
-          borderBottom: '1px solid rgba(0, 240, 255, 0.28)',
-          paddingBottom: '14px'
+          justifyContent: 'space-between',
+          gap: '8px',
+          padding: '10px 14px',
+          borderBottom: '1px solid rgba(56, 189, 248, 0.16)',
+          overflowX: 'auto',
+          WebkitOverflowScrolling: 'touch',
+          scrollbarWidth: 'none'
         }}
       >
-        <div>
-          <h1 style={{ margin: 0, fontSize: '1.45rem', letterSpacing: '1.4px', color: '#00f0ff' }}>
-            🐉 FLUID MOTION TV — SCIENCE &amp; WAVE DRAGON ART GALLERY • XMAS BOUNCE PARTY ROOM
-          </h1>
-          <p style={{ margin: '4px 0 0', opacity: 0.8, fontSize: '0.86rem' }}>
-            West Coast, New Zealand (Tauranganui) • Live Chladni Cymatics Floor • 13 Curated Art Plates • Zero Tracking
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
-          <button
-            onClick={() => setPartyMode((p) => !p)}
-            style={{
-              padding: '8px 14px',
-              borderRadius: '8px',
-              border: partyMode ? '1px solid #f43f5e' : '1px solid #00f0ff',
-              background: partyMode ? 'rgba(244, 63, 94, 0.25)' : 'rgba(0, 240, 255, 0.16)',
-              color: partyMode ? '#ffe4e6' : '#00f0ff',
-              fontWeight: 700,
-              cursor: 'pointer',
-              fontSize: '0.82rem'
-            }}
-          >
-            {partyMode ? '🎄 XMAS BOUNCE PARTY: ON' : '🔬 SCIENCE GALLERY CALM'}
-          </button>
-
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
           <button
             onClick={triggerBounceDrop}
             style={{
-              padding: '8px 16px',
-              borderRadius: '8px',
+              padding: '6px 13px',
+              borderRadius: '999px',
               border: '1px solid #ffd700',
               background: 'linear-gradient(135deg, #ffaa00 0%, #f43f5e 100%)',
               color: '#040714',
               fontWeight: 800,
               cursor: 'pointer',
-              fontSize: '0.84rem',
-              boxShadow: '0 0 18px rgba(255, 170, 0, 0.4)'
+              fontSize: '0.78rem',
+              whiteSpace: 'nowrap'
             }}
           >
-            🚀 BOUNCE DROP! ({bounceCount})
+            🚀 BOUNCE! ({bounceCount})
           </button>
-        </div>
-      </header>
-
-      {/* Camera & Science Controls Strip */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '10px',
-          marginTop: '14px',
-          padding: '10px 14px',
-          borderRadius: '12px',
-          background: 'rgba(8, 18, 36, 0.82)',
-          border: '1px solid rgba(56, 189, 248, 0.24)'
-        }}
-      >
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
-          <span style={{ fontSize: '0.78rem', opacity: 0.75, marginRight: '4px' }}>CAMERA:</span>
+          <button
+            onClick={() => setPartyMode((p) => !p)}
+            style={{
+              padding: '6px 11px',
+              borderRadius: '999px',
+              border: partyMode ? '1px solid #f43f5e' : '1px solid #00f0ff',
+              background: partyMode ? 'rgba(244, 63, 94, 0.22)' : 'rgba(0, 240, 255, 0.14)',
+              color: partyMode ? '#ffe4e6' : '#00f0ff',
+              fontWeight: 700,
+              cursor: 'pointer',
+              fontSize: '0.75rem',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            {partyMode ? '🎄 Party ON' : '🔬 Calm'}
+          </button>
           {[
-            { id: 'overview', label: 'Rotunda Overview' },
-            { id: 'dragon', label: '🐉 Ride Wave Dragon' },
-            { id: 'art', label: '🖼️ Focus Artwork' },
-            { id: 'orbit', label: '🎡 Party Auto-Orbit' }
+            { id: 'overview', label: 'Overview' },
+            { id: 'dragon', label: '🐉 Ride Dragon' },
+            { id: 'art', label: '🖼️ Art' },
+            { id: 'orbit', label: '🎡 Orbit' }
           ].map((c) => (
             <button
               key={c.id}
@@ -885,14 +872,15 @@ export default function ScienceWaveDragonPartyRoom() {
                 setCameraMode(c.id);
               }}
               style={{
-                padding: '6px 11px',
-                borderRadius: '6px',
+                padding: '5px 10px',
+                borderRadius: '999px',
                 border: cameraMode === c.id ? '1px solid #00f0ff' : '1px solid rgba(255,255,255,0.18)',
-                background: cameraMode === c.id ? 'rgba(0,240,255,0.2)' : 'transparent',
+                background: cameraMode === c.id ? 'rgba(0,240,255,0.18)' : 'transparent',
                 color: cameraMode === c.id ? '#00f0ff' : '#dbeafe',
                 cursor: 'pointer',
-                fontSize: '0.78rem',
-                fontWeight: 600
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                whiteSpace: 'nowrap'
               }}
             >
               {c.label}
@@ -900,8 +888,10 @@ export default function ScienceWaveDragonPartyRoom() {
           ))}
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
-          <span style={{ fontSize: '0.78rem', opacity: 0.78 }}>BOUNCE BPM:</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0, fontSize: '0.75rem' }}>
+          <span style={{ color: '#00f0ff', fontWeight: 600, whiteSpace: 'nowrap' }}>
+            {hoveredTitle || selectedPlate.title}
+          </span>
           <input
             type="range"
             min="90"
@@ -909,88 +899,17 @@ export default function ScienceWaveDragonPartyRoom() {
             step="2"
             value={bpm}
             onChange={(e) => setBpm(parseInt(e.target.value, 10))}
-            style={{ accentColor: '#ffaa00' }}
+            style={{ accentColor: '#ffaa00', width: '72px' }}
           />
-          <span style={{ fontSize: '0.82rem', color: '#ffd700', fontWeight: 700, minWidth: '58px' }}>
-            {bpm} BPM
-          </span>
+          <span style={{ color: '#ffd700', fontWeight: 700, whiteSpace: 'nowrap' }}>{bpm} BPM</span>
         </div>
       </div>
 
-      {/* Interactive 3D Viewport */}
-      <section
-        style={{
-          position: 'relative',
-          marginTop: '14px',
-          borderRadius: '16px',
-          overflow: 'hidden',
-          border: `1px solid ${partyMode ? 'rgba(244, 63, 94, 0.55)' : 'rgba(0, 240, 255, 0.4)'}`,
-          boxShadow: partyMode
-            ? '0 0 36px rgba(244, 63, 94, 0.22)'
-            : '0 0 28px rgba(0, 240, 255, 0.16)'
-        }}
-      >
-        <div
-          ref={mountRef}
-          style={{ width: '100%', height: '540px', display: 'block', cursor: 'grab' }}
-        />
-
-        {/* Science Formula HUD */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '12px',
-            left: '12px',
-            pointerEvents: 'none',
-            background: 'rgba(4, 12, 26, 0.84)',
-            backdropFilter: 'blur(8px)',
-            border: '1px solid rgba(0, 240, 255, 0.3)',
-            borderRadius: '10px',
-            padding: '8px 12px',
-            fontSize: '0.78rem'
-          }}
-        >
-          <div style={{ color: '#00f0ff', fontWeight: 700 }}>
-            {hoveredTitle
-              ? `🖼️ ${hoveredTitle} (Click to Inspect)`
-              : `🔬 Chladni Mode: ${scienceMode.label}`}
-          </div>
-          <div style={{ opacity: 0.78, fontFamily: 'monospace', marginTop: '2px', fontSize: '0.74rem' }}>
-            z(x,z) = {scienceMode.formula}
-          </div>
-        </div>
-
-        {/* Selected Gallery Plate Floating Badge */}
-        <div
-          style={{
-            position: 'absolute',
-            bottom: '12px',
-            right: '12px',
-            background: 'rgba(4, 12, 26, 0.88)',
-            backdropFilter: 'blur(10px)',
-            border: `1px solid ${selectedPlate.accent}`,
-            borderRadius: '12px',
-            padding: '10px 14px',
-            maxWidth: '290px',
-            fontSize: '0.8rem'
-          }}
-        >
-          <div style={{ color: selectedPlate.accent, fontWeight: 700, fontSize: '0.72rem' }}>
-            CURATED 3D ART GALLERY • {selectedPlate.id.toUpperCase()}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '0.95rem', marginTop: '2px' }}>
-            {selectedPlate.title}
-          </div>
-          <div style={{ opacity: 0.72, fontSize: '0.75rem', marginTop: '2px' }}>
-            Click any painting in the 3D rotunda to glide camera
-          </div>
-        </div>
-      </section>
-
+      {/* Below-Canvas Science Controls, Gallery & Launch Audio */}
+      <div style={{ padding: '14px', maxWidth: '1200px', margin: '0 auto' }}>
       {/* Science Cymatics Wave Mode Selector */}
       <section
         style={{
-          marginTop: '16px',
           display: 'flex',
           flexWrap: 'wrap',
           gap: '8px',
@@ -1152,6 +1071,7 @@ export default function ScienceWaveDragonPartyRoom() {
             Verified PayPal: <strong>{PAYPAL_BUSINESS}</strong> • Digital Art &amp; Publications Only
           </div>
         </section>
+      </div>
       </div>
     </div>
   );

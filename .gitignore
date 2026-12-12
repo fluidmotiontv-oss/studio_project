@@ -6,7 +6,7 @@
 *.mp4
 work/
 kimi gemi/
-stillformsgood/
+stillformsgood
 api.log
 server.log
 server.pid

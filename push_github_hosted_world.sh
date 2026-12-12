@@ -16,7 +16,18 @@ if [ ! -s "$SITE_DIR/js/three.module.js" ]; then
   fi
 fi
 
-for f in index.html webgl.html aetheria.html xmas-packs.html manu-live.html manu-poster.html wwdws-radio.html deniro9.html stratamesh-snapshot.json; do
+# Homepage safeguard: studio_project/index.html is the Vite dev entry; use the standalone FlowTouch 14-zone HTML
+if [ -f "$SRC_DIR/public/flowtouch-14-zone.html" ]; then
+  if grep -q "/src/main.jsx" "$SRC_DIR/public/flowtouch-14-zone.html"; then
+    echo "[ERROR] Refusing to deploy Vite dev stub as index.html!" >&2
+    exit 1
+  fi
+  cp -f "$SRC_DIR/public/flowtouch-14-zone.html" "$SITE_DIR/index.html"
+else
+  echo "[WARN] $SRC_DIR/public/flowtouch-14-zone.html not found; keeping existing $SITE_DIR/index.html"
+fi
+
+for f in webgl.html aetheria.html gallery.html xmas-packs.html manu-live.html manu-poster.html d9-claim.html wwdws-radio.html deniro9.html stratamesh-snapshot.json; do
   [ -f "$SRC_DIR/$f" ] && cp -f "$SRC_DIR/$f" "$SITE_DIR/$f"
 done
 
@@ -28,7 +39,7 @@ for a in raw-power.mp3 dawn1music.mp3; do
   [ -f "$SRC_DIR/audio/$a" ] && cp -f "$SRC_DIR/audio/$a" "$SITE_DIR/audio/$a"
 done
 
-git add index.html webgl.html aetheria.html xmas-packs.html manu-live.html manu-poster.html wwdws-radio.html deniro9.html stratamesh-snapshot.json js/ audio/
+git add index.html webgl.html aetheria.html gallery.html xmas-packs.html manu-live.html manu-poster.html d9-claim.html wwdws-radio.html deniro9.html stratamesh-snapshot.json js/ audio/
 if git diff --cached --quiet; then
   echo "No new changes to commit in $SITE_DIR."
 else

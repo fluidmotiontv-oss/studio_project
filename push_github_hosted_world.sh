@@ -16,14 +16,9 @@ if [ ! -s "$SITE_DIR/js/three.module.js" ]; then
   fi
 fi
 
-for f in index.html webgl.html aetheria.html stratamesh-snapshot.json; do
+for f in index.html webgl.html aetheria.html xmas-packs.html manu-live.html manu-poster.html wwdws-radio.html deniro9.html stratamesh-snapshot.json; do
   [ -f "$SRC_DIR/$f" ] && cp -f "$SRC_DIR/$f" "$SITE_DIR/$f"
 done
-
-if [ -d "$HOME/unified-studio/ebooks" ]; then
-  mkdir -p "$SITE_DIR/ebooks"
-  cp -f "$HOME/unified-studio/ebooks/"*.pdf "$SITE_DIR/ebooks/" 2>/dev/null || true
-fi
 
 for m in audio-shader-bus.js world-environment-engine.js observatory-armillary.js; do
   [ -f "$SRC_DIR/js/$m" ] && cp -f "$SRC_DIR/js/$m" "$SITE_DIR/js/$m"
@@ -33,7 +28,7 @@ for a in raw-power.mp3 dawn1music.mp3; do
   [ -f "$SRC_DIR/audio/$a" ] && cp -f "$SRC_DIR/audio/$a" "$SITE_DIR/audio/$a"
 done
 
-git add index.html webgl.html aetheria.html stratamesh-snapshot.json js/ audio/ ebooks/
+git add index.html webgl.html aetheria.html xmas-packs.html manu-live.html manu-poster.html wwdws-radio.html deniro9.html stratamesh-snapshot.json js/ audio/
 if git diff --cached --quiet; then
   echo "No new changes to commit in $SITE_DIR."
 else

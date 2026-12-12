@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎨 Curated Visual Library | Fluid Motion TV</title>
+  <style>
+    :root { --bg:#030812; --card:rgba(12,21,38,0.9); --cyan:#00e5ff; --gold:#fbbf24; --border:rgba(56,189,248,0.28); }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; padding:20px; min-height:100vh; color:#f1f5f9;
+      background:radial-gradient(circle at top right,rgba(0,229,255,0.14),transparent 45%),
+                 radial-gradient(circle at bottom left,rgba(168,85,247,0.14),transparent 48%),var(--bg);
+      font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    }
+    .wrap { max-width:1240px; margin:0 auto; }
+    .topbar {
+      display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;
+      padding:14px 18px; border-radius:16px; margin-bottom:20px;
+      background:rgba(5,12,24,0.92); border:1px solid var(--border); backdrop-filter:blur(12px);
+    }
+    .brand { font-size:19px; font-weight:900; color:var(--cyan); letter-spacing:0.6px; }
+    .sub { font-size:12px; color:#94a3b8; margin-top:2px; }
+    .nav { display:flex; flex-wrap:wrap; gap:8px; }
+    .nav a {
+      text-decoration:none; color:#e2e8f0; font-size:12px; font-weight:700;
+      padding:6px 11px; border-radius:9px; border:1px solid rgba(56,189,248,0.32);
+      background:rgba(14,116,144,0.22); transition:all 0.14s;
+    }
+    .nav a:hover { border-color:var(--cyan); color:#fff; background:rgba(0,229,255,0.2); }
+    .nav a.gold { border-color:var(--gold); color:#fef3c7; background:rgba(251,191,36,0.18); }
+
+    .meta-bar {
+      display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;
+      margin-bottom:16px; font-size:12.5px; color:#cbd5e1;
+    }
+    .grid {
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px;
+    }
+    .plate {
+      background:var(--card); border:1px solid rgba(148,163,184,0.24); border-radius:15px; overflow:hidden;
+      cursor:pointer; transition:transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      display:flex; flex-direction:column;
+    }
+    .plate:hover { transform:translateY(-4px); box-shadow:0 16px 34px rgba(0,0,0,0.55); }
+    .thumb-wrap {
+      width:100%; aspect-ratio:16 / 10; background:#02060f; overflow:hidden; position:relative;
+    }
+    .thumb-wrap img {
+      width:100%; height:100%; object-fit:cover; display:block; transition:transform 0.35s ease;
+    }
+    .plate:hover .thumb-wrap img { transform:scale(1.04); }
+    .plate-body { padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .plate-title { font-size:13.5px; font-weight:800; color:#fff; }
+    .plate-meta { font-size:11px; color:#94a3b8; margin-top:2px; }
+    .dot { width:12px; height:12px; border-radius:50%; flex-shrink:0; border:1px solid rgba(255,255,255,0.4); }
+
+    /* Lightbox */
+    .lightbox {
+      position:fixed; inset:0; z-index:60; background:rgba(2,6,15,0.94); backdrop-filter:blur(12px);
+      display:none; flex-direction:column; align-items:center; justify-content:center; padding:20px;
+    }
+    .lightbox.open { display:flex; }
+    .lb-img { max-width:94vw; max-height:74vh; border-radius:14px; border:1px solid rgba(255,255,255,0.18); box-shadow:0 24px 64px rgba(0,0,0,0.8); }
+    .lb-bar {
+      margin-top:14px; width:100%; max-width:900px; display:flex; flex-wrap:wrap;
+      justify-content:space-between; align-items:center; gap:10px;
+    }
+    .btn {
+      padding:8px 13px; border-radius:9px; font-size:12px; font-weight:800; cursor:pointer;
+      border:1px solid var(--border); background:rgba(14,116,144,0.28); color:#fff; text-decoration:none; font-family:inherit;
+    }
+    .btn.gold { border-color:var(--gold); background:rgba(251,191,36,0.22); color:#fef3c7; }
+    footer { text-align:center; font-size:11.5px; color:#94a3b8; margin-top:26px; padding-top:14px; border-top:1px solid #1e293b; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <div class="brand">🎨 FLUID MOTION TV · CURATED VISUAL LIBRARY</div>
+        <div class="sub">West Coast, New Zealand (Tauranganui) · WebP Cloud-Processed Plates · 432Hz Aesthetic Editions</div>
+      </div>
+      <nav class="nav">
+        <a href="./index.html">🐉 14-Zone World</a>
+        <a href="./aetheria.html">✨ Aetheria 3D Books</a>
+        <a href="./xmas-packs.html" class="gold">🎄 Xmas Creator Packs</a>
+        <a href="./manu-live.html">💦 Manu Bomb Live</a>
+        <a href="./wwdws-radio.html">📻 WwDWS Radio</a>
+      </nav>
+    </header>
+
+    <div class="meta-bar">
+      <span id="metaSummary">Loading curated WebP visual library...</span>
+      <span>Tap any plate for full-screen HD inspection (Keys: &larr; / &rarr; / Esc)</span>
+    </div>
+
+    <section style="margin-bottom:24px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(15,23,42,0.92),rgba(88,28,135,0.22));border:1px solid rgba(251,191,36,0.4);">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+        <div>
+          <div style="font-size:16px;font-weight:900;color:#fbbf24;">🎬 @fmtvdragon9 — High-End Showcase Reels (YouTube)</div>
+          <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">Official Fluid Motion TV · Dragon 9 cinematic video drops</div>
+        </div>
+        <a class="btn gold" href="https://www.youtube.com/@fmtvdragon9" target="_blank" rel="noopener">▶ Visit @fmtvdragon9 on YouTube &rarr;</a>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;">
+        <a href="https://www.youtube.com/watch?v=NnAnnGkwK2Y" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;background:#040b16;border:1px solid rgba(0,229,255,0.35);border-radius:13px;overflow:hidden;display:flex;flex-direction:column;">
+          <div style="aspect-ratio:16/9;background:#000;position:relative;overflow:hidden;">
+            <img loading="lazy" src="https://i.ytimg.com/vi/NnAnnGkwK2Y/hqdefault.jpg" alt="Dragon9 lifts off" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            <span style="position:absolute;bottom:8px;right:8px;background:rgba(244,63,94,0.9);color:#fff;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800;">▶ Watch HD</span>
+          </div>
+          <div style="padding:11px 13px;"><div style="font-weight:800;font-size:14px;color:#fff;">Dragon9 lifts off</div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">@fmtvdragon9 · High-End Showcase Clip</div></div>
+        </a>
+        <a href="https://www.youtube.com/watch?v=gJ6SIrF9-ig" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;background:#040b16;border:1px solid rgba(251,191,36,0.35);border-radius:13px;overflow:hidden;display:flex;flex-direction:column;">
+          <div style="aspect-ratio:16/9;background:#000;position:relative;overflow:hidden;">
+            <img loading="lazy" src="https://i.ytimg.com/vi/gJ6SIrF9-ig/hqdefault.jpg" alt="The Process" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            <span style="position:absolute;bottom:8px;right:8px;background:rgba(244,63,94,0.9);color:#fff;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800;">▶ Watch HD</span>
+          </div>
+          <div style="padding:11px 13px;"><div style="font-weight:800;font-size:14px;color:#fff;">The Process</div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">@fmtvdragon9 · Studio Creation Film</div></div>
+        </a>
+        <a href="https://www.youtube.com/watch?v=kSWk31DQFcs" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;background:#040b16;border:1px solid rgba(168,85,247,0.4);border-radius:13px;overflow:hidden;display:flex;flex-direction:column;">
+          <div style="aspect-ratio:16/9;background:#000;position:relative;overflow:hidden;">
+            <img loading="lazy" src="https://i.ytimg.com/vi/kSWk31DQFcs/hqdefault.jpg" alt="Dragon9 FMTV Create" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            <span style="position:absolute;bottom:8px;right:8px;background:rgba(244,63,94,0.9);color:#fff;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800;">▶ Watch HD</span>
+          </div>
+          <div style="padding:11px 13px;"><div style="font-weight:800;font-size:14px;color:#fff;">Dragon9 FMTV Create</div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">@fmtvdragon9 · Fluid Motion TV Feature</div></div>
+        </a>
+      </div>
+    </section>
+
+    <main class="grid" id="galleryGrid"></main>
+
+    <footer>
+      Fluid Motion TV · Curated Visual Library · High-Resolution Collector Vault Editions available via <a href="./xmas-packs.html" style="color:var(--gold);text-decoration:none;font-weight:700;">Xmas Special Creator Packs</a> (Checkout: fluidmotion.tv@gmail.com)
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox">
+    <img class="lb-img" id="lbImg" alt="Fluid Motion TV Visual Plate" />
+    <div class="lb-bar">
+      <div>
+        <div id="lbTitle" style="font-size:16px;font-weight:900;color:#fff;"></div>
+        <div id="lbMeta" style="font-size:12px;color:#94a3b8;"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn" id="prevBtn">&larr; Prev</button>
+        <button type="button" class="btn" id="nextBtn">Next &rarr;</button>
+        <a class="btn gold" href="./xmas-packs.html">🎄 Collector Vault ($270)</a>
+        <button type="button" class="btn" id="closeBtn">✕ Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let plates = [];
+    let curIdx = 0;
+
+    function openLightbox(idx) {
+      if (!plates.length) return;
+      curIdx = ((idx % plates.length) + plates.length) % plates.length;
+      const p = plates[curIdx];
+      document.getElementById('lbImg').src = p.plateUrl;
+      document.getElementById('lbTitle').textContent = `${p.title} (${curIdx + 1} / ${plates.length})`;
+      document.getElementById('lbMeta').textContent = `${p.width}×${p.height} WebP · ${p.sizeKB} KB · SHA-256 ${p.sha256Short}`;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    document.getElementById('prevBtn').onclick = () => openLightbox(curIdx - 1);
+    document.getElementById('nextBtn').onclick = () => openLightbox(curIdx + 1);
+    document.getElementById('closeBtn').onclick = closeLightbox;
+    document.getElementById('lightbox').onclick = (e) => { if (e.target.id === 'lightbox') closeLightbox(); };
+    window.addEventListener('keydown', (e) => {
+      if (!document.getElementById('lightbox').classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowRight') openLightbox(curIdx + 1);
+      else if (e.key === 'ArrowLeft') openLightbox(curIdx - 1);
+    });
+
+    fetch('./gallery/manifest.json')
+      .then(r => r.json())
+      .then(d => {
+        plates = d.items || [];
+        document.getElementById('metaSummary').textContent =
+          `${plates.length} Curated Visual Plates · Optimized from ${d.rawSourceMB} MB -> ${d.optimizedSiteMB} MB WebP`;
+        const grid = document.getElementById('galleryGrid');
+        grid.innerHTML = '';
+        plates.forEach((p, i) => {
+          const card = document.createElement('article');
+          card.className = 'plate';
+          card.style.borderColor = p.accent + '66';
+          card.innerHTML = `
+            <div class="thumb-wrap"><img loading="lazy" src="${p.thumbUrl}" alt="${p.title}" /></div>
+            <div class="plate-body">
+              <div>
+                <div class="plate-title">${p.title}</div>
+                <div class="plate-meta">${p.width}×${p.height} · ${p.sizeKB} KB WebP</div>
+              </div>
+              <span class="dot" style="background:${p.accent};"></span>
+            </div>
+          `;
+          card.onclick = () => openLightbox(i);
+          grid.appendChild(card);
+        });
+      })
+      .catch(() => {
+        document.getElementById('metaSummary').textContent = 'Visual library manifest unavailable.';
+      });
+  </script>
+</body>
+</html>

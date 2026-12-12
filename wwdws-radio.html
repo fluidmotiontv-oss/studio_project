@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📻 WwDWS 3D Sovereign Radio · Stillforms FM | Fluid Motion TV</title>
+  <style>
+    :root {
+      --bg: #03060f;
+      --glass: rgba(8, 13, 28, 0.78);
+      --glass-strong: rgba(5, 9, 20, 0.92);
+      --cyan: #00f0ff;
+      --rose: #fb7185;
+      --gold: #fbbf24;
+      --purple: #a855f7;
+      --emerald: #34d399;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: #f8fafc;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      user-select: none;
+    }
+    #canvas-host { position: fixed; inset: 0; z-index: 0; }
+    #canvas-host canvas { display: block; width: 100%; height: 100%; }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: fixed; top: 14px; left: 16px; right: 16px; z-index: 20;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 16px; border-radius: 16px;
+      background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    .brand-group { display: flex; align-items: center; gap: 12px; }
+    .brand-orb {
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 18px;
+      background: linear-gradient(135deg, rgba(251,113,133,0.35), rgba(0,240,255,0.3));
+      border: 1px solid rgba(251,113,133,0.55); box-shadow: 0 0 18px rgba(251,113,133,0.35);
+    }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.8px; color: #fff; }
+    .brand-sub { font-size: 11px; color: #94a3b8; }
+    .pill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72); color: #e2e8f0; text-decoration: none; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .pill:hover { border-color: var(--cyan); color: #fff; background: rgba(0, 240, 255, 0.14); }
+    .pill.active { border-color: var(--gold); color: #fef3c7; background: rgba(251, 191, 36, 0.2); }
+    .pill.hz432 { border-color: var(--emerald); color: #a7f3d0; background: rgba(16, 185, 129, 0.2); }
+    .pill.rose { border-color: var(--rose); color: #ffe4e6; background: rgba(244, 63, 94, 0.22); }
+
+    /* Room Quick Strip */
+    .room-strip {
+      position: fixed; top: 76px; left: 16px; z-index: 15;
+      display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100vw - 440px);
+    }
+    .room-chip {
+      padding: 4px 9px; border-radius: 9px; font-size: 10px; font-weight: 700; letter-spacing: 0.4px;
+      background: rgba(8, 13, 28, 0.68); border: 1px solid rgba(255,255,255,0.1); color: #cbd5e1;
+      cursor: pointer; backdrop-filter: blur(10px); transition: all 0.15s;
+    }
+    .room-chip:hover { border-color: var(--cyan); color: #fff; }
+    .room-chip.active {
+      background: rgba(0, 240, 255, 0.2); border-color: var(--cyan); color: #fff;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.28);
+    }
+
+    /* Aria DJ Floating Card */
+    .aria-card {
+      position: fixed; bottom: 168px; left: 16px; z-index: 18; max-width: 440px;
+      padding: 12px 14px; border-radius: 14px;
+      background: var(--glass-strong); border: 1px solid rgba(168, 85, 247, 0.48);
+      backdrop-filter: blur(18px); box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+      display: none;
+    }
+    .aria-card.open { display: block; }
+    .aria-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; color: #d8b4fe; margin-bottom: 6px; }
+    .aria-body { font-size: 12px; line-height: 1.5; color: #e2e8f0; white-space: pre-wrap; max-height: 180px; overflow-y: auto; }
+
+    /* Playlist Side Drawer */
+    .drawer {
+      position: fixed; top: 76px; right: 16px; bottom: 168px; width: 390px; max-width: calc(100vw - 32px);
+      z-index: 25; display: flex; flex-direction: column; border-radius: 16px;
+      background: var(--glass-strong); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border); box-shadow: 0 16px 40px rgba(0,0,0,0.65);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .drawer.hidden { transform: translateX(420px); opacity: 0; pointer-events: none; }
+    .drawer-head { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    .drawer-title { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 13px; color: var(--rose); margin-bottom: 8px; }
+    .search-input {
+      width: 100%; padding: 8px 11px; border-radius: 10px; border: 1px solid #334155;
+      background: rgba(2, 6, 23, 0.85); color: #f8fafc; font-size: 12px; outline: none;
+    }
+    .search-input:focus { border-color: var(--cyan); }
+    .ch-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .ch-tab {
+      padding: 4px 8px; border-radius: 8px; font-size: 10px; font-weight: 700; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.12); background: rgba(15,23,42,0.75); color: #cbd5e1;
+    }
+    .ch-tab.active { background: rgba(244,63,94,0.28); border-color: var(--rose); color: #fff; }
+    .track-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+    .track-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-radius: 10px; cursor: pointer;
+      background: rgba(15, 23, 42, 0.55); border: 1px solid transparent; transition: all 0.14s;
+    }
+    .track-item:hover { background: rgba(30, 41, 59, 0.85); border-color: rgba(56, 189, 248, 0.35); }
+    .track-item.playing {
+      background: linear-gradient(90deg, rgba(244,63,94,0.26), rgba(0,240,255,0.14));
+      border-color: var(--rose);
+    }
+    .t-info { min-width: 0; flex: 1; }
+    .t-title { font-size: 12px; font-weight: 700; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t-meta { font-size: 10px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .t-badge { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,0.08); color: #7dd3fc; text-transform: uppercase; flex-shrink: 0; }
+
+    /* Bottom Player Deck */
+    .deck {
+      position: fixed; left: 16px; right: 16px; bottom: 14px; z-index: 25;
+      padding: 12px 16px; border-radius: 18px;
+      background: var(--glass-strong); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border); box-shadow: 0 16px 40px rgba(0,0,0,0.65);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .deck-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .now-playing { min-width: 220px; flex: 1; }
+    .np-eyebrow { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--rose); display: flex; align-items: center; gap: 8px; }
+    .np-title { font-size: 15px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .np-sub { font-size: 11px; color: #94a3b8; }
+
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85); color: #f1f5f9; font-weight: 700; font-size: 12px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.14s;
+    }
+    .btn:hover { border-color: var(--cyan); color: #fff; background: rgba(0, 240, 255, 0.16); }
+    .btn.play {
+      height: 40px; padding: 0 18px; font-size: 13px; border-color: var(--rose);
+      background: linear-gradient(135deg, #f43f5e, #a855f7); color: #fff;
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.45);
+    }
+    .btn.on { border-color: var(--gold); color: #fde68a; background: rgba(251, 191, 36, 0.18); }
+
+    .fft-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    #fftCanvas { width: 220px; height: 34px; border-radius: 8px; background: rgba(2,6,23,0.75); border: 1px solid rgba(255,255,255,0.08); }
+    .seek-row { display: flex; align-items: center; gap: 10px; font-size: 11px; color: #94a3b8; font-variant-numeric: tabular-nums; }
+    input[type="range"] { accent-color: var(--rose); cursor: pointer; }
+    #seekBar { flex: 1; height: 5px; }
+    #volSlider { width: 88px; }
+
+    .drop-banner {
+      position: fixed; inset: 0; z-index: 50; display: none; place-items: center;
+      background: rgba(3, 7, 18, 0.82); border: 3px dashed var(--cyan);
+      font-size: 22px; font-weight: 800; color: var(--cyan); backdrop-filter: blur(8px);
+    }
+    .drop-banner.active { display: grid; }
+
+    @media (max-width: 780px) {
+      .room-strip { display: none; }
+      #fftCanvas { width: 140px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-host"></div>
+  <div class="drop-banner" id="dropBanner">🎵 Drop MP3 / Audio File to Stream Live in WwDWS 3D</div>
+
+  <div class="topbar">
+    <div class="brand-group">
+      <div class="brand-orb">📻</div>
+      <div>
+        <div class="brand-title">WwDWS 3D SOVEREIGN RADIO · STILLFORMS FM</div>
+        <div class="brand-sub">Fluid Motion TV · West Coast, New Zealand (Tauranganui) · 10 Dimension Rooms &amp; Cyber Dragons</div>
+      </div>
+    </div>
+    <div class="pill-row">
+      <span class="pill" id="d9Clock">D9 --:--</span>
+      <button class="pill hz432" id="hzBtn" title="Toggle true 432Hz Pythagorean pitch tuning vs 440Hz">✨ 432Hz Harmonic</button>
+      <button class="pill active" id="morphBtn" title="Auto-morph Dimension Rooms every 32s (Hotkey M)">🌀 Morph: 32s</button>
+      <button class="pill" id="camBtn" title="Cycle 3D camera mode (Hotkey C)">🎥 Chase</button>
+      <button class="pill rose" id="drawerBtn" title="Toggle Stillforms Playlist (Hotkey L)">🎵 Tracks (<span id="trackCount">0</span>)</button>
+      <a class="pill" href="./deniro9.html" id="navDeniro">🪙 Deniro 9</a>
+      <a class="pill" href="./aetheria.html" id="navAetheria">✨ Aetheria</a>
+      <a class="pill" href="./index.html" id="navHome">🐉 Home</a>
+    </div>
+  </div>
+
+  <div class="room-strip" id="roomStrip"></div>
+
+  <div class="aria-card" id="ariaCard">
+    <div class="aria-head">
+      <span>🎙️ ARIA (#5 · 432Hz Audio Specialist DJ)</span>
+      <button class="pill" id="closeAria" style="padding:2px 8px;">✕</button>
+    </div>
+    <div class="aria-body" id="ariaBody">Tuning into the broadcast...</div>
+  </div>
+
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <div class="drawer-title">
+        <span>🔥 STILLFORMS &amp; SOVEREIGN VAULT</span>
+        <span id="matchedLabel" style="font-size:11px;color:#94a3b8;">Loading...</span>
+      </div>
+      <input class="search-input" id="searchInput" placeholder="Search Stillforms, Cypress, Dawn Rainstar, Dragon..." />
+      <div class="ch-tabs" id="chTabs"></div>
+    </div>
+    <div class="track-list" id="trackList"></div>
+  </aside>
+
+  <section class="deck">
+    <div class="deck-top">
+      <div class="now-playing">
+        <div class="np-eyebrow">
+          <span id="liveDot">● STANDBY</span>
+          <span id="roomBadge" style="color:var(--cyan);">01 · Pacific Horizon</span>
+          <span id="fpsBadge" style="color:#94a3b8;">60 FPS</span>
+        </div>
+        <div class="np-title" id="npTitle">Click Play or Select Any Stillforms Track</div>
+        <div class="np-sub" id="npSub">95+ Local Stillforms MP3s · Direct Web Audio FFT · Zero External CDN</div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="prevBtn" title="Previous Track (P)">⏮</button>
+        <button class="btn play" id="playBtn" title="Play / Pause (Space)">▶ PLAY</button>
+        <button class="btn" id="nextBtn" title="Next Track (N)">⏭</button>
+        <button class="btn on" id="shuffleBtn" title="Shuffle Mode (S)">🔀</button>
+        <button class="btn" id="loopBtn" title="Repeat Current Track">🔁</button>
+        <button class="btn" id="synthBtn" title="432Hz West Coast Generative Synth">🎹 Synth</button>
+        <button class="btn" id="micBtn" title="Live Studio Microphone FFT">🎤 Mic</button>
+        <button class="btn" id="ariaBtn" title="Ask Aria (#5 Local GPU DJ) for a live 432Hz intro">🎙️ Aria DJ</button>
+        <label class="btn" title="Load local audio file from device" style="margin:0;">
+          📂 File <input type="file" id="fileInput" accept="audio/*" style="display:none;" />
+        </label>
+      </div>
+
+      <div class="fft-wrap">
+        <canvas id="fftCanvas" width="220" height="34"></canvas>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#cbd5e1;">
+          <span>🔊</span>
+          <input type="range" id="volSlider" min="0" max="1" step="0.01" value="0.65" />
+          <span id="volPct" style="min-width:30px;">65%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="seek-row">
+      <span id="curTime">0:00</span>
+      <input type="range" id="seekBar" min="0" max="100" step="0.1" value="0" />
+      <span id="durTime">0:00</span>
+      <span style="margin-left:6px;color:#64748b;">Keys: Space · N/P · 1–0 Rooms · R Random · M Morph · C Cam · L List</span>
+    </div>
+  </section>
+
+  <script type="module">
+    const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    const API_BASE = IS_LOCAL ? '' : 'https://api.fluidmotiontv.tech';
+    const THREE_URL = IS_LOCAL ? '/flowtouch/js/three.module.js' : './js/three.module.js';
+    const THREE = await import(THREE_URL);
+
+    if (IS_LOCAL) {
+      document.getElementById('navDeniro').href = '/deniro9';
+      document.getElementById('navAetheria').href = '/agents';
+      document.getElementById('navAetheria').textContent = '🤖 Agents';
+      document.getElementById('navHome').href = '/';
+      document.getElementById('navHome').textContent = '🐉 Hub';
+    }
+
+    // === 10 WwDWS DIMENSION ROOMS ===
+    const ROOMS = [
+      { id: 1, name: 'Pacific Horizon', bg: 0x040718, fog: 0x09122c, primary: 0x00f0ff, secondary: 0xf43f5e, sun: 0xfb923c, speed: 1.0, waveAmp: 1.3 },
+      { id: 2, name: 'Neon Shibuya Grid', bg: 0x050214, fog: 0x110529, primary: 0xff00aa, secondary: 0x00f0ff, sun: 0xff2a85, speed: 1.35, waveAmp: 0.9 },
+      { id: 3, name: 'Quantum Nebula', bg: 0x03020d, fog: 0x0b0520, primary: 0xa855f7, secondary: 0x38bdf8, sun: 0xc084fc, speed: 0.85, waveAmp: 1.6 },
+      { id: 4, name: 'Malibu Synth Palms', bg: 0x0d0418, fog: 0x24082c, primary: 0xff6b9d, secondary: 0xfbbf24, sun: 0xf97316, speed: 1.1, waveAmp: 1.1 },
+      { id: 5, name: 'Emerald Aurora', bg: 0x020c0c, fog: 0x041e1d, primary: 0x34d399, secondary: 0x22d3ee, sun: 0x10b981, speed: 0.9, waveAmp: 1.5 },
+      { id: 6, name: 'Solar Helios', bg: 0x120502, fog: 0x290c04, primary: 0xf59e0b, secondary: 0xef4444, sun: 0xfde047, speed: 1.4, waveAmp: 1.45 },
+      { id: 7, name: 'Crystal Matrix', bg: 0x030816, fog: 0x071a33, primary: 0x7dd3fc, secondary: 0xe879f9, sun: 0xf8fafc, speed: 1.15, waveAmp: 1.0 },
+      { id: 8, name: 'Abyssal Mariana', bg: 0x01040c, fog: 0x020c1f, primary: 0x0ea5e9, secondary: 0x6366f1, sun: 0x06b6d4, speed: 0.75, waveAmp: 1.8 },
+      { id: 9, name: 'Chrono Warp Tunnel', bg: 0x050112, fog: 0x130430, primary: 0x22d3ee, secondary: 0xf472b6, sun: 0x38bdf8, speed: 2.1, waveAmp: 1.2 },
+      { id: 10, name: 'Sovereign Sanctuary', bg: 0x080603, fog: 0x1a1306, primary: 0xfbbf24, secondary: 0xa855f7, sun: 0xfde68a, speed: 0.95, waveAmp: 1.25 }
+    ];
+
+    // === STATE ===
+    let allTracks = [];
+    let filteredTracks = [];
+    let activeChannel = IS_LOCAL ? 'stillforms' : 'all';
+    let currentIndex = -1;
+    let currentTrack = null;
+    let isShuffle = true;
+    let isLoop = false;
+    let is432Hz = true;
+    let isMorph = true;
+    let morphCountdown = 32;
+    let activeRoomIdx = 0;
+    let camModes = ['Chase', 'Orbit', 'Horizon'];
+    let camModeIdx = 0;
+    let mode = 'mp3'; // 'mp3' | 'synth' | 'mic'
+
+    // === WEB AUDIO ENGINE ===
+    const audioEl = new Audio();
+    audioEl.crossOrigin = 'anonymous';
+    audioEl.preload = 'auto';
+    audioEl.volume = 0.65;
+
+    let audioCtx = null, analyser = null, masterGain = null, mediaSrc = null;
+    let freqData = new Uint8Array(256);
+    let synthNodes = null, micStream = null, micSrc = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = parseFloat(document.getElementById('volSlider').value);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        analyser.smoothingTimeConstant = 0.82;
+        masterGain.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+        mediaSrc = audioCtx.createMediaElementSource(audioEl);
+        mediaSrc.connect(masterGain);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function apply432Tuning() {
+      const rate = is432Hz ? (432 / 440) : 1.0;
+      if ('preservesPitch' in audioEl) audioEl.preservesPitch = false;
+      if ('webkitPreservesPitch' in audioEl) audioEl.webkitPreservesPitch = false;
+      audioEl.playbackRate = rate;
+      const btn = document.getElementById('hzBtn');
+      btn.textContent = is432Hz ? '✨ 432Hz Harmonic' : '🎵 440Hz Standard';
+      btn.classList.toggle('hz432', is432Hz);
+    }
+
+    function stopSynthAndMic() {
+      if (synthNodes) {
+        try { clearInterval(synthNodes.timer); synthNodes.oscs.forEach(o => o.stop()); synthNodes.gain.disconnect(); } catch (_) {}
+        synthNodes = null;
+      }
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      if (micSrc) {
+        try { micSrc.disconnect(); } catch (_) {}
+        micSrc = null;
+      }
+      document.getElementById('synthBtn').classList.remove('on');
+      document.getElementById('micBtn').classList.remove('on');
+    }
+
+    function start432Synth() {
+      initAudio();
+      audioEl.pause();
+      stopSynthAndMic();
+      mode = 'synth';
+      const g = audioCtx.createGain();
+      g.gain.value = 0.22;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 920;
+      filter.connect(g);
+      g.connect(masterGain);
+
+      // 432Hz Pythagorean F# minor / A harmonic pad chord
+      const base = is432Hz ? 108 : 110;
+      const chords = [
+        [base, base * 1.5, base * 2, base * 2.5],
+        [base * 0.8889, base * 1.3333, base * 2, base * 2.3703],
+        [base * 1.125, base * 1.6875, base * 2.25, base * 2.8125],
+        [base * 0.75, base * 1.125, base * 1.5, base * 2.25]
+      ];
+      let step = 0;
+      const oscs = chords[0].map((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        osc.type = i === 0 ? 'sine' : (i === 1 ? 'triangle' : 'sawtooth');
+        osc.frequency.value = freq;
+        const og = audioCtx.createGain();
+        og.gain.value = i === 0 ? 0.45 : 0.16;
+        osc.connect(og);
+        og.connect(filter);
+        osc.start();
+        return osc;
+      });
+      const timer = setInterval(() => {
+        step = (step + 1) % chords.length;
+        const now = audioCtx.currentTime;
+        chords[step].forEach((f, i) => oscs[i].frequency.setTargetAtTime(f, now, 0.35));
+        filter.frequency.setTargetAtTime(650 + Math.random() * 900, now, 0.4);
+      }, 3600);
+      synthNodes = { oscs, gain: g, timer };
+      document.getElementById('synthBtn').classList.add('on');
+      document.getElementById('liveDot').textContent = '● ON AIR (SYNTH)';
+      document.getElementById('npTitle').textContent = '432Hz Pacific Horizon Sovereign Pad';
+      document.getElementById('npSub').textContent = 'Built-in West Coast Generative Synth · Pythagorean Harmonic Anchor';
+      document.getElementById('playBtn').textContent = '⏸ PAUSE';
+    }
+
+    async function startMic() {
+      initAudio();
+      audioEl.pause();
+      stopSynthAndMic();
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micSrc = audioCtx.createMediaStreamSource(micStream);
+        micSrc.connect(analyser); // Direct to analyser, no speaker feedback!
+        mode = 'mic';
+        document.getElementById('micBtn').classList.add('on');
+        document.getElementById('liveDot').textContent = '● LIVE MIC FFT';
+        document.getElementById('npTitle').textContent = 'Live West Coast Studio Microphone';
+        document.getElementById('npSub').textContent = 'Direct Web Audio FFT Visualization (Feedback-Safe)';
+        document.getElementById('playBtn').textContent = '⏸ STOP';
+      } catch (e) {
+        alert('Microphone access unavailable: ' + e.message);
+      }
+    }
+
+    function playTrackByIndex(idx) {
+      if (!filteredTracks.length) return;
+      const safeIdx = ((idx % filteredTracks.length) + filteredTracks.length) % filteredTracks.length;
+      const trk = filteredTracks[safeIdx];
+      initAudio();
+      stopSynthAndMic();
+      mode = 'mp3';
+      currentIndex = safeIdx;
+      currentTrack = trk;
+
+      if (typeof trk.defaultVolume === 'number') {
+        audioEl.volume = trk.defaultVolume;
+        document.getElementById('volSlider').value = trk.defaultVolume;
+        document.getElementById('volPct').textContent = Math.round(trk.defaultVolume * 100) + '%';
+        if (masterGain) masterGain.gain.value = trk.defaultVolume;
+      }
+
+      audioEl.src = trk.streamUrl;
+      apply432Tuning();
+      audioEl.play().then(() => {
+        document.getElementById('liveDot').textContent = '● ON AIR';
+        document.getElementById('playBtn').textContent = '⏸ PAUSE';
+      }).catch(err => {
+        document.getElementById('liveDot').textContent = '● READY';
+        console.warn('Autoplay wait:', err);
+      });
+
+      document.getElementById('npTitle').textContent = trk.title;
+      document.getElementById('npSub').textContent = `${trk.artist} · ${trk.channelLabel} · ${trk.format.toUpperCase()} (${trk.sizeMB} MB)`;
+      renderTrackList();
+    }
+
+    function nextTrack() {
+      if (!filteredTracks.length) return;
+      if (isShuffle && filteredTracks.length > 1) {
+        let next = Math.floor(Math.random() * filteredTracks.length);
+        if (next === currentIndex) next = (next + 1) % filteredTracks.length;
+        playTrackByIndex(next);
+      } else {
+        playTrackByIndex(currentIndex + 1);
+      }
+    }
+
+    function prevTrack() {
+      if (!filteredTracks.length) return;
+      playTrackByIndex(currentIndex <= 0 ? filteredTracks.length - 1 : currentIndex - 1);
+    }
+
+    audioEl.addEventListener('ended', () => {
+      if (isLoop) {
+        audioEl.currentTime = 0;
+        audioEl.play();
+      } else {
+        nextTrack();
+      }
+    });
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    audioEl.addEventListener('timeupdate', () => {
+      if (!audioEl.duration) return;
+      const pct = (audioEl.currentTime / audioEl.duration) * 100;
+      document.getElementById('seekBar').value = pct;
+      document.getElementById('curTime').textContent = fmtTime(audioEl.currentTime);
+      document.getElementById('durTime').textContent = fmtTime(audioEl.duration);
+    });
+
+    // === TRACK CATALOG UI ===
+    function applyFilter() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      filteredTracks = allTracks.filter(t => {
+        const chOk = activeChannel === 'all' || t.channel === activeChannel;
+        const qOk = !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.genre.toLowerCase().includes(q);
+        return chOk && qOk;
+      });
+      if (currentTrack) {
+        currentIndex = filteredTracks.findIndex(t => t.id === currentTrack.id);
+      }
+      document.getElementById('matchedLabel').textContent = `${filteredTracks.length} / ${allTracks.length} tracks`;
+      renderTrackList();
+    }
+
+    function renderTrackList() {
+      const box = document.getElementById('trackList');
+      box.innerHTML = '';
+      filteredTracks.forEach((t, idx) => {
+        const el = document.createElement('div');
+        const active = currentTrack && currentTrack.id === t.id;
+        el.className = 'track-item' + (active ? ' playing' : '');
+        el.innerHTML = `<div class="t-info"><div class="t-title"></div><div class="t-meta"></div></div><span class="t-badge">${t.format}</span>`;
+        el.querySelector('.t-title').textContent = (active ? '▶ ' : '') + t.title;
+        el.querySelector('.t-meta').textContent = `${t.artist} · ${t.sizeMB} MB`;
+        el.onclick = () => playTrackByIndex(idx);
+        box.appendChild(el);
+      });
+    }
+
+    async function loadCatalog() {
+      try {
+        const r = await fetch(`${API_BASE}/api/v1/wwdws/tracks`);
+        if (!r.ok) throw new Error('API HTTP ' + r.status);
+        const d = await r.json();
+        allTracks = (d.tracks || []).map(t => ({
+          ...t,
+          streamUrl: t.streamUrl && t.streamUrl.startsWith('/') ? `${API_BASE}${t.streamUrl}` : t.streamUrl
+        }));
+        document.getElementById('trackCount').textContent = allTracks.length;
+
+        const tabs = document.getElementById('chTabs');
+        tabs.innerHTML = '';
+        const defs = [{ key: 'all', label: `All (${allTracks.length})` }, ...(d.channels || []).filter(c => c.count > 0).map(c => ({ key: c.key, label: `${c.label} (${c.count})` }))];
+        defs.forEach(c => {
+          const b = document.createElement('button');
+          b.className = 'ch-tab' + (c.key === activeChannel ? ' active' : '');
+          b.textContent = c.label;
+          b.onclick = () => {
+            activeChannel = c.key;
+            tabs.querySelectorAll('.ch-tab').forEach(x => x.classList.remove('active'));
+            b.classList.add('active');
+            applyFilter();
+          };
+          tabs.appendChild(b);
+        });
+        applyFilter();
+      } catch (_) {
+        // Fallback to static hosted MP3s if Dragon 9 live node is temporarily offline
+        activeChannel = 'all';
+        allTracks = [
+          { id: 'fb-raw', title: 'Raw Power', artist: 'Raw Proof (Zone 11 · Dawn Rainstar Milazzo)', channel: 'studio-originals', channelLabel: 'Hosted 432Hz', genre: '432Hz Harmonic', format: 'mp3', sizeMB: 4.1, defaultVolume: 0.35, streamUrl: './audio/raw-power.mp3' },
+          { id: 'fb-dawn', title: 'Dawn 1 Music', artist: 'Dawn Rainstar Milazzo', channel: 'dawn-rainstar', channelLabel: 'Hosted 432Hz', genre: '432Hz Ethereal', format: 'mp3', sizeMB: 3.8, defaultVolume: null, streamUrl: './audio/dawn1music.mp3' }
+        ];
+        document.getElementById('trackCount').textContent = allTracks.length;
+        document.getElementById('chTabs').innerHTML = '<button class="ch-tab active">Hosted Fallback (2)</button>';
+        applyFilter();
+      }
+    }
+
+    // === THREE.JS WwDWS 3D VISUALIZER (HORIZON + CYBER DRAGONS + PLASMA) ===
+    const host = document.getElementById('canvas-host');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 400);
+    camera.position.set(0, 7.5, 22);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    host.appendChild(renderer.domElement);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambient);
+    const keyLight = new THREE.PointLight(0x00f0ff, 3.2, 140);
+    keyLight.position.set(0, 18, 12);
+    scene.add(keyLight);
+    const rimLight = new THREE.PointLight(0xf43f5e, 2.8, 140);
+    rimLight.position.set(-18, 12, -25);
+    scene.add(rimLight);
+
+    // Horizon Ocean / Synth Grid Mesh
+    const planeGeo = new THREE.PlaneGeometry(140, 140, 56, 56);
+    planeGeo.rotateX(-Math.PI / 2);
+    const basePos = Float32Array.from(planeGeo.attributes.position.array);
+    const planeMat = new THREE.MeshStandardMaterial({
+      color: 0x00f0ff, emissive: 0x051829, wireframe: true, roughness: 0.3, metalness: 0.7
+    });
+    const terrain = new THREE.Mesh(planeGeo, planeMat);
+    terrain.position.y = -2.5;
+    scene.add(terrain);
+
+    // Solar / Portal Core + Audio Rings
+    const sunGeo = new THREE.SphereGeometry(7.5, 32, 32);
+    const sunMat = new THREE.MeshBasicMaterial({ color: 0xfb923c });
+    const sunMesh = new THREE.Mesh(sunGeo, sunMat);
+    sunMesh.position.set(0, 11, -55);
+    scene.add(sunMesh);
+
+    const rings = [];
+    for (let i = 0; i < 6; i++) {
+      const rg = new THREE.TorusGeometry(9.5 + i * 3.4, 0.12, 12, 64);
+      const rm = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x00f0ff : 0xf43f5e, transparent: true, opacity: 0.65 });
+      const ring = new THREE.Mesh(rg, rm);
+      ring.position.set(0, 11, -55 + i * 2.5);
+      scene.add(ring);
+      rings.push(ring);
+    }
+
+    // Starfield / Ionized Particles
+    const starCount = 1100;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 160;
+      starPos[i * 3 + 1] = Math.random() * 55 - 2;
+      starPos[i * 3 + 2] = (Math.random() - 0.5) * 160 - 20;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.42, transparent: true, opacity: 0.85 });
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
+
+    // 3 Articulated Serpentine Cyber Dragons
+    const dragons = [];
+    function createCyberDragon(offsetIdx) {
+      const group = new THREE.Group();
+      const segs = [];
+      const segCount = 12;
+      for (let i = 0; i < segCount; i++) {
+        const s = 0.72 * (1 - i / (segCount + 2));
+        const g = i === 0 ? new THREE.OctahedronGeometry(0.95, 0) : new THREE.BoxGeometry(s, s * 0.75, s * 1.4);
+        const m = new THREE.MeshStandardMaterial({
+          color: i === 0 ? 0xfbbf24 : 0x00f0ff,
+          emissive: i === 0 ? 0xf43f5e : 0x0ea5e9,
+          emissiveIntensity: 0.85, metalness: 0.8, roughness: 0.2
+        });
+        const mesh = new THREE.Mesh(g, m);
+        mesh.position.z = i * 1.05;
+        group.add(mesh);
+        segs.push(mesh);
+      }
+      // Articulated Wings on segment 2
+      const wingGeo = new THREE.BoxGeometry(4.2, 0.08, 1.4);
+      const wingMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.72 });
+      const leftWing = new THREE.Mesh(wingGeo, wingMat);
+      leftWing.position.set(-2.3, 0.2, 2.2);
+      const rightWing = new THREE.Mesh(wingGeo, wingMat);
+      rightWing.position.set(2.3, 0.2, 2.2);
+      group.add(leftWing, rightWing);
+      scene.add(group);
+      return { group, segs, leftWing, rightWing, phase: offsetIdx * 2.1, radius: 14 + offsetIdx * 6, height: 6 + offsetIdx * 3.2 };
+    }
+    for (let i = 0; i < 3; i++) dragons.push(createCyberDragon(i));
+
+    // Interactive Pointer Plasma Orb
+    const plasmaOrb = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.1, 2),
+      new THREE.MeshBasicMaterial({ color: 0x00f0ff, wireframe: true, transparent: true, opacity: 0.7 })
+    );
+    scene.add(plasmaOrb);
+    const pointer = { x: 0, y: 0 };
+    window.addEventListener('pointermove', (e) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    });
+
+    function selectRoom(idx) {
+      activeRoomIdx = ((idx % ROOMS.length) + ROOMS.length) % ROOMS.length;
+      const r = ROOMS[activeRoomIdx];
+      scene.background = new THREE.Color(r.bg);
+      scene.fog = new THREE.FogExp2(r.fog, 0.013);
+      planeMat.color.setHex(r.primary);
+      planeMat.emissive.setHex(r.fog);
+      sunMat.color.setHex(r.sun);
+      starMat.color.setHex(r.secondary);
+      keyLight.color.setHex(r.primary);
+      rimLight.color.setHex(r.secondary);
+      rings.forEach((rg, i) => rg.material.color.setHex(i % 2 === 0 ? r.primary : r.secondary));
+      dragons.forEach(d => {
+        d.segs.forEach((s, i) => {
+          s.material.color.setHex(i === 0 ? r.sun : r.primary);
+          s.material.emissive.setHex(i === 0 ? r.secondary : r.primary);
+        });
+        d.leftWing.material.color.setHex(r.secondary);
+        d.rightWing.material.color.setHex(r.secondary);
+      });
+      document.getElementById('roomBadge').textContent = `${String(r.id).padStart(2,'0')} · ${r.name}`;
+      morphCountdown = 32;
+      renderRoomStrip();
+    }
+
+    function renderRoomStrip() {
+      const strip = document.getElementById('roomStrip');
+      strip.innerHTML = '';
+      ROOMS.forEach((r, i) => {
+        const b = document.createElement('button');
+        b.className = 'room-chip' + (i === activeRoomIdx ? ' active' : '');
+        b.textContent = `${i === 9 ? 0 : i + 1} · ${r.name}`;
+        b.onclick = () => selectRoom(i);
+        strip.appendChild(b);
+      });
+    }
+
+    // FFT 2D Canvas
+    const fftCanvas = document.getElementById('fftCanvas');
+    const fctx = fftCanvas.getContext('2d');
+
+    let frameCount = 0, lastFpsCheck = performance.now(), t = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      frameCount++;
+      const now = performance.now();
+      if (now - lastFpsCheck >= 1000) {
+        document.getElementById('fpsBadge').textContent = `${frameCount} FPS`;
+        frameCount = 0;
+        lastFpsCheck = now;
+      }
+
+      let bass = 0.08, mid = 0.06, treble = 0.05;
+      if (analyser) {
+        analyser.getByteFrequencyData(freqData);
+        let bSum = 0, mSum = 0, tSum = 0;
+        for (let i = 0; i < 16; i++) bSum += freqData[i];
+        for (let i = 16; i < 72; i++) mSum += freqData[i];
+        for (let i = 72; i < 180; i++) tSum += freqData[i];
+        bass = (bSum / 16 / 255);
+        mid = (mSum / 56 / 255);
+        treble = (tSum / 108 / 255);
+      }
+
+      // Draw 2D FFT bars
+      fctx.clearRect(0, 0, fftCanvas.width, fftCanvas.height);
+      const bars = 44;
+      const bw = fftCanvas.width / bars;
+      for (let i = 0; i < bars; i++) {
+        const v = analyser ? (freqData[i * 3] / 255) : (0.12 + 0.08 * Math.sin(t * 2 + i * 0.35));
+        const h = Math.max(2, v * fftCanvas.height);
+        fctx.fillStyle = i < 12 ? '#fb7185' : (i < 28 ? '#00f0ff' : '#a855f7');
+        fctx.fillRect(i * bw + 1, fftCanvas.height - h, bw - 2, h);
+      }
+
+      const room = ROOMS[activeRoomIdx];
+      t += 0.016 * room.speed * (1 + bass * 0.9);
+
+      // Audio-reactive terrain waves + pointer plasma ripple
+      const pos = planeGeo.attributes.position.array;
+      const px = pointer.x * 26;
+      const pz = -pointer.y * 22;
+      for (let i = 0; i < pos.length; i += 3) {
+        const bx = basePos[i];
+        const bz = basePos[i + 2];
+        const dist = Math.hypot(bx - px, bz - pz);
+        const plasma = Math.exp(-dist * 0.09) * (2.6 + bass * 5.0);
+        const swell = Math.sin(bx * 0.14 + t * 1.4) * Math.cos(bz * 0.14 - t * 1.8) * room.waveAmp * (1.2 + bass * 4.5);
+        pos[i + 1] = swell + plasma;
+      }
+      planeGeo.attributes.position.needsUpdate = true;
+
+      // Sun & Rings pulse
+      const sunScale = 1 + bass * 0.45;
+      sunMesh.scale.setScalar(sunScale);
+      rings.forEach((rg, i) => {
+        rg.rotation.z = t * (i % 2 === 0 ? 0.35 : -0.35) + i;
+        rg.rotation.x = Math.sin(t * 0.5 + i) * 0.35;
+        rg.scale.setScalar(1 + mid * 0.35 + (i * 0.03 * bass));
+      });
+
+      // Cyber Dragons flight + wing flap on beat
+      dragons.forEach((d, idx) => {
+        const ang = t * (0.45 + idx * 0.08) + d.phase;
+        const x = Math.cos(ang) * d.radius;
+        const z = Math.sin(ang) * d.radius - 16;
+        const y = d.height + Math.sin(ang * 2.2) * (2.4 + bass * 3.5);
+        d.group.position.set(x, y, z);
+        d.group.lookAt(Math.cos(ang + 0.15) * d.radius, y, Math.sin(ang + 0.15) * d.radius - 16);
+        d.segs.forEach((s, si) => {
+          s.position.y = Math.sin(t * 5 - si * 0.55) * (0.35 + mid * 0.8);
+          s.position.x = Math.cos(t * 3.5 - si * 0.45) * 0.35;
+        });
+        const flap = Math.sin(t * (7 + bass * 8) + idx) * (0.45 + bass * 0.65);
+        d.leftWing.rotation.z = flap;
+        d.rightWing.rotation.z = -flap;
+      });
+
+      // Plasma Orb follows pointer
+      plasmaOrb.position.set(pointer.x * 16, 4 + pointer.y * 7, 2);
+      plasmaOrb.rotation.x += 0.02 + treble * 0.08;
+      plasmaOrb.rotation.y += 0.03 + bass * 0.08;
+      plasmaOrb.scale.setScalar(0.85 + bass * 0.9);
+
+      // Stars drift
+      stars.rotation.y = t * 0.04;
+
+      // Camera Motion
+      if (camModeIdx === 0) {
+        camera.position.x = Math.sin(t * 0.25) * 6 + pointer.x * 4;
+        camera.position.y = 7.2 + Math.sin(t * 0.4) * 1.4 + bass * 1.6;
+        camera.position.z = 22;
+        camera.lookAt(0, 5.5, -24);
+      } else if (camModeIdx === 1) {
+        camera.position.x = Math.cos(t * 0.22) * 26;
+        camera.position.z = Math.sin(t * 0.22) * 26 - 14;
+        camera.position.y = 12 + mid * 4;
+        camera.lookAt(0, 6, -24);
+      } else {
+        camera.position.set(pointer.x * 3, 2.8 + bass * 1.2, 24);
+        camera.lookAt(0, 9.5, -55);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // === CONTROLS & EVENTS ===
+    document.getElementById('playBtn').onclick = () => {
+      if (mode === 'synth' && synthNodes) {
+        stopSynthAndMic();
+        document.getElementById('liveDot').textContent = '● STANDBY';
+        document.getElementById('playBtn').textContent = '▶ PLAY';
+        return;
+      }
+      if (mode === 'mic' && micStream) {
+        stopSynthAndMic();
+        document.getElementById('liveDot').textContent = '● STANDBY';
+        document.getElementById('playBtn').textContent = '▶ PLAY';
+        return;
+      }
+      if (!currentTrack) {
+        if (filteredTracks.length) playTrackByIndex(isShuffle ? Math.floor(Math.random() * filteredTracks.length) : 0);
+        else start432Synth();
+        return;
+      }
+      initAudio();
+      if (audioEl.paused) {
+        audioEl.play();
+        document.getElementById('liveDot').textContent = '● ON AIR';
+        document.getElementById('playBtn').textContent = '⏸ PAUSE';
+      } else {
+        audioEl.pause();
+        document.getElementById('liveDot').textContent = '● PAUSED';
+        document.getElementById('playBtn').textContent = '▶ PLAY';
+      }
+    };
+    document.getElementById('nextBtn').onclick = nextTrack;
+    document.getElementById('prevBtn').onclick = prevTrack;
+    document.getElementById('shuffleBtn').onclick = () => {
+      isShuffle = !isShuffle;
+      document.getElementById('shuffleBtn').classList.toggle('on', isShuffle);
+    };
+    document.getElementById('loopBtn').onclick = () => {
+      isLoop = !isLoop;
+      document.getElementById('loopBtn').classList.toggle('on', isLoop);
+    };
+    document.getElementById('hzBtn').onclick = () => {
+      is432Hz = !is432Hz;
+      apply432Tuning();
+    };
+    document.getElementById('morphBtn').onclick = () => {
+      isMorph = !isMorph;
+      document.getElementById('morphBtn').classList.toggle('active', isMorph);
+      document.getElementById('morphBtn').textContent = isMorph ? `🌀 Morph: ${morphCountdown}s` : '🌀 Morph: OFF';
+    };
+    document.getElementById('camBtn').onclick = () => {
+      camModeIdx = (camModeIdx + 1) % camModes.length;
+      document.getElementById('camBtn').textContent = `🎥 ${camModes[camModeIdx]}`;
+    };
+    document.getElementById('drawerBtn').onclick = () => document.getElementById('drawer').classList.toggle('hidden');
+    document.getElementById('synthBtn').onclick = start432Synth;
+    document.getElementById('micBtn').onclick = startMic;
+    document.getElementById('searchInput').oninput = applyFilter;
+    document.getElementById('volSlider').oninput = (e) => {
+      const v = parseFloat(e.target.value);
+      audioEl.volume = v;
+      if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(v, audioCtx.currentTime, 0.04);
+      document.getElementById('volPct').textContent = Math.round(v * 100) + '%';
+    };
+    document.getElementById('seekBar').oninput = (e) => {
+      if (audioEl.duration) audioEl.currentTime = (parseFloat(e.target.value) / 100) * audioEl.duration;
+    };
+
+    // Local File Upload & Drag-and-Drop
+    function playUploadedFile(file) {
+      if (!file) return;
+      initAudio();
+      stopSynthAndMic();
+      mode = 'mp3';
+      const url = URL.createObjectURL(file);
+      currentTrack = { id: 'upload-' + Date.now(), title: file.name.replace(/\.[^/.]+$/, ''), artist: 'Local Upload', channelLabel: 'Device File', format: 'audio', sizeMB: +(file.size / 1048576).toFixed(2), streamUrl: url };
+      audioEl.src = url;
+      apply432Tuning();
+      audioEl.play();
+      document.getElementById('liveDot').textContent = '● ON AIR (LOCAL)';
+      document.getElementById('playBtn').textContent = '⏸ PAUSE';
+      document.getElementById('npTitle').textContent = currentTrack.title;
+      document.getElementById('npSub').textContent = `Uploaded MP3 · Direct Web Audio FFT (${currentTrack.sizeMB} MB)`;
+    }
+    document.getElementById('fileInput').onchange = (e) => playUploadedFile(e.target.files[0]);
+    window.addEventListener('dragover', (e) => { e.preventDefault(); document.getElementById('dropBanner').classList.add('active'); });
+    window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.getElementById('dropBanner').classList.remove('active'); });
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      document.getElementById('dropBanner').classList.remove('active');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) playUploadedFile(e.dataTransfer.files[0]);
+    });
+
+    // Aria (#5 Local GPU DJ) Integration
+    document.getElementById('closeAria').onclick = () => document.getElementById('ariaCard').classList.remove('open');
+    document.getElementById('ariaBtn').onclick = async () => {
+      const card = document.getElementById('ariaCard');
+      const body = document.getElementById('ariaBody');
+      card.classList.add('open');
+      body.textContent = 'Aria (#5) is tuning a live 432Hz DJ callout on Quadro P620...';
+      const trackLabel = currentTrack ? `"${currentTrack.title}" by ${currentTrack.artist}` : '432Hz Pacific Horizon Sovereign Pad';
+      const roomName = ROOMS[activeRoomIdx].name;
+      const tuning = is432Hz ? '432Hz Pythagorean' : '440Hz Standard';
+      try {
+        const r = await fetch(`${API_BASE}/api/v1/agents/ask`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            agent: 'Aria',
+            maxTokens: 160,
+            prompt: `Give a short, hype 2-sentence WwDWS Sovereign Radio DJ intro for ${trackLabel} playing in the ${roomName} 3D room at ${tuning} tuning for West Coast, New Zealand listeners.`
+          })
+        });
+        const d = await r.json();
+        body.textContent = (d.reply || d.error || 'Signal clear.') + (d.tokens_per_second ? `\n\n⚡ Local GPU: ${d.tokens_per_second} tok/s · ${d.elapsed_s}s` : '');
+      } catch (err) {
+        body.textContent = 'Aria DJ standby: ' + err.message;
+      }
+    };
+
+    // Hotkeys
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      const k = e.key.toUpperCase();
+      if (e.code === 'Space') { e.preventDefault(); document.getElementById('playBtn').click(); }
+      else if (k === 'N') nextTrack();
+      else if (k === 'P') prevTrack();
+      else if (k === 'S') document.getElementById('shuffleBtn').click();
+      else if (k === 'L') document.getElementById('drawerBtn').click();
+      else if (k === 'C') document.getElementById('camBtn').click();
+      else if (k === 'M') document.getElementById('morphBtn').click();
+      else if (k === 'R') selectRoom(Math.floor(Math.random() * ROOMS.length));
+      else if (k >= '1' && k <= '9') selectRoom(parseInt(k, 10) - 1);
+      else if (k === '0') selectRoom(9);
+    });
+
+    // Auto-morph timer + Dragon 9 live clock
+    setInterval(() => {
+      if (isMorph) {
+        morphCountdown--;
+        if (morphCountdown <= 0) {
+          let next = Math.floor(Math.random() * ROOMS.length);
+          if (next === activeRoomIdx) next = (next + 1) % ROOMS.length;
+          selectRoom(next);
+        }
+        document.getElementById('morphBtn').textContent = `🌀 Morph: ${morphCountdown}s`;
+      }
+    }, 1000);
+
+    async function syncD9Clock() {
+      try {
+        const d = await (await fetch(`${API_BASE}/api/v1/time`)).json();
+        document.getElementById('d9Clock').textContent = `${d.formatted} · ${d.phase}`;
+      } catch (_) {
+        const now = new Date();
+        const mins = now.getHours() * 60 + now.getMinutes();
+        const shifted = ((mins - 9) % 1440 + 1440) % 1440;
+        const h = Math.min(Math.floor(shifted / 54) + 1, 26);
+        const m = Math.floor(shifted % 54);
+        document.getElementById('d9Clock').textContent = `D9-H${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')} · 432Hz`;
+      }
+    }
+    syncD9Clock();
+    setInterval(syncD9Clock, 15000);
+
+    // Boot
+    selectRoom(0);
+    loadCatalog();
+    animate();
+  </script>
+</body>
+</html>

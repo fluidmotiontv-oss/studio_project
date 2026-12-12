@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✍️ Sign 9,054 Deniro 9 (D9) Official Covenant | Port Waikato Wharf · VIVA LA RESOLUTION</title>
+  <style>
+    :root { --bg:#020b14; --panel:rgba(7,21,36,0.92); --gold:#fbbf24; --aqua:#00e5ff; --emerald:#34d399; --coral:#fb7185; --border:rgba(251,191,36,0.38); }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; padding:16px; min-height:100vh; color:#f8fafc;
+      background:radial-gradient(circle at top right,rgba(251,191,36,0.16),transparent 46%),
+                 radial-gradient(circle at bottom left,rgba(0,229,255,0.14),transparent 46%),var(--bg);
+      font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    }
+    .wrap { max-width:860px; margin:0 auto; }
+    .topbar {
+      display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;
+      padding:12px 16px; border-radius:14px; margin-bottom:16px;
+      background:rgba(4,15,28,0.92); border:1px solid var(--border);
+    }
+    .brand { font-size:17px; font-weight:900; color:var(--gold); letter-spacing:0.5px; }
+    .nav { display:flex; flex-wrap:wrap; gap:8px; }
+    .nav a {
+      text-decoration:none; color:#e2e8f0; font-size:12px; font-weight:700; padding:6px 10px; border-radius:8px;
+      border:1px solid rgba(56,189,248,0.35); background:rgba(14,116,144,0.22);
+    }
+    .card {
+      background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:16px;
+      box-shadow:0 12px 32px rgba(0,0,0,0.45);
+    }
+    h1 { margin:0 0 6px; font-size:24px; color:#fff; }
+    h2 { margin:0 0 10px; font-size:16px; color:var(--gold); }
+    .sub { font-size:13px; color:#cbd5e1; line-height:1.5; }
+    .tranches { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin:14px 0; }
+    .tbox {
+      background:#04101d; border:1px solid rgba(0,229,255,0.3); border-radius:12px; padding:12px;
+    }
+    .tamt { font-size:22px; font-weight:900; color:var(--gold); }
+    .ttitle { font-size:13px; font-weight:800; color:#fff; margin-top:3px; }
+    .tdesc { font-size:11.5px; color:#94a3b8; margin-top:4px; line-height:1.4; }
+    .field { margin-bottom:12px; }
+    .field label { display:block; font-size:12px; font-weight:700; color:#e2e8f0; margin-bottom:5px; }
+    .field input, .field select {
+      width:100%; padding:10px 12px; border-radius:10px; border:1px solid #2b4764;
+      background:#04101d; color:#fff; font-size:14px; font-family:inherit;
+    }
+    .checks { display:grid; gap:9px; margin:14px 0; padding:12px; border-radius:12px; background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.34); }
+    .chk { display:flex; align-items:flex-start; gap:10px; font-size:12.5px; color:#f1f5f9; line-height:1.45; cursor:pointer; }
+    .chk input { width:18px; height:18px; margin-top:2px; accent-color:var(--gold); flex-shrink:0; }
+
+    .mud-drop {
+      display:block; text-align:center; padding:16px; border-radius:12px; cursor:pointer;
+      border:2px dashed rgba(52,211,153,0.55); background:rgba(16,185,129,0.08); margin-bottom:12px;
+    }
+    .mud-preview { max-width:220px; max-height:160px; border-radius:10px; margin-top:10px; display:none; border:2px solid var(--emerald); }
+
+    .sig-wrap {
+      border:2px solid rgba(0,229,255,0.5); border-radius:12px; background:#030c17; overflow:hidden; position:relative;
+    }
+    #sigCanvas { width:100%; height:170px; display:block; touch-action:none; cursor:crosshair; }
+    .sig-hint {
+      position:absolute; bottom:8px; left:12px; font-size:11px; color:#64748b; pointer-events:none;
+    }
+    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-top:8px; }
+    .btn {
+      padding:10px 16px; border-radius:10px; font-weight:800; font-size:13px; cursor:pointer; text-decoration:none;
+      border:1px solid var(--gold); background:rgba(251,191,36,0.24); color:#fef3c7; font-family:inherit; display:inline-block;
+    }
+    .btn:hover { background:rgba(251,191,36,0.4); color:#fff; }
+    .btn.aqua { border-color:var(--aqua); background:rgba(0,229,255,0.2); color:#e0faff; }
+    .btn.ghost { border-color:#334155; background:rgba(15,23,42,0.8); color:#cbd5e1; padding:7px 12px; font-size:12px; }
+    .status { font-size:13px; margin-top:10px; min-height:20px; color:var(--aqua); font-weight:700; }
+
+    /* Official Signed Certificate Receipt */
+    #certView { display:none; }
+    .cert-box {
+      background:linear-gradient(155deg,#071b2e,#030b14); border:3px solid var(--gold); border-radius:18px; padding:22px;
+    }
+    .mono { font-family:monospace; font-size:11.5px; color:#7dd3fc; word-break:break-all; }
+    .stats-bar { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; text-align:center; }
+    .sbox { background:#04101d; border:1px solid #1e3a5f; border-radius:10px; padding:10px; }
+    .sval { font-size:19px; font-weight:900; color:var(--gold); }
+    .slbl { font-size:10px; text-transform:uppercase; color:#94a3b8; }
+    @media print {
+      body { background:#fff !important; color:#000 !important; }
+      .topbar, #formCard, #statsCard, .no-print { display:none !important; }
+      .cert-box { background:#fff !important; color:#000 !important; border:3px solid #b45309 !important; }
+      .mono { color:#0369a1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">🪙 DENIRO 9 (D9) · OFFICIAL 9,054 D9 COVENANT · VIVA LA RESOLUTION</div>
+      <nav class="nav">
+        <a href="./manu-live.html">💦 Manu Live Broadcast</a>
+        <a href="./manu-poster.html">📱 QR Poster</a>
+        <a href="./deniro9.html">🪙 Deniro 9 Vault</a>
+      </nav>
+    </header>
+
+    <section class="card" id="formCard">
+      <h1>Official 9,054 Deniro 9 (D9) Attendee Acceptance</h1>
+      <p class="sub">Port Waikato Wharf · First Public Release · Our community leading the world with real-world results, keeping our wealth and integrity local. Sign below to receive your SHA-256 verified Official Certificate by email!</p>
+
+      <div class="tranches">
+        <div class="tbox" style="border-color:rgba(251,191,36,0.5);">
+          <div class="tamt">3,018 D9</div>
+          <div class="ttitle">1. Active Community Trade</div>
+          <div class="tdesc"><strong>Must be used within 3 months.</strong> Negotiate respectfully with local shops every time — suggest half cash / half Deniro 9 until it's taken on!</div>
+        </div>
+        <div class="tbox" style="border-color:rgba(0,229,255,0.5);">
+          <div class="tamt" style="color:var(--aqua);">3,018 D9</div>
+          <div class="ttitle">2. Sovereign Savings Vault</div>
+          <div class="tdesc"><strong>Vaulted for long-term savings</strong> — your personal stake in Port Waikato's community-backed wealth.</div>
+        </div>
+        <div class="tbox" style="border-color:rgba(52,211,153,0.5);">
+          <div class="tamt" style="color:var(--emerald);">3,018 D9</div>
+          <div class="ttitle">3. Next Manu at the Wharf</div>
+          <div class="tdesc"><strong>Must be used by or at the next Manu Bomb Day at the Wharf</strong> — keeping the tradition &amp; local economy rolling!</div>
+        </div>
+      </div>
+
+      <form id="covForm">
+        <div class="field">
+          <label for="fullName">Full Legal / Community Name (for Official Certificate)</label>
+          <input id="fullName" maxlength="80" placeholder="e.g. Hailz Thompson" required />
+        </div>
+        <div class="field">
+          <label for="emailInput">Email Address (your Official Signed Certificate is emailed here)</label>
+          <input id="emailInput" type="email" maxlength="120" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label for="crewHandle">Wharf Crew / Display Handle (optional, shown anonymously on live board)</label>
+          <input id="crewHandle" maxlength="48" placeholder="e.g. Hailz · Wharf Crew" />
+        </div>
+
+        <label class="mud-drop" for="mudPhotoInput">
+          <div style="font-size:26px;margin-bottom:4px;">🖐️🌊</div>
+          <div id="mudLabel" style="font-weight:800;font-size:13.5px;color:#ecfdf5;">Preferred Wharf Proof: Photo of Your Hand Smearing Mud on the Wharf</div>
+          <div style="font-size:11.5px;color:#94a3b8;margin-top:3px;">Tap to snap a quick photo with your phone camera (kept private in the verified record)</div>
+          <input id="mudPhotoInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+          <img id="mudPreview" class="mud-preview" alt="Mud hand preview" />
+        </label>
+
+        <div class="checks">
+          <label class="chk">
+            <input type="checkbox" id="chkAccept" required />
+            <span>I officially accept my <strong>9,054 Deniro 9 (D9)</strong> First Public Release allocation and understand Deniro 9 is a voluntary community trade &amp; reward token (not NZ legal tender).</span>
+          </label>
+          <label class="chk">
+            <input type="checkbox" id="chkTranches" required />
+            <span>I verify and agree to the <strong>3 &times; 3,018 D9 Covenant</strong>: <strong>3,018 D9</strong> must be used within 3 months, <strong>3,018 D9</strong> vaulted for savings, and <strong>3,018 D9</strong> used by or at the next Manu at Port Waikato Wharf.</span>
+          </label>
+          <label class="chk">
+            <input type="checkbox" id="chkHustle" required />
+            <span>I agree to back our community with integrity — politely asking local shops every time if they're open to new forms of trade (suggesting half cash / half Deniro 9) and receiving my official signed certificate by email.</span>
+          </label>
+          <label class="chk" style="color:#a7f3d0;">
+            <input type="checkbox" id="chkMesh" checked />
+            <span>📡 Also reserve my local node on the <strong>West Coast Community Mesh ISP</strong> (portal.fluid.mesh).</span>
+          </label>
+        </div>
+
+        <div class="field">
+          <label>✍️ Official Digital Signature (sign with your finger or mouse below)</label>
+          <div class="sig-wrap">
+            <canvas id="sigCanvas" width="760" height="170"></canvas>
+            <div class="sig-hint">Sign clearly inside this box</div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn ghost" id="clearSigBtn">Clear Signature</button>
+            <span style="font-size:11px;color:#94a3b8;">Cryptographically sealed with SHA-256 on Dragon 9</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn" id="submitBtn" style="width:100%;padding:13px;font-size:15px;">✍️ Officially Sign &amp; Claim 9,054 Deniro 9 (D9)</button>
+        <div class="status" id="statusMsg"></div>
+      </form>
+    </section>
+
+    <section class="card" id="certView">
+      <div class="cert-box">
+        <div style="color:var(--gold);font-weight:900;font-size:12px;letter-spacing:1px;">VIVA LA RESOLUTION · POWER TO THE PEOPLE</div>
+        <h1 style="margin:6px 0 8px;">OFFICIAL SIGNED 9,054 DENIRO 9 CERTIFICATE</h1>
+        <p class="sub" id="certIntro"></p>
+        <div class="tranches">
+          <div class="tbox"><div class="tamt">3,018 D9</div><div class="ttitle">Active Trade (3 Months)</div><div class="tdesc" id="cDeadline">--</div></div>
+          <div class="tbox"><div class="tamt" style="color:var(--aqua);">3,018 D9</div><div class="ttitle">Vaulted Savings</div><div class="tdesc">Sovereign Savings Reserve</div></div>
+          <div class="tbox"><div class="tamt" style="color:var(--emerald);">3,018 D9</div><div class="ttitle">Next Manu at Wharf</div><div class="tdesc">Port Waikato Wharf Next Event</div></div>
+        </div>
+        <div style="font-size:12.5px;line-height:1.7;margin:10px 0;">
+          <div><strong>Certificate ID:</strong> <span class="mono" id="cId"></span></div>
+          <div><strong>Signatory:</strong> <span id="cName"></span> (<span id="cEmail"></span>)</div>
+          <div><strong>Wharf Mud-Hand Proof:</strong> <span id="cMud" style="color:var(--emerald);font-weight:800;"></span></div>
+          <div><strong>SHA-256 Seal:</strong> <span class="mono" id="cHash"></span></div>
+          <div><strong>Sovereign Origin Mark:</strong> <span class="mono" style="color:var(--gold);">maitoke'ngamics-newest_estpw26|27|36|9|54_32|1|88IO</span></div>
+        </div>
+        <img id="cSigImg" alt="Digital Signature" style="max-height:90px;background:#030c17;border:1px solid #334155;border-radius:8px;padding:6px;margin-top:6px;" />
+        <div class="row no-print" style="margin-top:14px;">
+          <button type="button" class="btn" onclick="window.print()">🖨️ Print / Save PDF Certificate</button>
+          <a class="btn aqua" id="mailtoCopyBtn" href="#">📧 Send Copy to My Email Now</a>
+          <a class="btn ghost" href="./manu-live.html">💦 Back to Wharf Broadcast</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="statsCard">
+      <h2>🌊 Live First Public Release Counter</h2>
+      <div class="stats-bar">
+        <div class="sbox"><div class="sval" id="stSigned">0</div><div class="slbl">Signed Covenants</div></div>
+        <div class="sbox"><div class="sval" id="stD9" style="color:var(--aqua);">0 D9</div><div class="slbl">D9 Allocated</div></div>
+        <div class="sbox"><div class="sval" id="stMud" style="color:var(--emerald);">0</div><div class="slbl">Mud-Hand Verified</div></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    const API_BASE = IS_LOCAL ? '' : 'https://api.fluidmotiontv.tech';
+
+    // === TOUCH SIGNATURE PAD ===
+    const sigCanvas = document.getElementById('sigCanvas');
+    const sctx = sigCanvas.getContext('2d');
+    sctx.strokeStyle = '#00e5ff';
+    sctx.lineWidth = 3;
+    sctx.lineCap = 'round';
+    sctx.lineJoin = 'round';
+    let drawing = false, hasInk = false;
+
+    function getPos(e) {
+      const r = sigCanvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - r.left) * (sigCanvas.width / r.width),
+        y: (e.clientY - r.top) * (sigCanvas.height / r.height)
+      };
+    }
+    sigCanvas.addEventListener('pointerdown', (e) => {
+      drawing = true; hasInk = true;
+      sigCanvas.setPointerCapture(e.pointerId);
+      const p = getPos(e);
+      sctx.beginPath();
+      sctx.moveTo(p.x, p.y);
+    });
+    sigCanvas.addEventListener('pointermove', (e) => {
+      if (!drawing) return;
+      const p = getPos(e);
+      sctx.lineTo(p.x, p.y);
+      sctx.stroke();
+    });
+    const endDraw = () => { drawing = false; };
+    sigCanvas.addEventListener('pointerup', endDraw);
+    sigCanvas.addEventListener('pointercancel', endDraw);
+    document.getElementById('clearSigBtn').onclick = () => {
+      sctx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      hasInk = false;
+    };
+
+    // === MUD-HAND PHOTO CLIENT COMPRESSION (<250KB JPEG FOR FAST WHARF 4G) ===
+    let mudPhotoDataUrl = '';
+    document.getElementById('mudPhotoInput').onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1024;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          mudPhotoDataUrl = c.toDataURL('image/jpeg', 0.8);
+          const prev = document.getElementById('mudPreview');
+          prev.src = mudPhotoDataUrl;
+          prev.style.display = 'inline-block';
+          document.getElementById('mudLabel').textContent = '✅ Wharf Mud-Hand Photo Attached!';
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(f);
+    };
+
+    async function loadStats() {
+      try {
+        const d = await (await fetch(`${API_BASE}/api/v1/deniro9/covenant/stats`)).json();
+        document.getElementById('stSigned').textContent = d.totalSigned || 0;
+        document.getElementById('stD9').textContent = (d.totalD9Committed || 0).toLocaleString() + ' D9';
+        document.getElementById('stMud').textContent = d.mudHandVerifiedCount || 0;
+      } catch (_) {}
+    }
+
+    document.getElementById('covForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('statusMsg');
+      if (!hasInk) {
+        msg.textContent = '⚠️ Please draw your signature inside the signature box first.';
+        return;
+      }
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Sealing SHA-256 Official Certificate...';
+      msg.textContent = 'Verifying acceptance & sealing on Dragon 9...';
+
+      const sigDataUrl = sigCanvas.toDataURL('image/png');
+      try {
+        const r = await fetch(`${API_BASE}/api/v1/deniro9/covenant/sign`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName: document.getElementById('fullName').value.trim(),
+            email: document.getElementById('emailInput').value.trim(),
+            crewHandle: document.getElementById('crewHandle').value.trim(),
+            agreedAcceptance: document.getElementById('chkAccept').checked,
+            agreedTranches: document.getElementById('chkTranches').checked,
+            agreedTradeHustle: document.getElementById('chkHustle').checked,
+            joinMesh: document.getElementById('chkMesh').checked,
+            signatureDataUrl: sigDataUrl,
+            mudPhotoDataUrl: mudPhotoDataUrl || null
+          })
+        });
+        const d = await r.json();
+        if (!r.ok) {
+          btn.disabled = false;
+          btn.textContent = '✍️ Officially Sign & Claim 9,054 Deniro 9 (D9)';
+          msg.textContent = '⚠️ ' + (d.error || 'Could not complete signing.');
+          return;
+        }
+        const c = d.certificate;
+        document.getElementById('formCard').style.display = 'none';
+        document.getElementById('certView').style.display = 'block';
+        document.getElementById('certIntro').textContent = d.message;
+        document.getElementById('cId').textContent = c.certId;
+        document.getElementById('cName').textContent = c.fullName;
+        document.getElementById('cEmail').textContent = c.email;
+        document.getElementById('cMud').textContent = c.mudHandVerified ? 'VERIFIED ✓ (Wharf Mud-Hand Photo Sealed)' : 'Signed Without Photo';
+        document.getElementById('cHash').textContent = c.certHash;
+        document.getElementById('cDeadline').textContent = 'Use by ' + (c.tranches?.activeTrade3Months?.deadline || '3 months');
+        document.getElementById('cSigImg').src = sigDataUrl;
+
+        const subj = encodeURIComponent(`Official Signed 9,054 Deniro 9 Certificate — ${c.certId}`);
+        const body = encodeURIComponent(
+          `VIVA LA RESOLUTION — POWER TO THE PEOPLE!\n\n` +
+          `Certificate ID: ${c.certId}\n` +
+          `Signatory: ${c.fullName} (${c.email})\n` +
+          `Total Allocation: 9,054 Deniro 9 (D9)\n` +
+          `- 3,018 D9 Active Trade (use within 3 months, by ${c.tranches?.activeTrade3Months?.deadline})\n` +
+          `- 3,018 D9 Vaulted Savings\n` +
+          `- 3,018 D9 Next Manu at Port Waikato Wharf\n` +
+          `Wharf Mud-Hand Proof: ${c.mudHandVerified ? 'VERIFIED' : 'Not attached'}\n` +
+          `SHA-256 Seal: ${c.certHash}\n` +
+          `Sovereign Origin Mark: maitoke'ngamics-newest_estpw26|27|36|9|54_32|1|88IO\n`
+        );
+        document.getElementById('mailtoCopyBtn').href = `mailto:${encodeURIComponent(c.email)}?cc=fluidmotion.tv@gmail.com&subject=${subj}&body=${body}`;
+        loadStats();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '✍️ Officially Sign & Claim 9,054 Deniro 9 (D9)';
+        msg.textContent = '⚠️ Network error — please check signal and try again.';
+      }
+    };
+
+    loadStats();
+  </script>
+</body>
+</html>

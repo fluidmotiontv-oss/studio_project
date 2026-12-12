@@ -21,9 +21,10 @@ LOCK_FILE = Path("/tmp/d9_offline_worker.lock")
 LOCAL_AI_URL = "http://127.0.0.1:11434/v1/chat/completions"
 
 SYSTEM_PROMPT = (
-    "You are the Fluid Motion TV Dragon 9 Offline Studio Engine running locally on West Coast, New Zealand. "
-    "Deliver clear, practical, structured results for creative writing, Aetheria 3D Books, "
-    "StrataMesh catalog planning, or technical studio tasks."
+    "You are the Fluid Motion TV Dragon 9 Offline Studio Engine running locally on West Coast, New Zealand (Tauranganui). "
+    "Ground all advice in Fluid Motion TV's ecosystem: Aetheria 3D Books (Dr. Agonine), FlowTouch 3D Mall, "
+    "USD 3/9 harmonic tiers ($3-$5400, PayPal fluidmotion.tv@gmail.com), Deniro 9 tokens, 432Hz/528Hz tuning, "
+    "and 26x54m + 18m Apex cycles. Deliver clear, concise, structured results."
 )
 
 
@@ -56,7 +57,10 @@ def run_ai_prompt(prompt: str) -> tuple[str, str]:
             {"role": "user", "content": prompt},
         ],
         "max_tokens": 512,
-        "temperature": 0.7,
+        "temperature": 0.5,
+        "top_p": 0.9,
+        "repeat_penalty": 1.08,
+        "cache_prompt": True,
     }).encode("utf-8")
     req = urllib.request.Request(
         LOCAL_AI_URL,
@@ -68,6 +72,31 @@ def run_ai_prompt(prompt: str) -> tuple[str, str]:
         body = json.loads(resp.read().decode("utf-8"))
     content = body["choices"][0]["message"]["content"].strip()
     return "Local GPU (qwen2.5:1.5b)", content
+
+
+def run_agent_task(payload: str) -> tuple[str, str]:
+    """Dispatch payload via the 27-agent Kimi router. Supports optional 'AgentName: prompt' syntax."""
+    agent_arg = []
+    prompt_text = payload
+    if ":" in payload:
+        maybe_agent, rest = payload.split(":", 1)
+        if maybe_agent.strip().isalpha() and len(maybe_agent.strip()) <= 16 and rest.strip():
+            agent_arg = ["--agent", maybe_agent.strip()]
+            prompt_text = rest.strip()
+    cmd = [
+        "/usr/bin/python3",
+        str(Path.home() / "unified-studio" / "agents" / "agent_dispatcher.py"),
+        "ask",
+        prompt_text,
+        *agent_arg,
+        "--json",
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+    if res.returncode != 0:
+        raise RuntimeError(f"Agent dispatcher exited {res.returncode}: {res.stderr[-400:]}")
+    data = json.loads(res.stdout)
+    agent_label = f"Agent {data['agent']['name']} ({data.get('engine', 'Local GPU')})"
+    return agent_label, data.get("reply", "")
 
 
 def run_subprocess_task(cmd: list[str], cwd: str | None = None) -> tuple[str, str]:
@@ -85,6 +114,10 @@ def execute_task(task: dict) -> tuple[str, str]:
         if not payload:
             raise ValueError("Empty prompt.")
         return run_ai_prompt(payload)
+    if t_type == "agent_task":
+        if not payload:
+            raise ValueError("Empty agent task payload.")
+        return run_agent_task(payload)
     if t_type == "manifest_verify":
         return run_subprocess_task([str(Path.home() / "FluidMotion_Sovereign_Node/trust-accountant/d9_auto_verify.sh")])
     if t_type == "secretary_sweep":
@@ -179,7 +212,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Dragon 9 Offline Task Queue & Local GPU Worker")
     sub = parser.add_subparsers(dest="cmd", required=True)
     p_add = sub.add_parser("add", help="Queue an offline task")
-    p_add.add_argument("type", choices=["ai_prompt", "manifest_verify", "secretary_sweep", "media_audit", "ai_studio_finish"])
+    p_add.add_argument("type", choices=["ai_prompt", "agent_task", "manifest_verify", "secretary_sweep", "media_audit", "ai_studio_finish"])
     p_add.add_argument("payload", nargs="?", default="")
     p_run = sub.add_parser("run", help="Process all pending offline tasks locally")
     p_run.add_argument("--quiet", action="store_true")

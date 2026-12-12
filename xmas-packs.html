@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎄 Xmas Special Creator Packs | Fluid Motion TV</title>
+  <style>
+    :root {
+      --bg: #030912;
+      --card: rgba(11, 20, 36, 0.88);
+      --emerald: #34d399;
+      --gold: #fbbf24;
+      --rose: #fb7185;
+      --cyan: #38bdf8;
+      --border: rgba(52, 211, 153, 0.34);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 22px; min-height: 100vh; color: #f1f5f9;
+      background:
+        radial-gradient(circle at top right, rgba(16, 185, 129, 0.18), transparent 44%),
+        radial-gradient(circle at bottom left, rgba(244, 63, 94, 0.14), transparent 46%),
+        var(--bg);
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 18px; border-radius: 16px; margin-bottom: 20px;
+      background: rgba(6, 13, 25, 0.9); border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+    .brand { font-size: 19px; font-weight: 800; color: var(--emerald); letter-spacing: 0.6px; }
+    .sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav a {
+      text-decoration: none; color: #e2e8f0; font-size: 12px; font-weight: 700;
+      padding: 6px 11px; border-radius: 9px; border: 1px solid rgba(56,189,248,0.3);
+      background: rgba(14, 116, 144, 0.22); transition: all 0.15s;
+    }
+    .nav a:hover { border-color: var(--emerald); color: #fff; background: rgba(16,185,129,0.22); }
+
+    .hero {
+      padding: 24px 22px; border-radius: 18px; margin-bottom: 22px;
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.35), rgba(15, 23, 42, 0.92) 55%, rgba(136, 19, 55, 0.25));
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: center;
+    }
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+    .hero h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.18; color: #fff; }
+    .hero p { margin: 0 0 12px; font-size: 14px; color: #cbd5e1; line-height: 1.55; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.16); background: rgba(15,23,42,0.75); color: #e2e8f0;
+    }
+    .badge.gold { border-color: var(--gold); color: #fde68a; background: rgba(251,191,36,0.16); }
+    .badge.green { border-color: var(--emerald); color: #a7f3d0; background: rgba(16,185,129,0.16); }
+
+    .audio-card {
+      background: rgba(5, 11, 22, 0.84); border: 1px solid rgba(56,189,248,0.28);
+      border-radius: 14px; padding: 14px;
+    }
+    .audio-card h3 { margin: 0 0 8px; font-size: 13px; color: var(--cyan); }
+    .audio-row { margin-bottom: 10px; }
+    .audio-row label { display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
+    audio { width: 100%; height: 32px; }
+
+    .packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .pack {
+      background: var(--card); border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 16px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+      gap: 14px; transition: transform 0.18s ease, border-color 0.18s ease;
+      position: relative;
+    }
+    .pack:hover { transform: translateY(-3px); border-color: var(--emerald); }
+    .pack.featured {
+      border-color: var(--gold);
+      background: linear-gradient(160deg, rgba(15,23,42,0.95), rgba(6,78,59,0.32));
+      box-shadow: 0 12px 30px rgba(251, 191, 36, 0.12);
+    }
+    .ribbon {
+      position: absolute; top: 12px; right: 12px;
+      font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(251, 191, 36, 0.2); border: 1px solid var(--gold); color: #fde68a;
+    }
+    .p-price { font-size: 28px; font-weight: 900; color: #fff; display: flex; align-items: baseline; gap: 10px; }
+    .p-d9 { font-size: 13px; font-weight: 800; color: var(--gold); }
+    .p-name { font-size: 17px; font-weight: 800; color: var(--emerald); margin-top: 6px; }
+    .p-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .p-list { margin: 10px 0 0; padding-left: 18px; font-size: 12.5px; color: #e2e8f0; line-height: 1.55; }
+    .p-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      flex: 1; text-align: center; text-decoration: none; cursor: pointer;
+      padding: 10px 12px; border-radius: 10px; font-weight: 800; font-size: 12.5px;
+      border: 1px solid var(--emerald); background: rgba(16, 185, 129, 0.24); color: #ecfdf5;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: rgba(16, 185, 129, 0.42); color: #fff; }
+    .btn.gold { border-color: var(--gold); background: rgba(251, 191, 36, 0.22); color: #fef3c7; }
+    .btn.gold:hover { background: rgba(251, 191, 36, 0.38); }
+    .btn.ghost { flex: 0 0 auto; border-color: rgba(148,163,184,0.35); background: rgba(15,23,42,0.7); color: #cbd5e1; }
+
+    .concierge {
+      background: var(--card); border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 16px; padding: 18px; margin-bottom: 20px;
+    }
+    .concierge h2 { margin: 0 0 8px; font-size: 16px; color: var(--cyan); }
+    .c-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .c-row input {
+      flex: 1; min-width: 220px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #334155; background: #07101f; color: #f8fafc; font-size: 13px;
+    }
+    pre {
+      white-space: pre-wrap; margin: 12px 0 0; padding: 12px; border-radius: 10px;
+      background: #040914; border: 1px solid #1e293b; font-size: 12.5px; color: #e2e8f0;
+    }
+    footer {
+      text-align: center; font-size: 11.5px; color: #94a3b8; padding: 14px 0 6px;
+      border-top: 1px solid #1e293b;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <div class="brand">🎄 FLUID MOTION TV · XMAS SPECIAL CREATOR PACKS</div>
+        <div class="sub">West Coast, New Zealand (Tauranganui) · Summer Solstice Editions · Harmonic USD 3 &amp; 9 Tiers</div>
+      </div>
+      <nav class="nav">
+        <a href="./index.html">🐉 14-Zone World</a>
+        <a href="./aetheria.html">✨ Aetheria 3D Books</a>
+        <a href="./wwdws-radio.html">📻 WwDWS Radio</a>
+        <a href="./deniro9.html">🪙 Deniro 9 Vault</a>
+        <a href="./webgl.html">🌊 FlowTouch 3D</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>Summer Solstice &amp; Xmas Creator Packs</h1>
+        <p>Curated digital eBooks by Dr. Agonine, 432Hz/528Hz harmonic creator editions, and bespoke spatial publishing packs — delivered directly upon verified PayPal settlement to <strong>fluidmotion.tv@gmail.com</strong>. Every pack mints <strong>9× Deniro 9 (D9)</strong> collector rewards.</p>
+        <div class="badges">
+          <span class="badge gold">USD Multiples of 3 &amp; 9</span>
+          <span class="badge green">Direct Digital Delivery After Settlement</span>
+          <span class="badge">IP-Protected Editions</span>
+          <span class="badge">Zero Tracking · 432Hz / 528Hz</span>
+        </div>
+      </div>
+
+      <div class="audio-card">
+        <h3>🎵 Zone 11 Official 432Hz Solstice Audio</h3>
+        <div class="audio-row">
+          <label for="rawPowerAudio">Raw Power — Raw Proof (35% default · Zone 11: Dawn Rainstar Milazzo &amp; Raw Proof)</label>
+          <audio id="rawPowerAudio" controls preload="none" src="./audio/raw-power.mp3"></audio>
+        </div>
+        <div class="audio-row" style="margin-bottom:0;">
+          <label for="dawnAudio">Dawn 1 Music — Dawn Rainstar Milazzo</label>
+          <audio id="dawnAudio" controls preload="none" src="./audio/dawn1music.mp3"></audio>
+        </div>
+      </div>
+    </section>
+
+    <section class="packs" id="packGrid"></section>
+
+    <section class="concierge">
+      <h2>✨ Nina (#3 Creative Lead) — Live Xmas Pack Concierge</h2>
+      <p class="sub" style="margin-bottom:10px;">Not sure which Creator Pack fits your project or gift list? Ask Nina live via our West Coast, New Zealand Dragon 9 node.</p>
+      <div class="c-row">
+        <input id="giftPrompt" placeholder="e.g., Recommend an Xmas Creator Pack for a musician or 3D artist under $60..." />
+        <button type="button" class="btn" id="askNinaBtn" style="flex:0 0 auto;">Ask Nina</button>
+      </div>
+      <pre id="ninaOut">Ask Nina anything about our 6 Xmas Special Creator Packs ($9–$540 USD) or bespoke holiday editions.</pre>
+    </section>
+
+    <footer>
+      Fluid Motion TV · West Coast, New Zealand (Tauranganui) · Official Checkout: <strong>fluidmotion.tv@gmail.com</strong> · Curated Digital eBooks &amp; Creator Assets Only (Private studio code &amp; internal archives are protected off-site).
+    </footer>
+  </div>
+
+  <script>
+    const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    const API_BASE = IS_LOCAL ? '' : 'https://api.fluidmotiontv.tech';
+    const PAYPAL = 'fluidmotion.tv@gmail.com';
+
+    // Default Raw Power to 35% volume
+    const rawAudio = document.getElementById('rawPowerAudio');
+    if (rawAudio) {
+      rawAudio.volume = 0.35;
+      rawAudio.addEventListener('loadedmetadata', () => { rawAudio.volume = 0.35; });
+    }
+
+    const XMAS_PACKS = [
+      {
+        price: 9,
+        badge: 'Starter Gift',
+        name: 'Summer Solstice Surf & Sound Pack',
+        subtitle: 'Entry Xmas Digital Edition',
+        featured: false,
+        items: [
+          'The Fluid Motion of the Future (Official Digital eBook)',
+          'Curated 432Hz West Coast NZ listening notes',
+          'High-res Tauranganui solstice digital artwork plate',
+          'Includes +81 Deniro 9 (D9) collector tokens'
+        ]
+      },
+      {
+        price: 18,
+        badge: 'Reader Pick',
+        name: 'Dr. Agonine Holiday Codex Pack',
+        subtitle: 'Aetheria Holographic Reading Edition',
+        featured: false,
+        items: [
+          'Distinguished Thoughts by Dr. Agonine (Digital eBook)',
+          'Seasonal aphorism & coastal reflection bonus folio',
+          '432Hz & 528Hz harmonic alignment listening guide',
+          'Includes +162 Deniro 9 (D9) collector tokens'
+        ]
+      },
+      {
+        price: 27,
+        badge: 'Geometry & Audio',
+        name: 'Sacred Geometry & Audio Creator Pack',
+        subtitle: 'Harmonic Design & Sound Kit',
+        featured: false,
+        items: [
+          'Angles & Daemons by Dr. Agonine (Digital Edition)',
+          '3 & 9 Pythagorean proportion reference cards',
+          'Zone 11 coastal audio & 432Hz tuning cheat-sheet',
+          'Includes +243 Deniro 9 (D9) collector tokens'
+        ]
+      },
+      {
+        price: 54,
+        badge: 'Most Popular',
+        name: 'Creator Holiday Spatial Bundle',
+        subtitle: 'Flagship Xmas Creator Edition',
+        featured: true,
+        items: [
+          'Dragon 9 Temporal Clock Handbook (26×54m + 18m Apex)',
+          'The Fluid Motion of the Future + Distinguished Thoughts',
+          'Aetheria cover art presets & 3D spatial publishing guide',
+          'Includes +486 Deniro 9 (D9) collector tokens'
+        ]
+      },
+      {
+        price: 270,
+        badge: 'Collector Vault',
+        name: 'The Augmentum Xmas Collector Vault',
+        subtitle: 'Multi-Volume Anthology & Visual Pack',
+        featured: false,
+        items: [
+          'The Augmentum Collector Vault + all 4 core eBooks',
+          'Curated high-resolution coastal visual plates',
+          'Priority creative feedback note from Fluid Motion TV',
+          'Includes +2,430 Deniro 9 (D9) collector tokens'
+        ]
+      },
+      {
+        price: 540,
+        badge: 'Grand Edition',
+        name: 'Grand Holiday Sovereign Creator Suite',
+        subtitle: 'Complete Anthology & Bespoke Direction',
+        featured: false,
+        items: [
+          'Complete Fluid Motion TV digital book anthology',
+          'Aetheria Masterclass creative direction dossier',
+          'Bespoke seasonal showcase consultation via email',
+          'Includes +4,860 Deniro 9 (D9) collector tokens'
+        ]
+      }
+    ];
+
+    const grid = document.getElementById('packGrid');
+    XMAS_PACKS.forEach(p => {
+      const d9 = p.price * 9;
+      const ppUrl = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(PAYPAL)}&item_name=${encodeURIComponent('Fluid Motion TV Xmas Pack: ' + p.name + ' ($' + p.price + ' USD)')}&amount=${p.price}&currency_code=USD`;
+      const mailUrl = `mailto:${PAYPAL}?subject=${encodeURIComponent('Xmas Special Creator Pack [$' + p.price + ' USD]: ' + p.name)}&body=${encodeURIComponent('Hi Fluid Motion TV,\n\nI would like to claim the Xmas Special Creator Pack: ' + p.name + ' ($' + p.price + ' USD / +' + d9 + ' D9).\n')}`;
+
+      const card = document.createElement('article');
+      card.className = 'pack' + (p.featured ? ' featured' : '');
+      card.innerHTML = `
+        <span class="ribbon">${p.badge}</span>
+        <div>
+          <div class="p-price">$${p.price} USD <span class="p-d9">+${d9.toLocaleString()} D9</span></div>
+          <div class="p-name">${p.name}</div>
+          <div class="p-sub">${p.subtitle}</div>
+          <ul class="p-list">${p.items.map(i => `<li>${i}</li>`).join('')}</ul>
+        </div>
+        <div class="p-actions">
+          <a class="btn ${p.featured ? 'gold' : ''}" href="${ppUrl}" target="_blank" rel="noopener">Order via PayPal ($${p.price})</a>
+          <a class="btn ghost" href="${mailUrl}">Email Claim</a>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    document.getElementById('askNinaBtn').onclick = async () => {
+      const prompt = document.getElementById('giftPrompt').value.trim() || 'Recommend the best Xmas Special Creator Pack for a creative friend.';
+      const out = document.getElementById('ninaOut');
+      out.textContent = 'Nina (#3 Creative Lead) is curating your holiday recommendation...';
+      try {
+        const r = await fetch(API_BASE + '/api/v1/agents/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            agent: 'Nina',
+            maxTokens: 220,
+            prompt: `Visitor question about Fluid Motion TV Xmas Special Creator Packs ($9 Summer Solstice, $18 Holiday Codex, $27 Sacred Geometry & Audio, $54 Creator Spatial Bundle, $270 Augmentum Collector Vault, $540 Grand Sovereign Suite; PayPal fluidmotion.tv@gmail.com): ${prompt}`
+          })
+        });
+        const d = await r.json();
+        out.textContent = d.reply || d.error || 'Try our $54 Creator Holiday Spatial Bundle — our most popular seasonal edition!';
+      } catch (_) {
+        out.textContent = 'Top Picks: $9 Summer Solstice Surf & Sound Pack (great gift), $54 Creator Holiday Spatial Bundle (most popular for creators), or $270 Augmentum Collector Vault. Direct PayPal checkout above -> fluidmotion.tv@gmail.com.';
+      }
+    };
+  </script>
+</body>
+</html>

@@ -114,6 +114,11 @@
         <span class="muted">Dawn:</span>
         <audio id="dawnAudio" controls preload="none" src="./audio/dawn1music.mp3" style="height:26px;max-width:175px;"></audio>
       </div>
+      <button type="button" class="btn" id="beachScreenBtn" style="border-color:#00e5ff;background:rgba(0,229,255,0.22);color:#e0faff;">💦 Beach Mountain Screen</button>
+      <button type="button" class="btn" id="screenMuteBtn" title="Toggle Mountain Screen Audio">🔇 Screen</button>
+      <button type="button" class="btn" id="screenCheerBtn" style="border-color:#fb7185;background:rgba(244,63,94,0.22);color:#ffe4e6;" title="Cheer the active Manu jump & fire 3D wharf splash!">💦 Cheer (+1)</button>
+      <a class="btn" href="manu-live.html" style="border-color:#fbbf24;color:#fef3c7;">📹 Upload Jump</a>
+      <a class="btn" href="d9-claim.html" style="border-color:#34d399;color:#d1fae5;">✍️ 9,054 D9</a>
       <button type="button" class="btn" id="pulseBtn">Pulse Field</button>
       <button type="button" class="btn" id="langToggleBtn">JP / EN</button>
       <a class="btn" href="aetheria.html" data-en="Aetheria 3D Books" data-jp="Aetheria 3D書籍">Aetheria 3D Books</a>
@@ -264,9 +269,19 @@
 
     let THREE = null;
     try {
-      THREE = await import("https://unpkg.com/three@0.169.0/build/three.module.js");
+      THREE = await import("./js/three.module.js");
     } catch (_) {
-      THREE = null;
+      try {
+        THREE = await import("https://unpkg.com/three@0.169.0/build/three.module.js");
+      } catch (_) {
+        THREE = null;
+      }
+    }
+
+    const rawAudioEl = document.getElementById("rawPowerAudio");
+    if (rawAudioEl) {
+      rawAudioEl.volume = 0.35;
+      rawAudioEl.addEventListener("loadedmetadata", () => { rawAudioEl.volume = 0.35; });
     }
 
     if (THREE) {
@@ -313,9 +328,14 @@
         pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
-        const hits = raycaster.intersectObjects(nodeMeshes, false);
+        const hits = raycaster.intersectObjects([...nodeMeshes, beachScreenMesh], false);
         if (hits.length > 0) {
-          selectZone(hits[0].object.userData.zoneIndex);
+          if (hits[0].object.userData.isBeachScreen) {
+            focusBeachScreen();
+          } else {
+            camDesiredLook.set(0, 0, 0);
+            selectZone(hits[0].object.userData.zoneIndex);
+          }
         }
       });
 
@@ -323,10 +343,312 @@
       grid.position.y = -2.2;
       scene.add(grid);
 
+      let worldEnv = null;
+      let obsEnv = null;
       try {
-        buildWorldEnvironment(scene, audioBus.uniforms);
-        buildObservatoryAndArmillary(scene, audioBus.uniforms);
+        worldEnv = buildWorldEnvironment(scene, audioBus.uniforms);
+        obsEnv = buildObservatoryAndArmillary(scene, audioBus.uniforms);
       } catch (_) {}
+
+      // === WEST COAST BEACH MOUNTAIN & LIVE MANU BOMB PROJECTION SCREEN ===
+      const IS_LOCAL_HOST = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      const MANU_API_BASE = IS_LOCAL_HOST ? "" : "https://api.fluidmotiontv.tech";
+      const beachGroup = new THREE.Group();
+      beachGroup.name = "beach_mountain_cinema";
+
+      // Sandy beach shelf & wooden wharf pier leading toward the ocean
+      const beachSand = new THREE.Mesh(
+        new THREE.CylinderGeometry(18, 22, 1.2, 48, 1, false, Math.PI * 0.65, Math.PI * 0.7),
+        new THREE.MeshStandardMaterial({ color: 0x33281d, roughness: 0.92, metalness: 0.05 })
+      );
+      beachSand.position.set(0, -2.05, -10.5);
+      beachGroup.add(beachSand);
+
+      const wharfDeck = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 0.25, 7.5),
+        new THREE.MeshStandardMaterial({ color: 0x4b382a, roughness: 0.85 })
+      );
+      wharfDeck.position.set(0, -1.2, -9.2);
+      beachGroup.add(wharfDeck);
+
+      // Dramatic West Coast basalt mountain range rising behind the beach
+      const mtnMat = new THREE.MeshStandardMaterial({ color: 0x0c1b2a, roughness: 0.9, metalness: 0.12, flatShading: true });
+      const mtnMain = new THREE.Mesh(new THREE.ConeGeometry(16, 15.5, 7), mtnMat);
+      mtnMain.position.set(0, 5.2, -23.5);
+      mtnMain.scale.set(1.55, 1.0, 0.68);
+      const mtnLeft = new THREE.Mesh(new THREE.ConeGeometry(12, 11.5, 6), mtnMat);
+      mtnLeft.position.set(-14.5, 3.3, -21.5);
+      mtnLeft.scale.set(1.2, 1.0, 0.8);
+      const mtnRight = new THREE.Mesh(new THREE.ConeGeometry(12.5, 12.2, 6), mtnMat);
+      mtnRight.position.set(14.5, 3.6, -21.8);
+      mtnRight.scale.set(1.25, 1.0, 0.8);
+      beachGroup.add(mtnMain, mtnLeft, mtnRight);
+
+      // Animated standby canvas texture (shown live before first jump or between clips)
+      const slateCanvas = document.createElement("canvas");
+      slateCanvas.width = 1024;
+      slateCanvas.height = 576;
+      const slateCtx = slateCanvas.getContext("2d");
+      const slateTex = new THREE.CanvasTexture(slateCanvas);
+      slateTex.colorSpace = THREE.SRGBColorSpace;
+
+      function drawStandbySlate(sec, statusLine) {
+        const w = slateCanvas.width, h = slateCanvas.height;
+        const g = slateCtx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, "#021324");
+        g.addColorStop(0.5, "#062a44");
+        g.addColorStop(1, "#091026");
+        slateCtx.fillStyle = g;
+        slateCtx.fillRect(0, 0, w, h);
+
+        // Animated splash rings
+        for (let i = 0; i < 4; i++) {
+          const r = ((sec * 70 + i * 95) % 360) + 40;
+          slateCtx.strokeStyle = `rgba(0, 229, 255, ${Math.max(0, 0.45 - r / 900)})`;
+          slateCtx.lineWidth = 4;
+          slateCtx.beginPath();
+          slateCtx.arc(w / 2, h / 2, r, 0, Math.PI * 2);
+          slateCtx.stroke();
+        }
+
+        // Live badge
+        slateCtx.fillStyle = "rgba(244, 63, 94, 0.88)";
+        slateCtx.fillRect(42, 34, 240, 40);
+        slateCtx.fillStyle = "#ffffff";
+        slateCtx.font = "bold 20px system-ui, sans-serif";
+        slateCtx.fillText("● LIVE BEACH SCREEN", 58, 61);
+
+        // Main title
+        slateCtx.textAlign = "center";
+        slateCtx.fillStyle = "#ffffff";
+        slateCtx.font = "900 54px system-ui, sans-serif";
+        slateCtx.fillText("PORT WAIKATO WHARF", w / 2, 235);
+        slateCtx.fillStyle = "#00e5ff";
+        slateCtx.font = "900 44px system-ui, sans-serif";
+        slateCtx.fillText("MANU BOMB LIVE BROADCAST", w / 2, 298);
+
+        slateCtx.fillStyle = "#fbbf24";
+        slateCtx.font = "bold 26px system-ui, sans-serif";
+        slateCtx.fillText(statusLine || "UPLOAD YOUR JUMP AT FLUIDMOTIONTV.SITE/MANU-LIVE.HTML", w / 2, 376);
+
+        slateCtx.fillStyle = "#cbd5e1";
+        slateCtx.font = "600 21px system-ui, sans-serif";
+        slateCtx.fillText("Fluid Motion TV · Looping Master Wharf Cinema · 432Hz West Coast NZ", w / 2, 445);
+        slateCtx.textAlign = "left";
+        slateTex.needsUpdate = true;
+      }
+      drawStandbySlate(0, "READY FOR FIRST SPLASH · TAP 'UPLOAD JUMP' ABOVE");
+
+      // Hidden live <video> driving THREE.VideoTexture on the mountain face
+      const manuVideo = document.createElement("video");
+      manuVideo.crossOrigin = "anonymous";
+      manuVideo.playsInline = true;
+      manuVideo.muted = true;
+      manuVideo.autoplay = true;
+      const manuVideoTex = new THREE.VideoTexture(manuVideo);
+      manuVideoTex.colorSpace = THREE.SRGBColorSpace;
+      manuVideoTex.minFilter = THREE.LinearFilter;
+      manuVideoTex.magFilter = THREE.LinearFilter;
+
+      // Giant 16:9 Cinema Projection Screen mounted cleanly on the Beach Mountain face
+      const screenW = 13.6, screenH = 7.65;
+      const screenFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(screenW + 0.55, screenH + 0.55, 0.35),
+        new THREE.MeshStandardMaterial({ color: 0x071422, emissive: 0x00e5ff, emissiveIntensity: 0.25, roughness: 0.35, metalness: 0.7 })
+      );
+      screenFrame.position.set(0, 5.2, -16.8);
+      beachGroup.add(screenFrame);
+
+      const screenMat = new THREE.MeshBasicMaterial({ map: slateTex });
+      const beachScreenMesh = new THREE.Mesh(new THREE.PlaneGeometry(screenW, screenH), screenMat);
+      beachScreenMesh.position.set(0, 5.2, -16.58);
+      beachScreenMesh.userData.isBeachScreen = true;
+      beachGroup.add(beachScreenMesh);
+
+      // Holographic Live Marquee Ribbon below the Mountain Cinema Screen (MC Banner + Score + D9 Shops)
+      const marqCanvas = document.createElement("canvas");
+      marqCanvas.width = 1024;
+      marqCanvas.height = 96;
+      const marqCtx = marqCanvas.getContext("2d");
+      const marqTex = new THREE.CanvasTexture(marqCanvas);
+      marqTex.colorSpace = THREE.SRGBColorSpace;
+      const marqMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(screenW + 0.55, 1.25),
+        new THREE.MeshBasicMaterial({ map: marqTex, transparent: true })
+      );
+      marqMesh.position.set(0, 0.55, -16.45);
+      beachGroup.add(marqMesh);
+
+      let manuMarqueeText = "💦 PORT WAIKATO WHARF MANU BOMB LIVE · SCAN & UPLOAD AT FLUIDMOTIONTV.SITE/MANU-LIVE.HTML · 9,054 DENIRO 9 · VIVA LA RESOLUTION!";
+      let manuHeatText = "OPEN WHARF WARMUP";
+      function drawBeachMarquee(textLine, heatLine) {
+        const w = marqCanvas.width, h = marqCanvas.height;
+        const g = marqCtx.createLinearGradient(0, 0, w, 0);
+        g.addColorStop(0, "rgba(2,11,20,0.94)");
+        g.addColorStop(0.5, "rgba(7,35,59,0.92)");
+        g.addColorStop(1, "rgba(2,11,20,0.94)");
+        marqCtx.fillStyle = g;
+        marqCtx.fillRect(0, 0, w, h);
+        marqCtx.strokeStyle = "#fbbf24";
+        marqCtx.lineWidth = 4;
+        marqCtx.strokeRect(2, 2, w - 4, h - 4);
+        marqCtx.fillStyle = "#00e5ff";
+        marqCtx.font = "900 22px system-ui, sans-serif";
+        marqCtx.fillText(`● ${heatLine || "WHARF LIVE"}`, 22, 34);
+        marqCtx.fillStyle = "#fef3c7";
+        marqCtx.font = "800 26px system-ui, sans-serif";
+        marqCtx.fillText((textLine || "").slice(0, 74), 22, 74);
+        marqTex.needsUpdate = true;
+      }
+      drawBeachMarquee(manuMarqueeText, manuHeatText);
+
+      // 3D Animated Water Splash Rings bursting off the end of the Wharf Pier
+      const splashRings = [];
+      for (let i = 0; i < 3; i++) {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.4, 0.72, 32),
+          new THREE.MeshBasicMaterial({ color: i === 0 ? 0x00e5ff : 0xfbbf24, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(0, -1.62, -5.2);
+        ring.userData = { age: 99, delay: i * 0.14 };
+        beachGroup.add(ring);
+        splashRings.push(ring);
+      }
+      function triggerWharfSplash3D() {
+        splashRings.forEach((r, idx) => { r.userData.age = -idx * 0.16; });
+        pulse = Math.max(pulse, 1.0);
+      }
+
+      // Twin projector light cones beaming from the wharf up onto the mountain screen
+      const beamMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false });
+      const beamL = new THREE.Mesh(new THREE.ConeGeometry(4.2, 11.5, 20, 1, true), beamMat);
+      beamL.position.set(-2.4, 2.2, -13.1);
+      beamL.rotation.x = -Math.PI * 0.34;
+      beamL.rotation.z = -0.14;
+      const beamR = new THREE.Mesh(new THREE.ConeGeometry(4.2, 11.5, 20, 1, true), beamMat);
+      beamR.position.set(2.4, 2.2, -13.1);
+      beamR.rotation.x = -Math.PI * 0.34;
+      beamR.rotation.z = 0.14;
+      beachGroup.add(beamL, beamR);
+
+      scene.add(beachGroup);
+
+      // Live Manu Bomb Looping Broadcast sync for the 3D Beach Mountain Screen
+      let manuClips = [];
+      let manuIdx = -1;
+      let manuPlayingVideo = false;
+      let manuStatusText = "READY FOR FIRST SPLASH · TAP 'UPLOAD JUMP' ABOVE";
+
+      function playManuOnMountain(idx, offsetSec = 0) {
+        if (!manuClips.length) {
+          manuPlayingVideo = false;
+          screenMat.map = slateTex;
+          screenMat.needsUpdate = true;
+          return;
+        }
+        const safe = ((idx % manuClips.length) + manuClips.length) % manuClips.length;
+        const clip = manuClips[safe];
+        manuIdx = safe;
+        const url = clip.streamUrl.startsWith("/") ? (MANU_API_BASE + clip.streamUrl) : clip.streamUrl;
+        if (manuVideo.src !== new URL(url, location.href).href) {
+          manuVideo.src = url;
+        }
+        if (offsetSec > 1 && offsetSec < (clip.durationSec || 12) - 2) {
+          manuVideo.addEventListener("loadedmetadata", () => {
+            try { manuVideo.currentTime = offsetSec; } catch (_) {}
+          }, { once: true });
+        }
+        manuVideo.play().then(() => {
+          manuPlayingVideo = true;
+          screenMat.map = manuVideoTex;
+          screenMat.needsUpdate = true;
+        }).catch(() => {});
+        const scorePart = clip.judgeScore ? ` · ⚖️ ${clip.judgeScore.total}/27` : "";
+        manuStatusText = `NOW PLAYING: ${clip.jumper} — ${clip.style}${scorePart} (💦 ${clip.splashes})`;
+        drawBeachMarquee(manuStatusText, manuHeatText);
+        triggerWharfSplash3D();
+      }
+
+      manuVideo.addEventListener("ended", () => {
+        if (manuClips.length) playManuOnMountain(manuIdx + 1);
+      });
+
+      async function pollManuMountain(syncCursor = false) {
+        try {
+          const r = await fetch(`${MANU_API_BASE}/api/v1/manu/channel`);
+          if (!r.ok) return;
+          const d = await r.json();
+          manuClips = d.clips || [];
+          manuHeatText = d.heatLabel || "PORT WAIKATO WHARF LIVE";
+          if (d.announcement) {
+            manuMarqueeText = `📢 ${d.announcement}`;
+          } else if (d.d9Shops && d.d9Shops.length) {
+            manuMarqueeText = `🏪 50/50 DENIRO 9 PIONEER: ${d.d9Shops[0].name} — ${d.d9Shops[0].deal}`;
+          } else if (d.leaderboard && d.leaderboard.length) {
+            const top = d.leaderboard[0];
+            manuMarqueeText = `🥇 LEADER: ${top.jumper} (${top.style} · 💦 ${top.splashes}) · SIGN 9,054 D9 AT D9-CLAIM.HTML`;
+          }
+          if (!manuClips.length) {
+            manuStatusText = d.announcement ? `📢 ${d.announcement}` : "DROP THE FIRST MANU BOMB · MANU-LIVE.HTML";
+            drawBeachMarquee(manuMarqueeText, manuHeatText);
+            playManuOnMountain(0);
+          } else if (syncCursor || manuIdx < 0) {
+            const cur = d.liveCursor || { index: 0, offsetSec: 0 };
+            playManuOnMountain(cur.index, cur.offsetSec);
+          } else if (d.announcement) {
+            drawBeachMarquee(`📢 ${d.announcement}`, manuHeatText);
+          }
+        } catch (_) {}
+      }
+      pollManuMountain(true);
+      setInterval(() => pollManuMountain(false), 15000);
+
+      document.getElementById("screenCheerBtn")?.addEventListener("click", async () => {
+        triggerWharfSplash3D();
+        const active = manuClips[manuIdx];
+        if (!active) return;
+        try {
+          const r = await fetch(`${MANU_API_BASE}/api/v1/manu/cheer/${encodeURIComponent(active.id)}`, { method: "POST" });
+          if (r.ok) {
+            const res = await r.json();
+            active.splashes = res.splashes;
+            const scorePart = active.judgeScore ? ` · ⚖️ ${active.judgeScore.total}/27` : "";
+            manuStatusText = `NOW PLAYING: ${active.jumper} — ${active.style}${scorePart} (💦 ${active.splashes})`;
+            drawBeachMarquee(manuStatusText, manuHeatText);
+          }
+        } catch (_) {}
+      });
+
+      // Camera target focus helper (Beach Mountain Cinema vs 14-Zone Ring)
+      let camLookTarget = new THREE.Vector3(0, 0, 0);
+      let camDesiredLook = new THREE.Vector3(0, 0, 0);
+      function focusBeachScreen() {
+        yaw = 0;
+        pitch = 0.24;
+        dist = 13.5;
+        camDesiredLook.set(0, 4.4, -15.5);
+        titleEl.textContent = "💦 Beach Mountain Cinema — Port Waikato Manu Bomb Live";
+        descEl.textContent = manuClips.length
+          ? `${manuClips.length} jump(s) looping live on the mountain screen · Tap 'Upload Jump' to add yours!`
+          : "Live mountain projection stage ready for Port Waikato Wharf jumps · Tap 'Upload Jump' to drop the first bomb!";
+      }
+
+      document.getElementById("beachScreenBtn")?.addEventListener("click", focusBeachScreen);
+      if (new URLSearchParams(location.search).get("view") === "beach-screen") {
+        focusBeachScreen();
+      }
+      document.getElementById("screenMuteBtn")?.addEventListener("click", () => {
+        manuVideo.muted = !manuVideo.muted;
+        const b = document.getElementById("screenMuteBtn");
+        if (b) b.textContent = manuVideo.muted ? "🔇 Screen" : "🔊 Screen";
+        if (manuClips.length && manuVideo.paused) manuVideo.play().catch(() => {});
+      });
+
+      // Reset look target back to center when picking one of the 14 zones
+      document.querySelectorAll(".zbtn").forEach((b) => {
+        b.addEventListener("click", () => { camDesiredLook.set(0, 0, 0); });
+      });
 
       const holoGroup = new THREE.Group();
       holoGroup.position.set(0, 1.9, 0);
@@ -387,10 +709,30 @@
       window.addEventListener("resize", resize);
       resize();
 
+      let lastSlateRedraw = 0;
       function render(t) {
         requestAnimationFrame(render);
         const s = (t || 0) * 0.001;
         pulse = Math.max(0, pulse - 0.015);
+        audioBus.update(s, 0.016);
+        if (worldEnv && typeof worldEnv.update === "function") worldEnv.update(s, audioBus.uniforms);
+        if (obsEnv && typeof obsEnv.update === "function") obsEnv.update(s, audioBus.uniforms);
+        if (!manuPlayingVideo && (s - lastSlateRedraw) > 0.08) {
+          drawStandbySlate(s, manuStatusText);
+          lastSlateRedraw = s;
+        }
+        splashRings.forEach((ring) => {
+          if (ring.userData.age < 2.2) {
+            ring.userData.age += 0.025;
+            if (ring.userData.age > 0) {
+              const p = ring.userData.age / 2.2;
+              ring.scale.setScalar(1 + p * 7.5);
+              ring.material.opacity = Math.max(0, (1 - p) * 0.85);
+            }
+          } else {
+            ring.material.opacity = 0;
+          }
+        });
         hub.rotation.y = s * 0.4;
         hub.scale.setScalar(1 + Math.sin(s * 2) * 0.05 + pulse * 0.2);
         if (typeof holoGroup !== "undefined" && typeof holoCard !== "undefined") {
@@ -405,10 +747,11 @@
           m.position.y = getNodePos(i, ZONES.length)[1] + Math.sin(s * 2 + i) * 0.12;
         });
 
+        camLookTarget.lerp(camDesiredLook, 0.08);
         camera.position.x = dist * Math.cos(pitch) * Math.sin(yaw);
         camera.position.y = dist * Math.sin(pitch);
         camera.position.z = dist * Math.cos(pitch) * Math.cos(yaw);
-        camera.lookAt(0, 0, 0);
+        camera.lookAt(camLookTarget);
         renderer.render(scene, camera);
       }
       requestAnimationFrame(render);

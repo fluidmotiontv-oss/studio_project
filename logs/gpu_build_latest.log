@@ -1,0 +1,19 @@
+=== [DRAGON9 LOCAL GPU BUILDER] Output: /home/tim/studio_project/build_outputs/20261212_150803 ===
+
+[BUILD] Generating fluidmotiontv.site ->fluidmotiontv_site_pedestals.jsx on Quadro P620...
+[OK] Extracted 3565 bytes -> /home/tim/studio_project/build_outputs/20261212_150803/fluidmotiontv_site_pedestals.jsx
+
+[BUILD] Generating PWAWA ->pwawa_river_water_app.jsx on Quadro P620...
+[OK] Extracted 2592 bytes -> /home/tim/studio_project/build_outputs/20261212_150803/pwawa_river_water_app.jsx
+
+[BUILD] Generating BobbyTyremax ->bobby_tyremax_configurator.jsx on Quadro P620...
+[OK] Extracted 2752 bytes -> /home/tim/studio_project/build_outputs/20261212_150803/bobby_tyremax_configurator.jsx
+
+[BUILD] Generating trust-accountant ->d9_trust_accountant_verifier.py on Quadro P620...
+[OK] Extracted 2917 bytes -> /home/tim/studio_project/build_outputs/20261212_150803/d9_trust_accountant_verifier.py
+
+=== [DONE] SHA-256 Manifest ===
+c161892eef382832fc4357573f7aeccdd91b60a5d90e31e1e6eb033ef8d235ab  bobby_tyremax_configurator.jsx
+24ab6453acfcda0e3d62c89b7378ca67da5da2416d99f3f6385c1e38b93c2e70  d9_trust_accountant_verifier.py
+0cb521dba6ca624a6bd184cc6861291719ddea6430885bdbea31578b30e9fd58  fluidmotiontv_site_pedestals.jsx
+3497e9631b0d8c3eba53a35fd4a128f3aa4af883be3f0e977dacffc0b6a60b9c  pwawa_river_water_app.jsx

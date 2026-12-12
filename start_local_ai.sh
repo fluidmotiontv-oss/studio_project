@@ -32,8 +32,19 @@ exec "$LLAMA_BIN" \
   --alias "qwen2.5:1.5b" \
   --host 127.0.0.1 \
   --port 11434 \
-  --ctx-size 2048 \
+  --ctx-size 8192 \
+  --parallel 2 \
+  --kv-unified \
+  --cont-batching \
   --n-gpu-layers 99 \
   --flash-attn on \
-  --parallel 1 \
-  --threads 4
+  --cache-type-k q8_0 \
+  --cache-type-v q8_0 \
+  --batch-size 512 \
+  --ubatch-size 256 \
+  --cache-reuse 64 \
+  --cache-ram 1024 \
+  --slot-prompt-similarity 0.5 \
+  --threads 3 \
+  --threads-batch 4 \
+  --metrics
